@@ -1,8 +1,6 @@
 namespace EventTicketingWebApp.Domain.Enums
 {
-    /// <summary>
-    /// User roles in the system
-    /// </summary>
+    // User roles in the system
     public enum UserRole
     {
         Customer = 1,
@@ -10,18 +8,14 @@ namespace EventTicketingWebApp.Domain.Enums
         Admin = 3
     }
 
-    /// <summary>
-    /// Loyalty points transaction types
-    /// </summary>
+    // Loyalty points transaction types
     public enum LoyaltyTransactionType
     {
         Earned = 1,
         Redeemed = 2
     }
 
-    /// <summary>
-    /// Event status values
-    /// </summary>
+    // Event status values
     public enum EventStatus
     {
         Draft = 1,
@@ -32,9 +26,7 @@ namespace EventTicketingWebApp.Domain.Enums
         SoldOut = 6
     }
 
-    /// <summary>
-    /// Ticket status values
-    /// </summary>
+    // Ticket status values
     public enum TicketStatus
     {
         Reserved = 1,
@@ -44,9 +36,7 @@ namespace EventTicketingWebApp.Domain.Enums
         Expired = 5
     }
 
-    /// <summary>
-    /// Payment status values
-    /// </summary>
+    // Payment status values
     public enum PaymentStatus
     {
         Pending = 1,
@@ -57,9 +47,7 @@ namespace EventTicketingWebApp.Domain.Enums
         Cancelled = 6
     }
 
-    /// <summary>
-    /// Transaction status values
-    /// </summary>
+    // Transaction status values
     public enum TransactionStatus
     {
         Pending = 1,
@@ -70,9 +58,7 @@ namespace EventTicketingWebApp.Domain.Enums
         Refunded = 6
     }
 
-    /// <summary>
-    /// Payment method types
-    /// </summary>
+    // Payment method types
     public enum PaymentMethod
     {
         CreditCard = 1,
@@ -83,9 +69,7 @@ namespace EventTicketingWebApp.Domain.Enums
         DigitalWallet = 6
     }
 
-    /// <summary>
-    /// Report types
-    /// </summary>
+    // Report types
     public enum ReportType
     {
         SalesReport = 1,
@@ -96,11 +80,7 @@ namespace EventTicketingWebApp.Domain.Enums
         CustomReport = 6
     }
 
-
-
-    /// <summary>
-    /// Booking status values
-    /// </summary>
+    // Booking status values
     public enum BookingStatus
     {
         Pending = 1,
