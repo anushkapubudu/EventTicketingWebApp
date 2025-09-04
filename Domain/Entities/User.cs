@@ -16,6 +16,7 @@ namespace EventTicketingWebApp.Domain.Entities
         public string? OrganizationName { get; set; }
         public string? OrganizationTelephone { get; set; }
         public string? OrganizationAddress { get; set; }
+        public string? OrganizationDescription { get; set; }
 
         // Navigation properties
         public virtual ICollection<Event> OrganizedEvents { get; set; } = new List<Event>();
