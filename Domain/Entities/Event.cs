@@ -13,6 +13,7 @@ namespace EventTicketingWebApp.Domain.Entities
         public Guid CategoryId { get; set; }
         public Guid VenueId { get; set; }
         public EventStatus Status { get; set; }
+        public string? EventBanner { get; set; } 
 
         // Navigation properties
         public virtual User Organizer { get; set; } = null!;
