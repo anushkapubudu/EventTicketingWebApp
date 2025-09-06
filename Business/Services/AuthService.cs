@@ -44,7 +44,8 @@ namespace EventTicketingWebApp.Business.Services
                 Username = model.Email, // Using email as username
                 Email = model.Email,
                 PasswordHash = HashPassword(model.Password),
-                FullName = model.FullName,
+                FirstName = model.FirstName,
+                LastName = model.LastName,
                 PhoneNumber = model.PhoneNumber,
                 Role = model.Role,
                 LoyaltyPointsBalance = 0,

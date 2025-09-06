@@ -35,7 +35,8 @@ public class ApplicationDbContext : DbContext
             entity.Property(e => e.Username).IsRequired().HasMaxLength(50);
             entity.Property(e => e.Email).IsRequired().HasMaxLength(100);
             entity.Property(e => e.PasswordHash).IsRequired();
-            entity.Property(e => e.FullName).IsRequired().HasMaxLength(100);
+            entity.Property(e => e.FirstName).IsRequired().HasMaxLength(50);
+            entity.Property(e => e.LastName).IsRequired().HasMaxLength(50);
             entity.Property(e => e.Role).IsRequired();
             entity.Property(e => e.LoyaltyPointsBalance).HasDefaultValue(0);
             entity.Property(e => e.OrganizationName).HasMaxLength(200);

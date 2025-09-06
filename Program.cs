@@ -83,7 +83,8 @@ static async Task SeedAdminUser(IServiceProvider serviceProvider)
             Email = adminEmail,
             Password = "Admin123!",
             ConfirmPassword = "Admin123!",
-            FullName = "System Administrator",
+            FirstName = "System",
+            LastName = "Administrator",
             Role = EventTicketingWebApp.Domain.Enums.UserRole.Admin
         };
 
