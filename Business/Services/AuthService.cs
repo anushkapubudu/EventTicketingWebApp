@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using EventTicketingWebApp.Business.Interfaces;
 using EventTicketingWebApp.Data;
-using EventTicketingWebApp.Domain.Entities;
+using EventTicketingWebApp.Data.Entities;
 using EventTicketingWebApp.Models;
 using System.Security.Cryptography;
 using System.Text;

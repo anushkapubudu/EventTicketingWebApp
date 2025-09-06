@@ -1,7 +1,7 @@
 using EventTicketingWebApp.Helper;
-using EventTicketingWebApp.Domain.Enums;
+using EventTicketingWebApp.Helpers;
 
-namespace EventTicketingWebApp.Domain.Entities
+namespace EventTicketingWebApp.Data.Entities
 {
     public class Ticket : CommonProps
     {

@@ -1,5 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using EventTicketingWebApp.Domain.Entities;
+using EventTicketingWebApp.Data.Entities;
 
 namespace EventTicketingWebApp.Data;
 

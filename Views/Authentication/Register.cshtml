@@ -66,8 +66,8 @@
                             <i class="fas fa-user-tag"></i>
                             <select asp-for="Role" id="roleSelect" required>
                                 <option value="">Select account type</option>
-                                <option value="@((int)EventTicketingWebApp.Domain.Enums.UserRole.Customer)">Customer - Buy tickets for events</option>
-                                <option value="@((int)EventTicketingWebApp.Domain.Enums.UserRole.Organizer)">Organizer - Buy Ticket + Create your own Events</option>
+                                <option value="@((int)EventTicketingWebApp.Helpers.UserRole.Customer)">Customer - Buy tickets for events</option>
+                                <option value="@((int)EventTicketingWebApp.Helpers.UserRole.Organizer)">Organizer - Buy Ticket + Create your own Events</option>
                             </select>
                         </div>
                         <span asp-validation-for="Role" class="text-danger"></span>
@@ -162,7 +162,7 @@
     <script>
         document.getElementById('roleSelect').addEventListener('change', function() {
             var organizationFields = document.getElementById('organizationFields');
-            if (this.value == '@((int)EventTicketingWebApp.Domain.Enums.UserRole.Organizer)') {
+            if (this.value == '@((int)EventTicketingWebApp.Helpers.UserRole.Organizer)') {
                 organizationFields.style.display = 'block';
             } else {
                 organizationFields.style.display = 'none';

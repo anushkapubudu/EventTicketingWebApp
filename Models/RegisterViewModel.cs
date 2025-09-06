@@ -1,5 +1,5 @@
 using System.ComponentModel.DataAnnotations;
-using EventTicketingWebApp.Domain.Enums;
+using EventTicketingWebApp.Helpers;
 
 namespace EventTicketingWebApp.Models
 {

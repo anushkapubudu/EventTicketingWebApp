@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using EventTicketingWebApp.Models;
-using EventTicketingWebApp.Domain.Enums;
+using EventTicketingWebApp.Helpers;
 
 namespace EventTicketingWebApp.Controllers
 {
