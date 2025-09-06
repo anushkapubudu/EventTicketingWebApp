@@ -1,4 +1,4 @@
-using EventTicketingWebApp.Domain.Entities;
+using EventTicketingWebApp.Data.Entities;
 using EventTicketingWebApp.Models;
 
 namespace EventTicketingWebApp.Business.Interfaces

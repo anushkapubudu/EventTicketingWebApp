@@ -1,6 +1,6 @@
 using EventTicketingWebApp.Helper;
 
-namespace EventTicketingWebApp.Domain.Entities
+namespace EventTicketingWebApp.Data.Entities
 {
     public class EventVenue : CommonProps
     {

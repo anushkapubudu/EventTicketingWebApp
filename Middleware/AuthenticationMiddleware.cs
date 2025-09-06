@@ -1,5 +1,5 @@
 using EventTicketingWebApp.Business.Interfaces;
-using EventTicketingWebApp.Domain.Entities;
+using EventTicketingWebApp.Data.Entities;
 using System.Security.Claims;
 
 namespace EventTicketingWebApp.Middleware

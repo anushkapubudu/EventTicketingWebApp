@@ -85,7 +85,7 @@ static async Task SeedAdminUser(IServiceProvider serviceProvider)
             ConfirmPassword = "Admin123!",
             FirstName = "System",
             LastName = "Administrator",
-            Role = EventTicketingWebApp.Domain.Enums.UserRole.Admin
+            Role = EventTicketingWebApp.Helpers.UserRole.Admin
         };
 
         await authService.RegisterAsync(adminModel);

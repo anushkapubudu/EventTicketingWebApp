@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using EventTicketingWebApp.Business.Interfaces;
-using EventTicketingWebApp.Domain.Entities;
+using EventTicketingWebApp.Data.Entities;
 using EventTicketingWebApp.Models;
-using EventTicketingWebApp.Domain.Enums;
+using EventTicketingWebApp.Helpers;
 using System.Security.Claims;
 
 namespace EventTicketingWebApp.Controllers
