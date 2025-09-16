@@ -229,11 +229,13 @@
     <script>
         // Pass event data to JavaScript
         window.eventData = {
-            id: @Model.Id,
+            id: '@ViewBag.EventId',
             title: '@Html.Raw(Model.Title)',
             category: '@Model.Category',
             normalPrice: @Model.NormalPrice,
-            vipPrice: @Model.VipPrice
+            vipPrice: @Model.VipPrice,
+            normalTicketTypeId: '@ViewBag.NormalTicketTypeId',
+            vipTicketTypeId: '@ViewBag.VipTicketTypeId'
         };
     </script>
 }

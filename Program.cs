@@ -13,8 +13,10 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString));
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
-// Add custom authentication service
+// Add custom services
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IPaymentService, PaymentService>();
+builder.Services.AddScoped<DataSeedingService>();
 
 // Add session support
 builder.Services.AddDistributedMemoryCache();
@@ -29,11 +31,15 @@ builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
-// Seed admin user
+// Seed admin user and sample data
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
     await SeedAdminUser(services);
+    
+    // Seed sample data
+    var dataSeedingService = services.GetRequiredService<DataSeedingService>();
+    await dataSeedingService.SeedDataAsync();
 }
 
 // Configure the HTTP request pipeline.

@@ -73,6 +73,18 @@ public class ApplicationDbContext : DbContext
             .HasForeignKey(b => b.UserId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        builder.Entity<Booking>()
+            .HasOne(b => b.Event)
+            .WithMany()
+            .HasForeignKey(b => b.EventId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Entity<Booking>()
+            .HasOne(b => b.TicketType)
+            .WithMany()
+            .HasForeignKey(b => b.TicketTypeId)
+            .OnDelete(DeleteBehavior.Restrict);
+
         builder.Entity<DiscountUsage>()
             .HasOne(d => d.User)
             .WithMany(u => u.DiscountUsages)

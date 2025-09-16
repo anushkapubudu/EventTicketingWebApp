@@ -1,38 +1,81 @@
 using Microsoft.AspNetCore.Mvc;
 using EventTicketingWebApp.Models;
 using EventTicketingWebApp.Helpers;
+using EventTicketingWebApp.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace EventTicketingWebApp.Controllers
 {
     public class EventController : Controller
     {
         private readonly ILogger<EventController> _logger;
+        private readonly ApplicationDbContext _context;
 
-        public EventController(ILogger<EventController> logger)
+        public EventController(ILogger<EventController> logger, ApplicationDbContext context)
         {
             _logger = logger;
+            _context = context;
         }
 
         // GET: Event/Detail/{id}
-        public IActionResult Detail(int id)
+        public async Task<IActionResult> Detail(Guid id)
         {
-            // Mock event data - in real app this would come from database
-            var mockEvent = GetMockEvent(id);
+            // Get real event data from database for checkout IDs
+            var eventEntity = await _context.Events
+                .Include(e => e.Organizer)
+                .Include(e => e.Category)
+                .Include(e => e.Venue)
+                .Include(e => e.TicketTypes)
+                .FirstOrDefaultAsync(e => e.EventId == id);
             
-            if (mockEvent == null)
+            if (eventEntity == null)
             {
                 return NotFound();
             }
 
-            return View(mockEvent);
+            // Use mock data for display but pass real IDs for checkout
+            var viewModel = GetMockEvent(1); // Always use mock event 1 for display
+
+            // Pass real database IDs for checkout functionality
+            ViewBag.EventId = eventEntity.EventId;
+            ViewBag.NormalTicketTypeId = eventEntity.TicketTypes.FirstOrDefault(tt => tt.Name == "Normal")?.TicketTypeId;
+            ViewBag.VipTicketTypeId = eventEntity.TicketTypes.FirstOrDefault(tt => tt.Name == "VIP")?.TicketTypeId;
+            
+            return View(viewModel);
         }
 
         // GET: Event/Index
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
-            // Mock events list - in real app this would come from database
-            var mockEvents = GetMockEvents();
-            return View(mockEvents);
+            var events = await _context.Events
+                .Include(e => e.Organizer)
+                .Include(e => e.Category)
+                .Include(e => e.Venue)
+                .Include(e => e.TicketTypes)
+                .Where(e => e.Status == EventStatus.Published)
+                .ToListAsync();
+
+            var viewModels = events.Select(e => new EventDetailViewModel
+            {
+                Id = 1, // For compatibility
+                Title = e.Title,
+                Description = e.Description ?? "",
+                ImageUrl = e.EventBanner ?? "https://via.placeholder.com/400x300",
+                Category = e.Category.Name,
+                Date = e.Date,
+                Time = e.Date.ToString("h:mm tt"),
+                Location = e.Venue.Address,
+                Venue = e.Venue.Name,
+                NormalPrice = e.TicketTypes.FirstOrDefault(tt => tt.Name == "Normal")?.Price ?? 0,
+                VipPrice = e.TicketTypes.FirstOrDefault(tt => tt.Name == "VIP")?.Price ?? 0,
+                OrganizerName = e.Organizer.OrganizationName ?? $"{e.Organizer.FirstName} {e.Organizer.LastName}",
+                OrganizerDescription = e.Organizer.OrganizationDescription ?? "",
+                OrganizerEmail = e.Organizer.Email,
+                OrganizerPhone = e.Organizer.PhoneNumber ?? "",
+                OrganizerWebsite = e.Organizer.OrganizationName?.ToLower().Replace(" ", "") + ".com"
+            }).ToList();
+
+            return View(viewModels);
         }
 
         private EventDetailViewModel GetMockEvent(int id)

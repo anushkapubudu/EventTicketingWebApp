@@ -1,0 +1,352 @@
+@model EventTicketingWebApp.Models.CheckoutViewModel
+@{
+    ViewData["Title"] = "Checkout";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4>Order Summary</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <img src="https://via.placeholder.com/200x150" class="img-fluid rounded" alt="Event Image">
+                        </div>
+                        <div class="col-md-8">
+                            <h5>@Model.EventTitle</h5>
+                            <p class="text-muted">@Model.EventDate</p>
+                            <p class="text-muted">@Model.EventVenue</p>
+                            <p><strong>@Model.TicketTypeName</strong> x @Model.Quantity</p>
+                            <p class="h5">Rs. @Model.BasePrice.ToString("F2") each</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loyalty Points Section -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5>Loyalty Points</h5>
+                </div>
+                <div class="card-body">
+                    <p>Available Points: <strong>@Model.LoyaltyPointsBalance</strong></p>
+                    <div class="form-group">
+                        <label for="loyaltyPoints">Points to Use (1 point = Rs. 1):</label>
+                        <input type="range" class="form-range" id="loyaltyPoints" min="0" max="@Model.LoyaltyPointsBalance" value="0">
+                        <div class="d-flex justify-content-between">
+                            <span>0</span>
+                            <span id="loyaltyPointsValue">0</span>
+                            <span>@Model.LoyaltyPointsBalance</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Promo Code Section -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5>Promo Code</h5>
+                </div>
+                <div class="card-body">
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="promoCode" placeholder="Enter promo code">
+                        <button class="btn btn-outline-secondary" type="button" id="applyPromo">Apply</button>
+                    </div>
+                    <div id="promoMessage" class="mt-2"></div>
+                </div>
+            </div>
+
+            <!-- Customer Information -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5>Customer Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="firstName">First Name *</label>
+                                <input type="text" class="form-control" id="firstName" value="@Model.CustomerFirstName" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="lastName">Last Name *</label>
+                                <input type="text" class="form-control" id="lastName" value="@Model.CustomerLastName" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="email">Email *</label>
+                                <input type="email" class="form-control" id="email" value="@Model.CustomerEmail" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="phone">Phone</label>
+                                <input type="tel" class="form-control" id="phone" value="@Model.CustomerPhone">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Invoice</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <span>Subtotal:</span>
+                        <span id="subtotal">Rs. @Model.Subtotal.ToString("F2")</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span>Loyalty Discount:</span>
+                        <span id="loyaltyDiscount">-Rs. 0.00</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span>Promo Discount:</span>
+                        <span id="promoDiscount">-Rs. 0.00</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between">
+                        <strong>Total:</strong>
+                        <strong id="totalAmount">Rs. @Model.TotalAmount.ToString("F2")</strong>
+                    </div>
+                    <button class="btn btn-primary btn-lg w-100 mt-3" id="proceedToPay" disabled>
+                        Proceed to Pay
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let currentPromoDiscount = 0;
+        let currentPromoId = null;
+
+        // Loyalty points slider
+        document.getElementById('loyaltyPoints').addEventListener('input', function() {
+            const value = parseInt(this.value);
+            document.getElementById('loyaltyPointsValue').textContent = value;
+            calculateTotals();
+        });
+
+        // Promo code validation
+        document.getElementById('applyPromo').addEventListener('click', function() {
+            const promoCode = document.getElementById('promoCode').value.trim();
+            if (!promoCode) {
+                showPromoMessage('Please enter a promo code', 'error');
+                return;
+            }
+
+            validatePromoCode(promoCode);
+        });
+
+        // Calculate totals
+        function calculateTotals() {
+            const loyaltyPoints = parseInt(document.getElementById('loyaltyPoints').value);
+            const promoCode = document.getElementById('promoCode').value.trim();
+            
+            const request = {
+                eventId: '@Model.EventId',
+                ticketTypeId: '@Model.TicketTypeId',
+                quantity: @Model.Quantity,
+                loyaltyPointsToUse: loyaltyPoints,
+                promoCode: promoCode || null,
+                userId: '@ViewBag.UserId'
+            };
+
+            fetch('/checkout/calculate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(request)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.isValid) {
+                    document.getElementById('subtotal').textContent = 'Rs. ' + data.subtotal.toFixed(2);
+                    document.getElementById('loyaltyDiscount').textContent = '-Rs. ' + data.loyaltyDiscount.toFixed(2);
+                    document.getElementById('promoDiscount').textContent = '-Rs. ' + data.promoDiscount.toFixed(2);
+                    document.getElementById('totalAmount').textContent = 'Rs. ' + data.totalAmount.toFixed(2);
+                    
+                    // Enable/disable proceed button
+                    const proceedBtn = document.getElementById('proceedToPay');
+                    if (data.totalAmount > 0) {
+                        proceedBtn.disabled = false;
+                        proceedBtn.textContent = 'Proceed to Pay';
+                    } else {
+                        proceedBtn.disabled = true;
+                        proceedBtn.textContent = 'Amount must be greater than 0';
+                    }
+                } else {
+                    showPromoMessage(data.message, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showPromoMessage('Error calculating totals', 'error');
+            });
+        }
+
+        // Validate promo code
+        function validatePromoCode(promoCode) {
+            const request = {
+                promoCode: promoCode,
+                eventId: '@Model.EventId',
+                userId: '@ViewBag.UserId',
+                subtotal: @Model.Subtotal
+            };
+
+            fetch('/checkout/validatepromo', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(request)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.isValid) {
+                    currentPromoDiscount = data.discountAmount;
+                    currentPromoId = data.discountId;
+                    showPromoMessage(data.message, 'success');
+                    calculateTotals();
+                } else {
+                    currentPromoDiscount = 0;
+                    currentPromoId = null;
+                    showPromoMessage(data.message, 'error');
+                    calculateTotals();
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showPromoMessage('Error validating promo code', 'error');
+            });
+        }
+
+        // Show promo message
+        function showPromoMessage(message, type) {
+            const messageDiv = document.getElementById('promoMessage');
+            messageDiv.className = `alert alert-${type === 'success' ? 'success' : 'danger'} mt-2`;
+            messageDiv.textContent = message;
+        }
+
+        // Process payment
+        document.getElementById('proceedToPay').addEventListener('click', function() {
+            // Get the current calculated total from the UI
+            const totalAmountText = document.getElementById('totalAmount').textContent;
+            const totalAmount = parseFloat(totalAmountText.replace('Rs. ', '').replace(',', ''));
+            
+            console.log('Total Amount from UI:', totalAmountText, 'Parsed:', totalAmount);
+            
+            const paymentData = {
+                eventId: '@Model.EventId',
+                eventTitle: '@Model.EventTitle',
+                ticketTypeId: '@Model.TicketTypeId',
+                quantity: @Model.Quantity,
+                subtotal: @Model.Subtotal,
+                loyaltyPointsToUse: parseInt(document.getElementById('loyaltyPoints').value),
+                loyaltyDiscount: 0, // Will be calculated
+                promoCode: document.getElementById('promoCode').value.trim() || null,
+                promoDiscount: currentPromoDiscount,
+                totalAmount: totalAmount, // Use calculated total from UI
+                customerFirstName: document.getElementById('firstName').value,
+                customerLastName: document.getElementById('lastName').value,
+                customerEmail: document.getElementById('email').value,
+                customerPhone: document.getElementById('phone').value,
+                customerAddress: '',
+                customerCity: ''
+            };
+
+            // Show loading state
+            const proceedBtn = document.getElementById('proceedToPay');
+            proceedBtn.disabled = true;
+            proceedBtn.textContent = 'Processing...';
+
+            fetch('/checkout/processpayment', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(paymentData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    if (data.paymentUrl === '/payment/mock') {
+                        // Redirect to mock payment page
+                        window.location.href = data.paymentUrl;
+                    } else {
+                        // Create and submit PayHere form
+                        createAndSubmitPayHereForm(data.paymentUrl, data.formData);
+                    }
+                } else {
+                    showPromoMessage(data.message, 'error');
+                    proceedBtn.disabled = false;
+                    proceedBtn.textContent = 'Proceed to Pay';
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showPromoMessage('Error processing payment', 'error');
+                proceedBtn.disabled = false;
+                proceedBtn.textContent = 'Proceed to Pay';
+            });
+        });
+
+        // Function to create and submit PayHere form
+        function createAndSubmitPayHereForm(paymentUrl, formData) {
+            // Log form data for debugging
+            console.log('PayHere Form Data:', formData);
+            console.log('Payment URL:', paymentUrl);
+            
+            // Create a form element
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = paymentUrl;
+            form.style.display = 'none';
+
+            // Add all form fields
+            const fields = [
+                'merchantId', 'returnUrl', 'cancelUrl', 'notifyUrl',
+                'firstName', 'lastName', 'email', 'phone', 'address', 'city', 'country',
+                'orderId', 'items', 'currency', 'amount', 'hash'
+            ];
+
+            fields.forEach(field => {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = field === 'merchantId' ? 'merchant_id' : 
+                           field === 'returnUrl' ? 'return_url' :
+                           field === 'cancelUrl' ? 'cancel_url' :
+                           field === 'notifyUrl' ? 'notify_url' :
+                           field === 'firstName' ? 'first_name' :
+                           field === 'lastName' ? 'last_name' :
+                           field === 'orderId' ? 'order_id' :
+                           field;
+                input.value = formData[field] || '';
+                console.log(`Form field: ${input.name} = ${input.value}`);
+                form.appendChild(input);
+            });
+
+            // Add form to page and submit
+            document.body.appendChild(form);
+            form.submit();
+        }
+
+        // Initial calculation
+        calculateTotals();
+    </script>
+}

@@ -1,0 +1,274 @@
+using Microsoft.AspNetCore.Mvc;
+using EventTicketingWebApp.Business.Interfaces;
+using EventTicketingWebApp.Data;
+using EventTicketingWebApp.Data.Entities;
+using EventTicketingWebApp.Helpers;
+using EventTicketingWebApp.Models;
+using Microsoft.EntityFrameworkCore;
+
+namespace EventTicketingWebApp.Controllers
+{
+    public class CheckoutController : Controller
+    {
+        private readonly ApplicationDbContext _context;
+        private readonly IPaymentService _paymentService;
+        private readonly ILogger<CheckoutController> _logger;
+
+        public CheckoutController(ApplicationDbContext context, IPaymentService paymentService, ILogger<CheckoutController> logger)
+        {
+            _context = context;
+            _paymentService = paymentService;
+            _logger = logger;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Index(Guid eventId, Guid ticketTypeId, int quantity = 1)
+        {
+            var userId = HttpContext.Session.GetString("UserId");
+            var userRole = HttpContext.Session.GetString("UserRole");
+
+            if (string.IsNullOrEmpty(userId) || userRole != UserRole.Customer.ToString())
+            {
+                return RedirectToAction("Login", "Authentication");
+            }
+
+            var userGuid = Guid.Parse(userId);
+
+            // Get event and ticket type details
+            var eventDetails = await _context.Events
+                .Include(e => e.Venue)
+                .FirstOrDefaultAsync(e => e.EventId == eventId);
+
+            var ticketType = await _context.TicketTypes
+                .FirstOrDefaultAsync(tt => tt.TicketTypeId == ticketTypeId);
+
+            if (eventDetails == null || ticketType == null)
+            {
+                return NotFound();
+            }
+
+            // Get user details
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.UserId == userGuid);
+
+            var model = new CheckoutViewModel
+            {
+                EventId = eventId,
+                EventTitle = eventDetails.Title,
+                EventDate = eventDetails.Date.ToString("dddd, MMMM dd, yyyy"),
+                EventVenue = eventDetails.Venue?.Name ?? "TBA",
+                TicketTypeId = ticketTypeId,
+                TicketTypeName = ticketType.Name,
+                BasePrice = ticketType.Price,
+                Quantity = quantity,
+                Subtotal = ticketType.Price * quantity,
+                LoyaltyPointsBalance = user?.LoyaltyPointsBalance ?? 0,
+                CustomerFirstName = user?.FirstName ?? "",
+                CustomerLastName = user?.LastName ?? "",
+                CustomerEmail = user?.Email ?? "",
+                CustomerPhone = user?.PhoneNumber,
+                TotalAmount = ticketType.Price * quantity
+            };
+
+            ViewData["Title"] = "Checkout - Event Ticketing System";
+            ViewBag.UserId = userGuid;
+            return View(model);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ValidatePromo([FromBody] PromoValidationRequest request)
+        {
+            try
+            {
+                var discount = await _context.PromotionalDiscounts
+                    .FirstOrDefaultAsync(d => d.PromoCode == request.PromoCode.ToUpper() 
+                        && d.ValidFrom <= DateTime.UtcNow 
+                        && d.ValidTo >= DateTime.UtcNow);
+
+                if (discount == null)
+                {
+                    return Json(new PromoValidationResult
+                    {
+                        IsValid = false,
+                        Message = "Invalid promo code"
+                    });
+                }
+
+                // Check usage limits
+                var userUsageCount = await _context.DiscountUsages
+                    .CountAsync(du => du.UserId == request.UserId && du.DiscountId == discount.DiscountId);
+
+                if (userUsageCount >= discount.PerUserLimit)
+                {
+                    return Json(new PromoValidationResult
+                    {
+                        IsValid = false,
+                        Message = "Promo code usage limit exceeded"
+                    });
+                }
+
+                var totalUsageCount = await _context.DiscountUsages
+                    .CountAsync(du => du.DiscountId == discount.DiscountId);
+
+                if (totalUsageCount >= discount.TotalUsageLimit)
+                {
+                    return Json(new PromoValidationResult
+                    {
+                        IsValid = false,
+                        Message = "Promo code has expired"
+                    });
+                }
+
+                return Json(new PromoValidationResult
+                {
+                    IsValid = true,
+                    Message = "Promo code applied successfully",
+                    DiscountAmount = discount.Value,
+                    DiscountId = discount.DiscountId
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error validating promo code");
+                return Json(new PromoValidationResult
+                {
+                    IsValid = false,
+                    Message = "Error validating promo code"
+                });
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Calculate([FromBody] CheckoutCalculationRequest request)
+        {
+            try
+            {
+                var ticketType = await _context.TicketTypes
+                    .FirstOrDefaultAsync(tt => tt.TicketTypeId == request.TicketTypeId);
+
+                if (ticketType == null)
+                {
+                    return Json(new CheckoutCalculationResult
+                    {
+                        IsValid = false,
+                        Message = "Invalid ticket type"
+                    });
+                }
+
+                var subtotal = ticketType.Price * request.Quantity;
+                var loyaltyDiscount = Math.Min(request.LoyaltyPointsToUse, subtotal); // 1 point = 1 LKR
+                var promoDiscount = 0m;
+
+                // Validate and calculate promo discount if provided
+                if (!string.IsNullOrEmpty(request.PromoCode))
+                {
+                    var promoRequest = new PromoValidationRequest
+                    {
+                        PromoCode = request.PromoCode,
+                        EventId = request.EventId,
+                        UserId = request.UserId,
+                        Subtotal = subtotal
+                    };
+
+                    var promoResult = await ValidatePromo(promoRequest);
+                    if (promoResult is JsonResult jsonResult && jsonResult.Value is PromoValidationResult promo)
+                    {
+                        if (promo.IsValid)
+                        {
+                            promoDiscount = promo.DiscountAmount;
+                        }
+                    }
+                }
+
+                var totalAmount = subtotal - loyaltyDiscount - promoDiscount;
+
+                return Json(new CheckoutCalculationResult
+                {
+                    Subtotal = subtotal,
+                    LoyaltyDiscount = loyaltyDiscount,
+                    PromoDiscount = promoDiscount,
+                    TotalAmount = Math.Max(0, totalAmount),
+                    IsValid = true,
+                    Message = "Calculation completed"
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error calculating checkout totals");
+                return Json(new CheckoutCalculationResult
+                {
+                    IsValid = false,
+                    Message = "Error calculating totals"
+                });
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ProcessPayment([FromBody] CheckoutViewModel model)
+        {
+            try
+            {
+                var userId = HttpContext.Session.GetString("UserId");
+                if (string.IsNullOrEmpty(userId))
+                {
+                    return Json(new { success = false, message = "User not authenticated" });
+                }
+
+                var paymentRequest = new PaymentRequestModel
+                {
+                    UserId = Guid.Parse(userId),
+                    EventId = model.EventId,
+                    TicketTypeId = model.TicketTypeId,
+                    Quantity = model.Quantity,
+                    Subtotal = model.Subtotal,
+                    DiscountAmount = model.PromoDiscount,
+                    LoyaltyPointsUsed = model.LoyaltyPointsToUse,
+                    TotalAmount = model.TotalAmount,
+                    CustomerFirstName = model.CustomerFirstName,
+                    CustomerLastName = model.CustomerLastName,
+                    CustomerEmail = model.CustomerEmail,
+                    CustomerPhone = model.CustomerPhone,
+                    CustomerAddress = model.CustomerAddress,
+                    CustomerCity = model.CustomerCity,
+                    EventTitle = model.EventTitle
+                };
+
+                var result = await _paymentService.InitiatePaymentAsync(paymentRequest);
+
+                if (result.Success)
+                {
+                    return Json(new { 
+                        success = true, 
+                        paymentUrl = result.PaymentUrl,
+                        formData = new {
+                            merchantId = result.MerchantId,
+                            returnUrl = result.ReturnUrl,
+                            cancelUrl = result.CancelUrl,
+                            notifyUrl = result.NotifyUrl,
+                            firstName = result.FirstName,
+                            lastName = result.LastName,
+                            email = result.Email,
+                            phone = result.Phone,
+                            address = result.Address,
+                            city = result.City,
+                            country = result.Country,
+                            orderId = result.OrderId,
+                            items = result.Items,
+                            currency = result.Currency,
+                            amount = result.Amount,
+                            hash = result.Hash
+                        }
+                    });
+                }
+                else
+                {
+                    return Json(new { success = false, message = result.Message });
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error processing payment");
+                return Json(new { success = false, message = "Error processing payment" });
+            }
+        }
+    }
+}
