@@ -23,8 +23,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Business\Interfaces\" />
-    <Folder Include="Business\Services\" />
     <Folder Include="Helpers\" />
   </ItemGroup>
 

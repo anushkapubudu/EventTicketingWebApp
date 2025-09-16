@@ -211,6 +211,11 @@ body {
     font-size: 1.2rem;
 }
 
+.search-box form {
+    display: flex;
+    flex: 1; 
+}
+
 .search-box input {
     flex: 1;
     border: none;
