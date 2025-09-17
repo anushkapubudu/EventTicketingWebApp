@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using EventTicketingWebApp.Data;
 using EventTicketingWebApp.Business.Interfaces;
 using EventTicketingWebApp.Business.Services;
@@ -16,6 +16,9 @@ builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 // Add custom authentication service
 builder.Services.AddScoped<IAuthService, AuthService>();
 
+
+// ✅ FIX: Register CustomerService
+builder.Services.AddScoped<ICustomerService, CustomerService>();
 // Add session support
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>

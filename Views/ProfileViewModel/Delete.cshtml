@@ -1,0 +1,192 @@
+﻿@{
+    ViewData["Title"] = "Delete Profile - ETicketing System";
+}
+@model EventTicketingWebApp.Models.ProfileViewModel
+
+<!-- Main Content -->
+<main class="main-content event-detail-main">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <nav class="breadcrumb">
+            <a asp-controller="Home" asp-action="Index"><i class="fas fa-home"></i> Home</a>
+            <i class="fas fa-chevron-right"></i>
+            <a asp-action="Index">User Profiles</a>
+            <i class="fas fa-chevron-right"></i>
+            <span>Delete Profile</span>
+        </nav>
+
+        <!-- Page Header -->
+        <section class="profile-header-section">
+            <div class="profile-header">
+                <div class="profile-avatar">
+                    <div class="profile-icon warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                </div>
+                <div class="profile-info">
+                    <div class="profile-name-section">
+                        <h1>Delete Profile</h1>
+                        <p>@Model.FirstName @Model.LastName</p>
+                    </div>
+                    <p>Are you sure you want to delete this profile?</p>
+                    <p id="userMemberSince">This action cannot be undone</p>
+
+                    <div class="loyalty-points-display warning">
+                        <div class="points-icon">
+                            <i class="fas fa-trash"></i>
+                        </div>
+                        <div class="points-info">
+                            <span class="points-number">DELETE</span>
+                            <span class="points-label">Permanent Action</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Delete Confirmation Content -->
+        <div class="profile-content-grid">
+            <!-- Left Column - Profile Information -->
+            <div class="profile-left-column">
+                <section class="profile-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-user-times"></i> Profile to Delete</h2>
+                    </div>
+                    <div class="profile-card warning-card">
+                        <div class="warning-notice">
+                            <div class="warning-icon">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <div class="warning-text">
+                                <h3>Warning: This action cannot be undone!</h3>
+                                <p>Deleting this profile will permanently remove all associated data from the system. This includes:</p>
+                                <ul>
+                                    <li>Personal information</li>
+                                    <li>Contact details</li>
+                                    <li>Loyalty points and history</li>
+                                    <li>Any associated tickets or purchases</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="profile-details">
+                            <div class="detail-row">
+                                <div class="detail-label">
+                                    <i class="fas fa-user"></i>
+                                    <span>Full Name</span>
+                                </div>
+                                <div class="detail-value">
+                                    @Model.FirstName @Model.LastName
+                                </div>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-label">
+                                    <i class="fas fa-envelope"></i>
+                                    <span>Email Address</span>
+                                </div>
+                                <div class="detail-value">
+                                    @Model.Email
+                                </div>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-label">
+                                    <i class="fas fa-phone"></i>
+                                    <span>Phone Number</span>
+                                </div>
+                                <div class="detail-value">
+                                    @Model.PhoneNumber
+                                </div>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-label">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    <span>Address</span>
+                                </div>
+                                <div class="detail-value">
+                                    @(string.IsNullOrEmpty(Model.Address) ? "Not provided" : Model.Address)
+                                </div>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-label">
+                                    <i class="fas fa-star"></i>
+                                    <span>Loyalty Points</span>
+                                </div>
+                                <div class="detail-value">
+                                    @(string.IsNullOrEmpty(Model.LoyaltyPoints) ? "0" : Model.LoyaltyPoints) points
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Right Column - Confirmation Actions -->
+            <div class="profile-right-column">
+                <section class="profile-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-question-circle"></i> Confirm Deletion</h2>
+                    </div>
+                    <div class="profile-card">
+                        <div class="confirmation-section">
+                            <p>Before proceeding, please confirm that you want to delete this profile.</p>
+
+                            <div class="confirmation-checkbox">
+                                <input type="checkbox" id="confirmDelete" />
+                                <label for="confirmDelete">
+                                    I understand that this action cannot be undone
+                                </label>
+                            </div>
+
+                            <form asp-action="Delete" method="post" class="delete-form">
+                                <input type="hidden" asp-for="Id" />
+
+                                <div class="form-actions danger-actions">
+                                    <button type="submit" class="btn btn-danger" id="deleteBtn" disabled>
+                                        <i class="fas fa-trash"></i> Delete Profile Permanently
+                                    </button>
+                                    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline">
+                                        <i class="fas fa-eye"></i> View Profile Details
+                                    </a>
+                                    <a asp-action="Index" class="btn btn-outline">
+                                        <i class="fas fa-arrow-left"></i> Back to List
+                                    </a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="profile-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-lightbulb"></i> Alternatives</h2>
+                    </div>
+                    <div class="profile-card">
+                        <div class="alternatives">
+                            <p>If you don't want to delete this profile completely, consider these options:</p>
+                            <div class="alternative-actions">
+                                <a class="action-btn secondary" asp-action="Edit" asp-route-id="@Model.Id">
+                                    <i class="fas fa-edit"></i>
+                                    <span>Edit Profile Instead</span>
+                                </a>
+                                <a class="action-btn secondary" href="#">
+                                    <i class="fas fa-archive"></i>
+                                    <span>Archive Profile</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+</main>
+
+@section Scripts {
+    <script src="~/js/customer-profile.js" asp-append-version="true"></script>
+    <script>
+        // Enable delete button only when checkbox is checked
+        document.getElementById('confirmDelete').addEventListener('change', function() {
+            document.getElementById('deleteBtn').disabled = !this.checked;
+        });
+    </script>
+}
