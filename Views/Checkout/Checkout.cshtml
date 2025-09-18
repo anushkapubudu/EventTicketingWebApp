@@ -862,7 +862,6 @@ main[role="main"] {
             const totalAmountText = document.getElementById('totalAmount').textContent;
             const totalAmount = parseFloat(totalAmountText.replace('Rs. ', '').replace(',', ''));
             
-            console.log('Total Amount from UI:', totalAmountText, 'Parsed:', totalAmount);
             
             const quantity = parseInt(document.getElementById('quantity').value) || 1;
             const basePrice = @Model.BasePrice;
@@ -920,9 +919,6 @@ main[role="main"] {
 
         // Function to create and submit PayHere form
         function createAndSubmitPayHereForm(paymentUrl, formData) {
-            // Log form data for debugging
-            console.log('PayHere Form Data:', formData);
-            console.log('Payment URL:', paymentUrl);
             
             // Create a form element
             const form = document.createElement('form');
@@ -949,7 +945,6 @@ main[role="main"] {
                            field === 'orderId' ? 'order_id' :
                            field;
                 input.value = formData[field] || '';
-                console.log(`Form field: ${input.name} = ${input.value}`);
                 form.appendChild(input);
             });
 

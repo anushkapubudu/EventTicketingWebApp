@@ -27,7 +27,7 @@
     <!-- Search and Filter Section -->
     <div class="search-filter-section">
         <div class="row align-items-center">
-            <div class="col-md-8">
+            <div class="col-md-6">
                 <div class="search-container">
                     <div class="search-box">
                         <i class="fas fa-search"></i>
@@ -35,7 +35,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-4">
+            <div class="col-md-3">
                 <div class="filter-dropdown">
                     <select id="filterSelect" class="form-select">
                         <option value="upcoming" selected>Upcoming</option>
@@ -57,6 +57,8 @@
                     var isUpcoming = booking.Event != null && booking.Event.Date > currentDate;
                     var eventDate = booking.Event?.Date ?? DateTime.MinValue;
                     <div class="ticket-card-horizontal" 
+                         data-booking-id="@booking.BookingId"
+                         data-ticket-ids="@string.Join(",", booking.Tickets.Select(t => t.TicketId))"
                          data-event-name="@(booking.Event?.Title?.ToLower() ?? "")" 
                          data-event-date="@eventDate.ToString("yyyy-MM-dd HH:mm")"
                          data-ticket-type="@(isUpcoming ? "upcoming" : "past")">
@@ -113,8 +115,8 @@
                             <div class="ticket-actions">
                                 @if (booking.Status == EventTicketingWebApp.Helpers.BookingStatus.Confirmed && booking.Tickets.Any())
                                 {
-                                    <button class="btn btn-primary" onclick="showTickets('@booking.BookingId')">
-                                        <i class="fas fa-download"></i> Tickets
+                                    <button class="btn btn-primary" onclick="viewTickets('@booking.BookingId', @booking.Tickets.Count)">
+                                        <i class="fas fa-eye"></i> View Tickets
                                     </button>
                                 }
                             </div>
@@ -242,6 +244,170 @@ body {
 .ticket-card-horizontal.hidden {
     display: none !important;
 }
+
+/* Custom Modal Styles (No Bootstrap) */
+.custom-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.custom-modal-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(2px);
+}
+
+.custom-modal-dialog {
+    position: relative;
+    width: 95%;
+    max-width: 2000px;
+    max-height: 90vh;
+    margin: 0 auto;
+    z-index: 10000;
+}
+
+.custom-modal-content {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    display: flex;
+    flex-direction: column;
+    max-height: 90vh;
+    overflow: hidden;
+}
+
+.custom-modal-header {
+    background: #f8f9fa;
+    color: #333;
+    border-bottom: 1px solid #dee2e6;
+    padding: 2rem 3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.custom-modal-title {
+    font-weight: 600;
+    font-size: 1.8rem;
+    color: #333;
+    margin: 0;
+}
+
+.custom-modal-close {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    color: #666;
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.custom-modal-close:hover {
+    background-color: #e9ecef;
+    color: #333;
+}
+
+.custom-modal-body {
+    padding: 3rem;
+    flex: 1;
+    overflow-y: auto;
+    min-height: 500px;
+}
+
+
+/* Multiple Tickets Display */
+.multiple-tickets-display .event-summary .card {
+    border: none;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    border-radius: 12px;
+    margin-bottom: 2rem;
+}
+
+.multiple-tickets-display .event-summary .card-body {
+    padding: 1.5rem;
+}
+
+.multiple-tickets-display .event-summary .card-title {
+    color: #667eea;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+.multiple-tickets-display .ticket-card-horizontal {
+    background: white;
+    border-radius: 12px;
+    padding: 2rem;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    border: none;
+    transition: all 0.3s ease;
+    margin-bottom: 1.5rem;
+}
+
+.multiple-tickets-display .ticket-card-horizontal:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+}
+
+.qr-code-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 120px;
+}
+
+.qr-code-small-image {
+    max-width: 150px;
+    height: auto;
+    border-radius: 8px;
+    border: 2px solid #e9ecef;
+}
+
+.qr-code-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 120px;
+    border: 2px dashed #dee2e6;
+    border-radius: 8px;
+    background-color: #f8f9fa;
+}
+
+.multiple-tickets-display .ticket-info h6 {
+    color: #333;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+}
+
+.multiple-tickets-display .ticket-actions .btn {
+    border-radius: 8px;
+    font-size: 0.875rem;
+    padding: 0.375rem 0.75rem;
+}
+
+
+
+
 
 
 /* Ensure main content pushes footer down */
@@ -734,6 +900,144 @@ function showTickets(bookingId) {
     window.location.href = `/Ticket/TicketDetail/${bookingId}`;
 }
 
+function viewTickets(bookingId, ticketCount) {
+    // Find the booking data from the current page
+    const bookingCard = document.querySelector(`[data-booking-id="${bookingId}"]`);
+    if (!bookingCard) {
+        console.error('Booking card not found for ID:', bookingId);
+        return;
+    }
+
+    // Extract booking information
+    const eventTitle = bookingCard.querySelector('.event-title')?.textContent || 'Event';
+    const eventDate = bookingCard.querySelector('.event-details .detail-row:first-child span')?.textContent || '';
+    const ticketTypeRow = bookingCard.querySelector('.event-details .detail-row:nth-child(2) span')?.textContent || '';
+    const venue = bookingCard.querySelector('.event-details .detail-row:nth-child(3) span')?.textContent || '';
+    const ticketIdsString = bookingCard.getAttribute('data-ticket-ids') || '';
+    const ticketIds = ticketIdsString ? ticketIdsString.split(',') : [];
+    
+    // Parse ticket type and quantity from the ticket type row (e.g., "2 x VIP")
+    const ticketTypeMatch = ticketTypeRow.match(/(\d+)\s*x\s*(.+)/);
+    const quantity = ticketTypeMatch ? ticketTypeMatch[1] : '1';
+    const ticketType = ticketTypeMatch ? ticketTypeMatch[2].trim() : ticketTypeRow;
+    
+    
+
+    // Update modal title
+    document.getElementById('viewTicketsModalLabel').innerHTML = 
+        `<i class="fas fa-ticket-alt"></i> Your Tickets - ${eventTitle}`;
+
+    // Generate tickets content - use same layout for both single and multiple tickets
+    const ticketsContent = document.getElementById('ticketsModalContent');
+    
+    // Always use the multiple tickets layout for consistency
+    let ticketsHtml = `
+        <div class="multiple-tickets-display">
+            <div class="event-summary mb-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h6 class="card-title mb-3"><i class="fas fa-calendar"></i> Event Summary</h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p class="card-text mb-2"><strong>Event:</strong> ${eventTitle}</p>
+                                <p class="card-text mb-2"><strong>Date:</strong> ${eventDate}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p class="card-text mb-2"><strong>Ticket Type:</strong> ${ticketType}</p>
+                                <p class="card-text mb-0"><strong>Total Tickets:</strong> ${ticketCount}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="tickets-grid row">
+    `;
+
+    // Generate individual ticket cards in a grid layout
+    for (let i = 0; i < ticketCount; i++) {
+        // Use actual ticket ID if available, otherwise show placeholder
+        let ticketId = '';
+        let qrCodeHtml = '';
+        
+        if (ticketIds[i] && ticketIds[i].trim() && ticketIds[i] !== '00000000-0000-0000-0000-000000000000') {
+            ticketId = ticketIds[i].trim();
+            const qrCodeUrl = `/Ticket/GetQRCode/${ticketId}`;
+            
+            qrCodeHtml = `<div class="qr-code-container">
+                            <img src="${qrCodeUrl}" alt="QR Code" class="qr-code-small-image" 
+                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                            <div class="qr-code-placeholder" style="display: none;">
+                                <i class="fas fa-exclamation-triangle fa-2x text-warning"></i>
+                                <p class="text-muted mt-2">QR Code failed to load</p>
+                                <small class="text-muted">Ticket ID: ${ticketId}</small>
+                                <small class="text-muted">URL: ${qrCodeUrl}</small>
+                            </div>
+                          </div>`;
+        } else {
+            ticketId = `${bookingId}-${i}`;
+            qrCodeHtml = `<div class="qr-code-placeholder">
+                            <i class="fas fa-qrcode fa-3x text-muted"></i>
+                            <p class="text-muted mt-2">No ticket ID available</p>
+                            <small class="text-muted">Ticket may not be created yet</small>
+                          </div>`;
+        }
+        
+        const colClass = ticketCount === 1 ? 'col-12' : ticketCount === 2 ? 'col-lg-6 col-md-12' : 'col-lg-4 col-md-6 col-12';
+        
+        
+        ticketsHtml += `
+            <div class="${colClass} mb-4">
+                <div class="ticket-card-horizontal h-100">
+                    <div class="row align-items-center h-100">
+                        <div class="col-md-6">
+                            <div class="ticket-info">
+                                <h5 class="mb-2">Ticket #${i + 1}</h5>
+                                <p class="text-muted mb-1 fs-6">${eventTitle}</p>
+                                <small class="text-muted">${ticketType}</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="qr-code-small text-center">
+                                ${qrCodeHtml}
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="ticket-actions text-center">
+                                <button class="btn btn-outline-primary" onclick="downloadTicket('${ticketId}')">
+                                    <i class="fas fa-download"></i> Download
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    ticketsHtml += `
+            </div>
+        </div>
+    `;
+    
+    ticketsContent.innerHTML = ticketsHtml;
+
+    // Show the custom modal
+    document.getElementById('viewTicketsModal').style.display = 'flex';
+}
+
+function closeCustomModal() {
+    document.getElementById('viewTicketsModal').style.display = 'none';
+}
+
+function downloadTicket(bookingId) {
+    // For now, redirect to the existing download functionality
+    // In the future, this could be enhanced to download individual tickets
+    window.location.href = `/Ticket/DownloadTicket/${bookingId}`;
+}
+
+
+
+
 // Auto-hide alerts after 5 seconds
 setTimeout(() => {
     const alerts = document.querySelectorAll('.alert');
@@ -847,3 +1151,25 @@ document.addEventListener('DOMContentLoaded', function() {
     filterTickets();
 });
 </script>
+
+<!-- Custom View Tickets Modal (No Bootstrap) -->
+<div id="viewTicketsModal" class="custom-modal" style="display: none;">
+    <div class="custom-modal-overlay" onclick="closeCustomModal()"></div>
+    <div class="custom-modal-dialog">
+        <div class="custom-modal-content">
+            <div class="custom-modal-header">
+                <h5 class="custom-modal-title" id="viewTicketsModalLabel">
+                    <i class="fas fa-ticket-alt"></i> Your Tickets
+                </h5>
+                <button type="button" class="custom-modal-close" onclick="closeCustomModal()" aria-label="Close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="custom-modal-body">
+                <div id="ticketsModalContent">
+                    <!-- Tickets will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

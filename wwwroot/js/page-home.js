@@ -691,6 +691,3 @@ function isValidEmail(email) {
     return emailRegex.test(email);
 }
 
-// Console log for development
-console.log('ETicketing System Home Page Loaded Successfully!');
-console.log('Available events:', eventsData.length);

@@ -41,7 +41,7 @@ namespace EventTicketingWebApp.Controllers
             ViewBag.NormalTicketTypeId = eventEntity.TicketTypes.FirstOrDefault(tt => tt.Name == "Normal")?.TicketTypeId;
             ViewBag.VipTicketTypeId = eventEntity.TicketTypes.FirstOrDefault(tt => tt.Name == "VIP")?.TicketTypeId;
             
-            return View(viewModel);
+            return View("~/Views/Home/Event-Detail.cshtml", viewModel);
         }
 
         // GET: Event/Index

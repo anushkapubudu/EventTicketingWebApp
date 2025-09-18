@@ -273,4 +273,3 @@ window.addEventListener('scroll', function() {
     }
 });
 
-console.log('Event Detail Page Loaded Successfully!');

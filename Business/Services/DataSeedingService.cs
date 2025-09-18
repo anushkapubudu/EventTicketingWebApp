@@ -89,9 +89,19 @@ namespace EventTicketingWebApp.Business.Services
 
         private async Task SeedOrganizersAsync()
         {
-            var organizers = new List<User>
+            var organizerEmails = new[] { "info@musiceventspro.com", "contact@theaterproductions.com", "hello@culturalevents.com" };
+            
+            // Check which organizers already exist
+            var existingOrganizers = await _context.Users
+                .Where(u => organizerEmails.Contains(u.Email))
+                .Select(u => u.Email)
+                .ToListAsync();
+
+            var organizers = new List<User>();
+
+            if (!existingOrganizers.Contains("info@musiceventspro.com"))
             {
-                new User
+                organizers.Add(new User
                 {
                     UserId = Guid.NewGuid(),
                     Username = "music_events_pro",
@@ -106,8 +116,12 @@ namespace EventTicketingWebApp.Business.Services
                     OrganizationAddress = "123 Music Street, New York, NY 10001",
                     OrganizationDescription = "Leading concert promoter with 15+ years of experience organizing major music events.",
                     IsActive = true
-                },
-                new User
+                });
+            }
+
+            if (!existingOrganizers.Contains("contact@theaterproductions.com"))
+            {
+                organizers.Add(new User
                 {
                     UserId = Guid.NewGuid(),
                     Username = "theater_productions",
@@ -122,8 +136,12 @@ namespace EventTicketingWebApp.Business.Services
                     OrganizationAddress = "456 Theater Avenue, New York, NY 10002",
                     OrganizationDescription = "Professional theater company specializing in classical and contemporary performances.",
                     IsActive = true
-                },
-                new User
+                });
+            }
+
+            if (!existingOrganizers.Contains("hello@culturalevents.com"))
+            {
+                organizers.Add(new User
                 {
                     UserId = Guid.NewGuid(),
                     Username = "cultural_events",
@@ -138,11 +156,19 @@ namespace EventTicketingWebApp.Business.Services
                     OrganizationAddress = "789 Culture Lane, New York, NY 10003",
                     OrganizationDescription = "Dedicated to bringing diverse cultural experiences to our community.",
                     IsActive = true
-                }
-            };
+                });
+            }
 
-            _context.Users.AddRange(organizers);
-            await _context.SaveChangesAsync();
+            if (organizers.Any())
+            {
+                _context.Users.AddRange(organizers);
+                await _context.SaveChangesAsync();
+                _logger.LogInformation("Created {Count} new organizers", organizers.Count);
+            }
+            else
+            {
+                _logger.LogInformation("All organizers already exist, skipping organizer creation");
+            }
         }
 
         private async Task SeedEventsAsync()

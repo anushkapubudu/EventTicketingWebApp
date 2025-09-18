@@ -96,6 +96,8 @@ namespace EventTicketingWebApp.Controllers
                 .Include(t => t.Booking)
                 .Include(t => t.TicketType)
                 .Include(t => t.TicketType.Event)
+                .Include(t => t.TicketType.Event.Venue)
+                .Include(t => t.Booking.User)
                 .FirstOrDefaultAsync(t => t.TicketId == ticketId && t.Booking.UserId == userGuid);
 
             if (ticket == null)
@@ -103,9 +105,120 @@ namespace EventTicketingWebApp.Controllers
                 return NotFound();
             }
 
-            // Generate PDF ticket (implement PDF service)
-            // For now, return a simple view
-            return View("TicketPdf", ticket);
+            try
+            {
+                // Generate ticket data for QR code
+                var ticketData = QrCodeHelper.GenerateTicketData(
+                    ticket.TicketId,
+                    ticket.TicketType.Event.Title,
+                    ticket.TicketType.Event.Date,
+                    ticket.TicketType.Name,
+                    $"{ticket.Booking.User.FirstName} {ticket.Booking.User.LastName}"
+                );
+
+                // Generate QR code
+                var qrCodeBytes = QrCodeHelper.GenerateQrCode(ticketData);
+
+                // Prepare PDF data
+                var pdfData = new TicketPdfData
+                {
+                    TicketId = ticket.TicketId,
+                    BookingId = ticket.BookingId,
+                    EventTitle = ticket.TicketType.Event.Title,
+                    EventDate = ticket.TicketType.Event.Date,
+                    Venue = ticket.TicketType.Event.Venue?.Name ?? "TBA",
+                    TicketType = ticket.TicketType.Name,
+                    Price = ticket.TicketType.Price,
+                    CustomerName = $"{ticket.Booking.User.FirstName} {ticket.Booking.User.LastName}",
+                    CustomerEmail = ticket.Booking.User.Email,
+                    CustomerPhone = ticket.Booking.User.PhoneNumber ?? "N/A",
+                    PurchaseDate = ticket.Booking.BookingDate
+                };
+
+                // Generate PDF
+                var pdfBytes = PdfHelper.GenerateTicketPdf(pdfData, qrCodeBytes);
+
+                // Return PDF file
+                var fileName = $"Ticket_{ticket.TicketId}_{ticket.TicketType.Event.Title.Replace(" ", "_")}.pdf";
+                return File(pdfBytes, "application/pdf", fileName);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error generating ticket PDF for ticket {TicketId}", ticketId);
+                TempData["ErrorMessage"] = "Error generating ticket. Please try again.";
+                return RedirectToAction("MyTickets");
+            }
         }
+
+
+
+
+        [HttpGet]
+        [Route("Ticket/GetQRCode/{ticketId}")]
+        public async Task<IActionResult> GetQRCode(string ticketId)
+        {
+            try
+            {
+                var userId = HttpContext.Session.GetString("UserId");
+                var userRole = HttpContext.Session.GetString("UserRole");
+
+                // Parse the ticket ID
+                if (!Guid.TryParse(ticketId, out Guid ticketGuid))
+                {
+                    _logger.LogError("Invalid ticket ID format: {TicketId}", ticketId);
+                    return BadRequest("Invalid ticket ID format");
+                }
+
+                if (string.IsNullOrEmpty(userId) || userRole != UserRole.Customer.ToString())
+                {
+                    return Unauthorized();
+                }
+
+                var userGuid = Guid.Parse(userId);
+
+                var ticket = await _context.Tickets
+                    .Include(t => t.Booking)
+                    .Include(t => t.TicketType)
+                    .Include(t => t.TicketType.Event)
+                    .Include(t => t.Booking.User)
+                    .FirstOrDefaultAsync(t => t.TicketId == ticketGuid && t.Booking.UserId == userGuid);
+
+                if (ticket == null)
+                {
+                    return NotFound("Ticket not found or access denied");
+                }
+
+                // Validate required data
+                if (ticket.TicketType?.Event == null || ticket.Booking?.User == null)
+                {
+                    _logger.LogError("Ticket {TicketId} missing required data", ticketGuid);
+                    return StatusCode(500, "Missing ticket data");
+                }
+
+                // Generate ticket data for QR code
+                var ticketData = QrCodeHelper.GenerateTicketData(
+                    ticket.TicketId,
+                    ticket.TicketType.Event.Title,
+                    ticket.TicketType.Event.Date,
+                    ticket.TicketType.Name,
+                    $"{ticket.Booking.User.FirstName} {ticket.Booking.User.LastName}"
+                );
+
+                // Generate QR code
+                var qrCodeBytes = QrCodeHelper.GenerateQrCode(ticketData, 200);
+
+                return File(qrCodeBytes, "image/png");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error generating QR code for ticket {TicketId}", ticketId);
+                return StatusCode(500, "Error generating QR code");
+            }
+        }
+
+
+
+
+
     }
 }

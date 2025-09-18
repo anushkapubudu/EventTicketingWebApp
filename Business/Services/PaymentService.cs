@@ -255,7 +255,7 @@ namespace EventTicketingWebApp.Business.Services
 
 
 
-        private Task GenerateTicketsAsync(Booking booking)
+        private async Task GenerateTicketsAsync(Booking booking)
         {
             // This will be implemented with QR code generation
             // For now, create basic ticket records
@@ -273,7 +273,8 @@ namespace EventTicketingWebApp.Business.Services
                 _context.Tickets.Add(ticket);
             }
             
-            return Task.CompletedTask;
+            // Save the tickets to the database
+            await _context.SaveChangesAsync();
         }
 
         private string GenerateTicketNumber()
