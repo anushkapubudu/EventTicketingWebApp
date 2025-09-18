@@ -111,11 +111,6 @@
                             </div>
                             
                             <div class="ticket-actions">
-                                <a asp-controller="Ticket" asp-action="TicketDetail" asp-route-bookingId="@booking.BookingId" 
-                                   class="btn btn-outline-primary">
-                                    <i class="fas fa-eye"></i> Details
-                                </a>
-                                
                                 @if (booking.Status == EventTicketingWebApp.Helpers.BookingStatus.Confirmed && booking.Tickets.Any())
                                 {
                                     <button class="btn btn-primary" onclick="showTickets('@booking.BookingId')">
