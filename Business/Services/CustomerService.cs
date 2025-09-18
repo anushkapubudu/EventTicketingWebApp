@@ -12,128 +12,175 @@ namespace EventTicketingWebApp.Business.Services
 
         public CustomerService(ApplicationDbContext context)
         {
-            _context = context;
+            _context = context ?? throw new ArgumentNullException(nameof(context));
         }
+
+        #region Booking Operations
 
         public async Task<bool> BookTicketAsync(Guid customerId, Guid eventId, Guid ticketTypeId, int quantity)
         {
-            if (quantity <= 0) return false;
+            if (customerId == Guid.Empty) throw new ArgumentException("Invalid customer ID");
+            if (eventId == Guid.Empty) throw new ArgumentException("Invalid event ID");
+            if (ticketTypeId == Guid.Empty) throw new ArgumentException("Invalid ticket type ID");
+            if (quantity <= 0) throw new ArgumentException("Quantity must be greater than zero");
 
-            var ticketType = await _context.TicketTypes
-                .Include(tt => tt.Event)
-                .FirstOrDefaultAsync(tt => tt.TicketTypeId == ticketTypeId && tt.EventId == eventId);
+            // Transaction ensures atomic operation
+            await using var transaction = await _context.Database.BeginTransactionAsync();
 
-            if (ticketType == null || ticketType.AvailableQuantity < quantity) return false;
-            if (ticketType.Event.Date < DateTime.UtcNow) return false; // Cannot book past events
-
-            // Create a booking
-            var booking = new Booking
+            try
             {
-                BookingId = Guid.NewGuid(),
-                UserId = customerId,
-                BookingDate = DateTime.UtcNow,
-                Subtotal = ticketType.Price * quantity,
-                DiscountAmount = 0,
-                LoyaltyPointsUsed = 0,
-                LoyaltyPointsDiscount = 0,
-                TotalAmount = ticketType.Price * quantity,
-                PaymentStatus = PaymentStatus.Pending,
-                Status = BookingStatus.Pending
-            };
+                var ticketType = await _context.TicketTypes
+                    .Include(tt => tt.Event)
+                    .FirstOrDefaultAsync(tt => tt.TicketTypeId == ticketTypeId && tt.EventId == eventId);
 
-            _context.Bookings.Add(booking);
+                if (ticketType == null) throw new InvalidOperationException("Ticket type not found");
+                if (ticketType.AvailableQuantity < quantity) throw new InvalidOperationException("Not enough tickets available");
+                if (ticketType.Event.Date < DateTime.UtcNow) throw new InvalidOperationException("Cannot book past events");
 
-            // Create tickets for the booking
-            for (int i = 0; i < quantity; i++)
-            {
-                var ticket = new Ticket
+                // Create booking
+                var booking = new Booking
                 {
-                    TicketId = Guid.NewGuid(),
-                    TicketTypeId = ticketTypeId,
-                    BookingId = booking.BookingId,
-                    TicketNumber = Guid.NewGuid().ToString().Replace("-", "").ToUpper(),
-                    Status = TicketStatus.Reserved
-                };
-                _context.Tickets.Add(ticket);
-            }
-
-            ticketType.AvailableQuantity -= quantity;
-
-            await _context.SaveChangesAsync();
-
-            // Award loyalty points
-            var user = await _context.Users.FindAsync(customerId);
-            if (user != null)
-            {
-                int earnedPoints = (int)(ticketType.Price * quantity * 0.05m); // 5% of value
-                user.LoyaltyPointsBalance += earnedPoints;
-
-                var transaction = new LoyaltyPointsTransaction
-                {
-                    TransactionId = Guid.NewGuid(),
+                    BookingId = Guid.NewGuid(),
                     UserId = customerId,
-                    Points = earnedPoints,
-                    TransactionType = LoyaltyTransactionType.Earned,
-                    Description = $"Earned for booking {quantity} tickets",
-                    TransactionDate = DateTime.UtcNow
+                    BookingDate = DateTime.UtcNow,
+                    Subtotal = ticketType.Price * quantity,
+                    TotalAmount = ticketType.Price * quantity,
+                    PaymentStatus = PaymentStatus.Pending,
+                    Status = BookingStatus.Pending
                 };
 
-                _context.LoyaltyPointsTransactions.Add(transaction);
+                _context.Bookings.Add(booking);
+
+                // Create tickets
+                for (int i = 0; i < quantity; i++)
+                {
+                    var ticket = new Ticket
+                    {
+                        TicketId = Guid.NewGuid(),
+                        TicketTypeId = ticketTypeId,
+                        BookingId = booking.BookingId,
+                        TicketNumber = Guid.NewGuid().ToString("N").ToUpper(),
+                        Status = TicketStatus.Reserved
+                    };
+                    _context.Tickets.Add(ticket);
+                }
+
+                ticketType.AvailableQuantity -= quantity;
+
+                // Award loyalty points
+                var user = await _context.Users.FindAsync(customerId);
+                if (user != null)
+                {
+                    int earnedPoints = (int)(ticketType.Price * quantity * 0.05m); // 5% of value
+                    user.LoyaltyPointsBalance += earnedPoints;
+
+                    var transactionRecord = new LoyaltyPointsTransaction
+                    {
+                        TransactionId = Guid.NewGuid(),
+                        UserId = customerId,
+                        Points = earnedPoints,
+                        TransactionType = LoyaltyTransactionType.Earned,
+                        Description = $"Earned for booking {quantity} tickets",
+                        TransactionDate = DateTime.UtcNow
+                    };
+
+                    _context.LoyaltyPointsTransactions.Add(transactionRecord);
+                }
+
                 await _context.SaveChangesAsync();
+                await transaction.CommitAsync();
+
+                return true;
             }
-
-            return true;
-        }
-
-        public async Task<User?> GetCustomerByIdAsync(Guid customerId)
-        {
-            return await _context.Users
-                .AsNoTracking()
-                .FirstOrDefaultAsync(u => u.UserId == customerId && u.Role == UserRole.Customer && u.IsActive);
-        }
-
-        public async Task<int> GetLoyaltyPointsAsync(Guid customerId)
-        {
-            var user = await _context.Users.FindAsync(customerId);
-            return user?.LoyaltyPointsBalance ?? 0;
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
         }
 
         public async Task<IEnumerable<Ticket>> GetMyTicketsAsync(Guid customerId)
         {
+            if (customerId == Guid.Empty) throw new ArgumentException("Invalid customer ID");
+
             return await _context.Tickets
-               .Include(t => t.TicketType)
-               .ThenInclude(tt => tt.Event)
-               .Include(t => t.Booking)
-               .Where(t => t.Booking.UserId == customerId)
-               .ToListAsync();
+                .Include(t => t.TicketType)
+                .ThenInclude(tt => tt.Event)
+                .Include(t => t.Booking)
+                .Where(t => t.Booking.UserId == customerId)
+                .AsNoTracking()
+                .ToListAsync();
+        }
+
+        #endregion
+
+        #region Customer Operations
+
+        public async Task<User?> GetCustomerByIdAsync(Guid customerId)
+        {
+            if (customerId == Guid.Empty) throw new ArgumentException("Invalid customer ID");
+
+            return await _context.Users
+                .AsNoTracking()
+                .FirstOrDefaultAsync(u => u.UserId == customerId &&
+                                          u.Role == UserRole.Customer &&
+                                          u.IsActive);
+        }
+
+        public async Task<int> GetLoyaltyPointsAsync(Guid customerId)
+        {
+            if (customerId == Guid.Empty) throw new ArgumentException("Invalid customer ID");
+
+            var user = await _context.Users.FindAsync(customerId);
+            return user?.LoyaltyPointsBalance ?? 0;
         }
 
         public async Task<bool> RedeemLoyaltyPointsAsync(Guid customerId, int points)
         {
+            if (customerId == Guid.Empty) throw new ArgumentException("Invalid customer ID");
+            if (points <= 0) throw new ArgumentException("Points must be greater than zero");
+
             var user = await _context.Users.FindAsync(customerId);
-            if (user == null || user.LoyaltyPointsBalance < points) return false;
+            if (user == null) throw new InvalidOperationException("Customer not found");
+            if (user.LoyaltyPointsBalance < points) throw new InvalidOperationException("Insufficient loyalty points");
 
-            user.LoyaltyPointsBalance -= points;
+            await using var transaction = await _context.Database.BeginTransactionAsync();
 
-            var transaction = new LoyaltyPointsTransaction
+            try
             {
-                TransactionId = Guid.NewGuid(),
-                UserId = customerId,
-                Points = -points,
-                TransactionType = LoyaltyTransactionType.Redeemed,
-                Description = $"Redeemed {points} points",
-                TransactionDate = DateTime.UtcNow
-            };
+                user.LoyaltyPointsBalance -= points;
 
-            _context.LoyaltyPointsTransactions.Add(transaction);
-            await _context.SaveChangesAsync();
-            return true;
+                var transactionRecord = new LoyaltyPointsTransaction
+                {
+                    TransactionId = Guid.NewGuid(),
+                    UserId = customerId,
+                    Points = -points,
+                    TransactionType = LoyaltyTransactionType.Redeemed,
+                    Description = $"Redeemed {points} points",
+                    TransactionDate = DateTime.UtcNow
+                };
+
+                _context.LoyaltyPointsTransactions.Add(transactionRecord);
+                await _context.SaveChangesAsync();
+                await transaction.CommitAsync();
+
+                return true;
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
         }
 
         public async Task<bool> UpdateProfileAsync(User customer)
         {
+            if (customer == null) throw new ArgumentNullException(nameof(customer));
+            if (customer.UserId == Guid.Empty) throw new ArgumentException("Invalid customer ID");
+
             var existing = await _context.Users.FindAsync(customer.UserId);
-            if (existing == null || existing.Role != UserRole.Customer) return false;
+            if (existing == null || existing.Role != UserRole.Customer)
+                throw new InvalidOperationException("Customer not found or invalid role");
 
             existing.FirstName = customer.FirstName;
             existing.LastName = customer.LastName;
@@ -141,7 +188,10 @@ namespace EventTicketingWebApp.Business.Services
 
             _context.Users.Update(existing);
             await _context.SaveChangesAsync();
+
             return true;
         }
+
+        #endregion
     }
 }
