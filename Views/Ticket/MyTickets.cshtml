@@ -56,9 +56,10 @@
                     var currentDate = ViewData["CurrentDate"] as DateTime? ?? DateTime.UtcNow;
                     var isUpcoming = booking.Event != null && booking.Event.Date > currentDate;
                     var eventDate = booking.Event?.Date ?? DateTime.MinValue;
+                    
                     <div class="ticket-card-horizontal" 
                          data-booking-id="@booking.BookingId"
-                         data-ticket-ids="@string.Join(",", booking.Tickets.Select(t => t.TicketId))"
+                         data-ticket-ids="@string.Join(",", booking.Tickets?.Select(t => t.TicketId) ?? new List<Guid>())"
                          data-event-name="@(booking.Event?.Title?.ToLower() ?? "")" 
                          data-event-date="@eventDate.ToString("yyyy-MM-dd HH:mm")"
                          data-ticket-type="@(isUpcoming ? "upcoming" : "past")">
@@ -961,7 +962,7 @@ function viewTickets(bookingId, ticketCount) {
         
         if (ticketIds[i] && ticketIds[i].trim() && ticketIds[i] !== '00000000-0000-0000-0000-000000000000') {
             ticketId = ticketIds[i].trim();
-            const qrCodeUrl = `/Ticket/GetQRCode/${ticketId}`;
+            const qrCodeUrl = `${window.location.origin}/Ticket/GetQRCode/${ticketId}`;
             
             qrCodeHtml = `<div class="qr-code-container">
                             <img src="${qrCodeUrl}" alt="QR Code" class="qr-code-small-image" 
@@ -969,12 +970,10 @@ function viewTickets(bookingId, ticketCount) {
                             <div class="qr-code-placeholder" style="display: none;">
                                 <i class="fas fa-exclamation-triangle fa-2x text-warning"></i>
                                 <p class="text-muted mt-2">QR Code failed to load</p>
-                                <small class="text-muted">Ticket ID: ${ticketId}</small>
-                                <small class="text-muted">URL: ${qrCodeUrl}</small>
                             </div>
                           </div>`;
         } else {
-            ticketId = `${bookingId}-${i}`;
+            ticketId = ''; // Set to empty string for invalid tickets
             qrCodeHtml = `<div class="qr-code-placeholder">
                             <i class="fas fa-qrcode fa-3x text-muted"></i>
                             <p class="text-muted mt-2">No ticket ID available</p>
@@ -1003,9 +1002,14 @@ function viewTickets(bookingId, ticketCount) {
                         </div>
                         <div class="col-md-2">
                             <div class="ticket-actions text-center">
-                                <button class="btn btn-outline-primary" onclick="downloadTicket('${ticketId}')">
-                                    <i class="fas fa-download"></i> Download
-                                </button>
+                                ${ticketId ? 
+                                    `<button class="btn btn-outline-primary" onclick="downloadTicket('${ticketId}')">
+                                        <i class="fas fa-download"></i> Download
+                                    </button>` :
+                                    `<button class="btn btn-outline-secondary" disabled>
+                                        <i class="fas fa-exclamation-triangle"></i> No Ticket
+                                    </button>`
+                                }
                             </div>
                         </div>
                     </div>
@@ -1029,10 +1033,56 @@ function closeCustomModal() {
     document.getElementById('viewTicketsModal').style.display = 'none';
 }
 
-function downloadTicket(bookingId) {
-    // For now, redirect to the existing download functionality
-    // In the future, this could be enhanced to download individual tickets
-    window.location.href = `/Ticket/DownloadTicket/${bookingId}`;
+function downloadTicket(ticketId) {
+    // Validate ticket ID
+    if (!ticketId || ticketId.trim() === '' || ticketId === '00000000-0000-0000-0000-000000000000') {
+        alert('Invalid ticket ID. Cannot download ticket.');
+        return;
+    }
+    
+    // Show loading state
+    const button = event.target;
+    const originalText = button.innerHTML;
+    button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Downloading...';
+    button.disabled = true;
+    
+    const downloadUrl = `${window.location.origin}/Ticket/DownloadTicket/${ticketId}`;
+    
+    // Use fetch to download the file
+    fetch(downloadUrl)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.blob();
+        })
+        .then(blob => {
+            // Create a URL for the blob
+            const url = window.URL.createObjectURL(blob);
+            
+            // Create a temporary link element
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `Ticket_${ticketId}.pdf`;
+            link.style.display = 'none';
+            
+            // Add to DOM, click, and remove
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            // Clean up the URL object
+            window.URL.revokeObjectURL(url);
+        })
+        .catch(error => {
+            console.error('Download failed:', error);
+            alert(`Download failed: ${error.message}. Please try again.`);
+        })
+        .finally(() => {
+            // Restore button state
+            button.innerHTML = originalText;
+            button.disabled = false;
+        });
 }
 
 

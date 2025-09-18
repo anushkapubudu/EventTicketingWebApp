@@ -39,6 +39,7 @@ namespace EventTicketingWebApp.Controllers
                 .OrderByDescending(b => b.BookingDate)
                 .ToListAsync();
 
+
             // Separate upcoming and past tickets for filtering
             var upcomingBookings = bookings.Where(b => b.Event != null && b.Event.Date > currentDate).ToList();
             var pastBookings = bookings.Where(b => b.Event != null && b.Event.Date <= currentDate).ToList();
@@ -80,8 +81,16 @@ namespace EventTicketingWebApp.Controllers
             return View(booking);
         }
 
-        public async Task<IActionResult> DownloadTicket(Guid ticketId)
+        [Route("Ticket/DownloadTicket/{ticketId}")]
+        public async Task<IActionResult> DownloadTicket(string ticketId)
         {
+            // Parse the ticket ID
+            if (!Guid.TryParse(ticketId, out Guid ticketGuid))
+            {
+                _logger.LogWarning("Invalid ticket ID format: {TicketId}", ticketId);
+                return BadRequest("Invalid ticket ID format");
+            }
+            
             var userId = HttpContext.Session.GetString("UserId");
             var userRole = HttpContext.Session.GetString("UserRole");
 
@@ -98,7 +107,7 @@ namespace EventTicketingWebApp.Controllers
                 .Include(t => t.TicketType.Event)
                 .Include(t => t.TicketType.Event.Venue)
                 .Include(t => t.Booking.User)
-                .FirstOrDefaultAsync(t => t.TicketId == ticketId && t.Booking.UserId == userGuid);
+                .FirstOrDefaultAsync(t => t.TicketId == ticketGuid && t.Booking.UserId == userGuid);
 
             if (ticket == null)
             {
@@ -144,7 +153,7 @@ namespace EventTicketingWebApp.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error generating ticket PDF for ticket {TicketId}", ticketId);
+                _logger.LogError(ex, "Error generating ticket PDF for ticket {TicketId}", ticketGuid);
                 TempData["ErrorMessage"] = "Error generating ticket. Please try again.";
                 return RedirectToAction("MyTickets");
             }
@@ -165,7 +174,6 @@ namespace EventTicketingWebApp.Controllers
                 // Parse the ticket ID
                 if (!Guid.TryParse(ticketId, out Guid ticketGuid))
                 {
-                    _logger.LogError("Invalid ticket ID format: {TicketId}", ticketId);
                     return BadRequest("Invalid ticket ID format");
                 }
 
