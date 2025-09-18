@@ -112,6 +112,7 @@ namespace EventTicketingWebApp.Business.Services
                 var booking = await _context.Bookings
                     .Include(b => b.User)
                     .Include(b => b.Tickets)
+                    .Include(b => b.TicketType)
                     .FirstOrDefaultAsync(b => b.BookingId.ToString() == callback.OrderId);
 
                 if (booking == null)
@@ -183,6 +184,9 @@ namespace EventTicketingWebApp.Business.Services
 
                     // Update user's loyalty points balance (add earned points)
                     booking.User.LoyaltyPointsBalance += 5;
+
+                    // Update available quantity
+                    booking.TicketType.AvailableQuantity -= booking.Quantity;
 
                     // Generate tickets
                     await GenerateTicketsAsync(booking);

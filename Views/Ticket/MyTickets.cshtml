@@ -6,11 +6,6 @@
 <!-- Main Content -->
 <main class="main-content event-detail-main">
     <div class="container">
-    <div class="page-header">
-        <h1>My Tickets</h1>
-        <p>View and manage your ticket bookings</p>
-    </div>
-
     @if (TempData["SuccessMessage"] != null)
     {
         <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -29,13 +24,42 @@
         </div>
     }
 
+    <!-- Search and Filter Section -->
+    <div class="search-filter-section">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <div class="search-container">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchInput" placeholder="Search by event name...">
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="filter-dropdown">
+                    <select id="filterSelect" class="form-select">
+                        <option value="upcoming" selected>Upcoming</option>
+                        <option value="past">Past</option>
+                        <option value="all">All</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="bookings-section" style="padding-bottom: 4rem;">
         @if (Model != null && Model.Any())
         {
             <div class="tickets-container">
                 @foreach (var booking in Model)
                 {
-                    <div class="ticket-card-horizontal">
+                    var currentDate = ViewData["CurrentDate"] as DateTime? ?? DateTime.UtcNow;
+                    var isUpcoming = booking.Event != null && booking.Event.Date > currentDate;
+                    var eventDate = booking.Event?.Date ?? DateTime.MinValue;
+                    <div class="ticket-card-horizontal" 
+                         data-event-name="@(booking.Event?.Title?.ToLower() ?? "")" 
+                         data-event-date="@eventDate.ToString("yyyy-MM-dd HH:mm")"
+                         data-ticket-type="@(isUpcoming ? "upcoming" : "past")">
                         <div class="ticket-card-left">
                             <div class="event-image">
                                 <i class="fas fa-calendar-alt"></i>
@@ -81,7 +105,8 @@
                                 <div class="total-amount">Rs. @booking.TotalAmount.ToString("N2")</div>
                                 @if (booking.DiscountAmount > 0 || booking.LoyaltyPointsDiscount > 0)
                                 {
-                                    <div class="original-amount">Rs. @booking.Subtotal.ToString("N2")</div>
+                                    var correctSubtotal = (booking.TicketType?.Price ?? 0) * booking.Quantity;
+                                    <div class="original-amount">Rs. @correctSubtotal.ToString("N2")</div>
                                 }
                             </div>
                             
@@ -149,6 +174,80 @@ body {
     margin-bottom: 0 !important;
     min-height: 100vh !important;
 }
+
+/* Search and Filter Styling - Using Home Page Style */
+.search-filter-section {
+    background: white;
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    border: none;
+}
+
+.search-container {
+    max-width: 100%;
+    margin: 0;
+}
+
+.search-box {
+    display: flex;
+    background: white;
+    border-radius: 50px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    margin-bottom: 1rem;
+}
+
+.search-box i {
+    padding: 1rem;
+    color: #667eea;
+    font-size: 1.2rem;
+}
+
+.search-box input {
+    flex: 1;
+    border: none;
+    padding: 1rem;
+    font-size: 1rem;
+    outline: none;
+}
+
+.search-box input::placeholder {
+    color: #999;
+}
+
+.filter-dropdown .form-select {
+    border: 2px solid #f1f3f4;
+    border-radius: 50px;
+    padding: 1rem 1.5rem;
+    font-size: 1rem;
+    background-color: white;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    font-weight: 500;
+}
+
+.filter-dropdown .form-select:focus {
+    border-color: #667eea;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    background-color: white;
+}
+
+.filter-dropdown .form-select:hover {
+    border-color: #667eea;
+    background-color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+}
+
+/* Hidden ticket cards */
+.ticket-card-horizontal.hidden {
+    display: none !important;
+}
+
 
 /* Ensure main content pushes footer down */
 main[role="main"] {
@@ -676,5 +775,80 @@ document.addEventListener('DOMContentLoaded', function() {
     if (lastCard) {
         lastCard.style.marginBottom = '1rem';
     }
+});
+
+// Search and Filter Functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('searchInput');
+    const filterSelect = document.getElementById('filterSelect');
+    const ticketCards = document.querySelectorAll('.ticket-card-horizontal');
+    
+    // Function to filter and search tickets
+    function filterTickets() {
+        const searchTerm = searchInput.value.toLowerCase().trim();
+        const filterValue = filterSelect.value;
+        
+        ticketCards.forEach(card => {
+            const eventName = card.getAttribute('data-event-name') || '';
+            const ticketType = card.getAttribute('data-ticket-type') || '';
+            
+            // Check search term match
+            const matchesSearch = searchTerm === '' || eventName.includes(searchTerm);
+            
+            // Check filter match
+            let matchesFilter = true;
+            if (filterValue === 'upcoming') {
+                matchesFilter = ticketType === 'upcoming';
+            } else if (filterValue === 'past') {
+                matchesFilter = ticketType === 'past';
+            }
+            // 'all' matches everything, so matchesFilter stays true
+            
+            // Show or hide card based on both conditions
+            if (matchesSearch && matchesFilter) {
+                card.classList.remove('hidden');
+            } else {
+                card.classList.add('hidden');
+            }
+        });
+        
+        // Update no results message
+        updateNoResultsMessage();
+    }
+    
+    // Function to show/hide no results message
+    function updateNoResultsMessage() {
+        const visibleCards = document.querySelectorAll('.ticket-card-horizontal:not(.hidden)');
+        const noBookingsDiv = document.querySelector('.no-bookings');
+        const ticketsContainer = document.querySelector('.tickets-container');
+        
+        if (visibleCards.length === 0 && ticketCards.length > 0) {
+            // Show no results message
+            if (!noBookingsDiv) {
+                const noResultsDiv = document.createElement('div');
+                noResultsDiv.className = 'no-bookings';
+                noResultsDiv.innerHTML = `
+                    <div class="no-bookings-icon">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <h3>No tickets found</h3>
+                    <p>No tickets match your search criteria. Try adjusting your search or filter.</p>
+                `;
+                ticketsContainer.appendChild(noResultsDiv);
+            }
+        } else {
+            // Hide no results message
+            if (noBookingsDiv) {
+                noBookingsDiv.remove();
+            }
+        }
+    }
+    
+    // Event listeners
+    searchInput.addEventListener('input', filterTickets);
+    filterSelect.addEventListener('change', filterTickets);
+    
+    // Initial filter (show only upcoming by default)
+    filterTickets();
 });
 </script>

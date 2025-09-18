@@ -60,6 +60,7 @@ namespace EventTicketingWebApp.Controllers
                 TicketTypeName = ticketType.Name,
                 BasePrice = ticketType.Price,
                 Quantity = quantity,
+                AvailableQuantity = ticketType.AvailableQuantity,
                 Subtotal = ticketType.Price * quantity,
                 LoyaltyPointsBalance = user?.LoyaltyPointsBalance ?? 0,
                 CustomerFirstName = user?.FirstName ?? "",
@@ -154,6 +155,25 @@ namespace EventTicketingWebApp.Controllers
                     });
                 }
 
+                // Validate quantity against available tickets
+                if (request.Quantity > ticketType.AvailableQuantity)
+                {
+                    return Json(new CheckoutCalculationResult
+                    {
+                        IsValid = false,
+                        Message = $"Only {ticketType.AvailableQuantity} tickets available"
+                    });
+                }
+
+                if (request.Quantity <= 0)
+                {
+                    return Json(new CheckoutCalculationResult
+                    {
+                        IsValid = false,
+                        Message = "Quantity must be at least 1"
+                    });
+                }
+
                 // Get user's current loyalty points balance
                 var user = await _context.Users.FirstOrDefaultAsync(u => u.UserId == request.UserId);
                 var userLoyaltyBalance = user?.LoyaltyPointsBalance ?? 0;
@@ -228,6 +248,23 @@ namespace EventTicketingWebApp.Controllers
                 }
 
                 var userGuid = Guid.Parse(userId);
+
+                // Validate quantity against available tickets
+                var ticketType = await _context.TicketTypes.FirstOrDefaultAsync(tt => tt.TicketTypeId == model.TicketTypeId);
+                if (ticketType == null)
+                {
+                    return Json(new { success = false, message = "Invalid ticket type" });
+                }
+
+                if (model.Quantity > ticketType.AvailableQuantity)
+                {
+                    return Json(new { success = false, message = $"Only {ticketType.AvailableQuantity} tickets available" });
+                }
+
+                if (model.Quantity <= 0)
+                {
+                    return Json(new { success = false, message = "Quantity must be at least 1" });
+                }
 
                 // Validate loyalty points usage before processing payment
                 if (model.LoyaltyPointsToUse > 0)

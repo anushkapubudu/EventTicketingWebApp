@@ -10,6 +10,7 @@ namespace EventTicketingWebApp.Models
         public string TicketTypeName { get; set; } = string.Empty;
         public decimal BasePrice { get; set; }
         public int Quantity { get; set; }
+        public int AvailableQuantity { get; set; }
         public decimal Subtotal { get; set; }
         public int LoyaltyPointsBalance { get; set; }
         public int LoyaltyPointsToUse { get; set; }

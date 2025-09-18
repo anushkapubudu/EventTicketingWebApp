@@ -28,6 +28,7 @@ namespace EventTicketingWebApp.Controllers
             }
 
             var userGuid = Guid.Parse(userId);
+            var currentDate = DateTime.UtcNow;
 
             var bookings = await _context.Bookings
                 .Include(b => b.Event)
@@ -38,7 +39,15 @@ namespace EventTicketingWebApp.Controllers
                 .OrderByDescending(b => b.BookingDate)
                 .ToListAsync();
 
+            // Separate upcoming and past tickets for filtering
+            var upcomingBookings = bookings.Where(b => b.Event != null && b.Event.Date > currentDate).ToList();
+            var pastBookings = bookings.Where(b => b.Event != null && b.Event.Date <= currentDate).ToList();
+
             ViewData["Title"] = "My Tickets - Event Ticketing System";
+            ViewData["UpcomingBookings"] = upcomingBookings;
+            ViewData["PastBookings"] = pastBookings;
+            ViewData["CurrentDate"] = currentDate;
+            
             return View(bookings);
         }
 
