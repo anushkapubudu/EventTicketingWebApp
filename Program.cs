@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using EventTicketingWebApp.Data;
 using EventTicketingWebApp.Business.Interfaces;
 using EventTicketingWebApp.Business.Services;
+using EventTicketingWebApp.Helpers;
 using EventTicketingWebApp.Middleware;
 using EventTicketingWebApp.Models;
 
@@ -17,6 +18,16 @@ builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IPaymentService, PaymentService>();
 builder.Services.AddScoped<DataSeedingService>();
+
+// Add PayHere Helper as Singleton
+builder.Services.AddSingleton<PayHereHelper>(provider =>
+{
+    var configuration = provider.GetRequiredService<IConfiguration>();
+    var logger = provider.GetRequiredService<ILogger<PayHereHelper>>();
+    var helper = PayHereHelper.Instance;
+    helper.Initialize(configuration, logger);
+    return helper;
+});
 
 // Add session support
 builder.Services.AddDistributedMemoryCache();
@@ -50,7 +61,6 @@ if (app.Environment.IsDevelopment())
 else
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 

@@ -1,0 +1,680 @@
+@model List<EventTicketingWebApp.Data.Entities.Booking>
+@{
+    ViewData["Title"] = "My Tickets - Event Ticketing System";
+}
+
+<!-- Main Content -->
+<main class="main-content event-detail-main">
+    <div class="container">
+    <div class="page-header">
+        <h1>My Tickets</h1>
+        <p>View and manage your ticket bookings</p>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="bookings-section" style="padding-bottom: 4rem;">
+        @if (Model != null && Model.Any())
+        {
+            <div class="tickets-container">
+                @foreach (var booking in Model)
+                {
+                    <div class="ticket-card-horizontal">
+                        <div class="ticket-card-left">
+                            <div class="event-image">
+                                <i class="fas fa-calendar-alt"></i>
+                            </div>
+                            <div class="event-info">
+                                <h3 class="event-title">@(booking.Event?.Title ?? "Event Title")</h3>
+                                <div class="event-details">
+                                    <div class="detail-row">
+                                        <i class="fas fa-calendar"></i>
+                                        <span>@(booking.Event?.Date.ToString("MMM dd, yyyy HH:mm") ?? "TBA")</span>
+                                    </div>
+                                    <div class="detail-row">
+                                        <i class="fas fa-ticket-alt"></i>
+                                        <span>@booking.Quantity x @(booking.TicketType?.Name ?? "Standard")</span>
+                                    </div>
+                                    <div class="detail-row">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                        <span>@(booking.Event?.Venue?.Name ?? "Venue TBA")</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="ticket-card-center">
+                            <div class="booking-status-section">
+                                <div class="status-badge @(booking.Status.ToString().ToLower())">
+                                    @booking.Status.ToString()
+                                </div>
+                                <div class="payment-status @(booking.PaymentStatus.ToString().ToLower())">
+                                    <i class="fas fa-credit-card"></i>
+                                    @booking.PaymentStatus.ToString()
+                                </div>
+                            </div>
+                            
+                            <div class="booking-date">
+                                <i class="fas fa-clock"></i>
+                                Booked on @booking.BookingDate.ToString("MMM dd, yyyy")
+                            </div>
+                        </div>
+                        
+                        <div class="ticket-card-right">
+                            <div class="price-section">
+                                <div class="total-amount">Rs. @booking.TotalAmount.ToString("N2")</div>
+                                @if (booking.DiscountAmount > 0 || booking.LoyaltyPointsDiscount > 0)
+                                {
+                                    <div class="original-amount">Rs. @booking.Subtotal.ToString("N2")</div>
+                                }
+                            </div>
+                            
+                            <div class="ticket-actions">
+                                <a asp-controller="Ticket" asp-action="TicketDetail" asp-route-bookingId="@booking.BookingId" 
+                                   class="btn btn-outline-primary">
+                                    <i class="fas fa-eye"></i> Details
+                                </a>
+                                
+                                @if (booking.Status == EventTicketingWebApp.Helpers.BookingStatus.Confirmed && booking.Tickets.Any())
+                                {
+                                    <button class="btn btn-primary" onclick="showTickets('@booking.BookingId')">
+                                        <i class="fas fa-download"></i> Tickets
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="no-bookings">
+                <div class="no-bookings-icon">
+                    <i class="fas fa-calendar-times"></i>
+                </div>
+                <h3>No tickets yet</h3>
+                <p>You haven't booked any tickets yet. Start exploring amazing events!</p>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-primary">
+                    <i class="fas fa-search"></i> Browse Events
+                </a>
+            </div>
+        }
+    </div>
+    </div>
+</main>
+
+<style>
+/* Ensure proper spacing for MyTickets page */
+.event-detail-main {
+    padding-bottom: 2rem !important;
+    margin-bottom: 0.5rem !important;
+    min-height: calc(100vh - 100px) !important;
+}
+
+.container {
+    padding-bottom: 1rem !important;
+    margin-bottom: 0.5rem !important;
+}
+
+.bookings-section {
+    margin-bottom: 1.5rem !important;
+    padding-bottom: 1rem !important;
+}
+
+.tickets-container {
+    margin-bottom: 1.5rem !important;
+    padding-bottom: 1rem !important;
+}
+
+/* Force footer to stay at bottom */
+body {
+    padding-bottom: 0 !important;
+    margin-bottom: 0 !important;
+    min-height: 100vh !important;
+}
+
+/* Ensure main content pushes footer down */
+main[role="main"] {
+    padding-bottom: 2.5rem !important;
+    margin-bottom: 0.5rem !important;
+    min-height: calc(100vh - 200px) !important;
+}
+
+/* Extra safety margin for last card */
+.ticket-card-horizontal:last-child {
+    margin-bottom: 1rem !important;
+}
+
+/* Force footer positioning */
+.footer {
+    margin-top: 1.5rem !important;
+    position: relative !important;
+    z-index: 1 !important;
+}
+
+/* Ensure no content overlap */
+.no-bookings {
+    margin-bottom: 1.5rem !important;
+    padding-bottom: 1rem !important;
+}
+
+.page-header {
+    text-align: center;
+    margin-bottom: 3rem;
+}
+
+.page-header h1 {
+    font-size: 2.5rem;
+    color: #333;
+    margin-bottom: 0.5rem;
+}
+
+.page-header p {
+    font-size: 1.1rem;
+    color: #666;
+}
+
+/* Horizontal Ticket Cards */
+.tickets-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+}
+
+.ticket-card-horizontal {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    transition: all 0.3s ease;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    padding: 1.5rem;
+    border: 1px solid #f0f0f0;
+    min-height: 140px;
+}
+
+.ticket-card-horizontal:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+    border-color: #667eea;
+}
+
+.ticket-card-left {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    flex: 1;
+    min-width: 0;
+}
+
+.ticket-card-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    padding: 0 2rem;
+    border-left: 1px solid #e9ecef;
+    border-right: 1px solid #e9ecef;
+    min-width: 200px;
+}
+
+.ticket-card-right {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    min-width: 180px;
+}
+
+.event-image {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 2rem;
+    flex-shrink: 0;
+}
+
+.event-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.event-title {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 0.75rem;
+    line-height: 1.3;
+}
+
+.event-details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.detail-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.detail-row i {
+    color: #667eea;
+    width: 16px;
+    text-align: center;
+}
+
+.booking-status-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.status-badge {
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.status-badge.confirmed {
+    background: rgba(40, 167, 69, 0.1);
+    color: #28a745;
+}
+
+.status-badge.pending {
+    background: rgba(255, 193, 7, 0.1);
+    color: #ffc107;
+}
+
+.status-badge.cancelled {
+    background: rgba(220, 53, 69, 0.1);
+    color: #dc3545;
+}
+
+.payment-status {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.payment-status.completed {
+    color: #28a745;
+}
+
+.payment-status.pending {
+    color: #ffc107;
+}
+
+.payment-status.failed {
+    color: #dc3545;
+}
+
+.booking-date {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #666;
+    font-size: 0.85rem;
+}
+
+.booking-date i {
+    color: #667eea;
+}
+
+.price-section {
+    text-align: center;
+}
+
+.total-amount {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 0.25rem;
+}
+
+.original-amount {
+    font-size: 0.9rem;
+    color: #999;
+    text-decoration: line-through;
+}
+
+.ticket-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 100%;
+}
+
+.ticket-actions .btn {
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.booking-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.booking-status {
+    background: rgba(255,255,255,0.2);
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.booking-status.confirmed {
+    background: rgba(40, 167, 69, 0.9);
+}
+
+.booking-status.pending {
+    background: rgba(255, 193, 7, 0.9);
+}
+
+.booking-status.cancelled {
+    background: rgba(220, 53, 69, 0.9);
+}
+
+.booking-date {
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+
+.booking-content {
+    padding: 1.5rem;
+    flex: 1;
+}
+
+.event-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 1rem;
+    line-height: 1.3;
+}
+
+.booking-details {
+    margin-bottom: 1.5rem;
+}
+
+.detail-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.75rem;
+    color: #555;
+}
+
+.detail-item i {
+    width: 20px;
+    margin-right: 0.75rem;
+    color: #667eea;
+}
+
+.payment-status {
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+}
+
+.payment-status.completed {
+    color: #28a745;
+}
+
+.payment-status.pending {
+    color: #ffc107;
+}
+
+.payment-status.failed {
+    color: #dc3545;
+}
+
+.booking-amount {
+    background: #f8f9fa;
+    padding: 1rem;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+}
+
+.booking-amount > div {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+}
+
+.booking-amount > div:last-child {
+    margin-bottom: 0;
+}
+
+.subtotal, .discount, .loyalty-discount {
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.discount, .loyalty-discount {
+    color: #28a745;
+}
+
+.total {
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: #333;
+    border-top: 1px solid #dee2e6;
+    padding-top: 0.5rem;
+    margin-top: 0.5rem !important;
+}
+
+.booking-actions {
+    padding: 1rem 1.5rem;
+    background: #f8f9fa;
+    display: flex;
+    gap: 0.5rem;
+}
+
+.booking-actions .btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.no-bookings {
+    text-align: center;
+    padding: 4rem 2rem;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.no-bookings-icon {
+    font-size: 4rem;
+    color: #ddd;
+    margin-bottom: 1.5rem;
+}
+
+.no-bookings h3 {
+    color: #333;
+    margin-bottom: 1rem;
+    font-size: 1.5rem;
+}
+
+.no-bookings p {
+    color: #666;
+    margin-bottom: 2rem;
+    font-size: 1.1rem;
+}
+
+.alert {
+    border-radius: 8px;
+    margin-bottom: 2rem;
+}
+
+/* Responsive Design */
+@@media (max-width: 768px) {
+    .ticket-card-horizontal {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 1rem;
+        min-height: auto;
+    }
+    
+    .ticket-card-left {
+        flex-direction: column;
+        text-align: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+    
+    .ticket-card-center {
+        border-left: none;
+        border-right: none;
+        border-top: 1px solid #e9ecef;
+        border-bottom: 1px solid #e9ecef;
+        padding: 1rem 0;
+        margin: 1rem 0;
+    }
+    
+    .ticket-card-right {
+        align-items: stretch;
+    }
+    
+    .ticket-actions {
+        flex-direction: row;
+        gap: 0.75rem;
+    }
+    
+    .ticket-actions .btn {
+        flex: 1;
+    }
+    
+    .event-image {
+        width: 60px;
+        height: 60px;
+        font-size: 1.5rem;
+    }
+    
+    .event-title {
+        font-size: 1.1rem;
+    }
+    
+    .total-amount {
+        font-size: 1.3rem;
+    }
+}
+
+@@media (max-width: 480px) {
+    .ticket-card-horizontal {
+        padding: 0.75rem;
+    }
+    
+    .ticket-actions {
+        flex-direction: column;
+    }
+    
+    .ticket-actions .btn {
+        flex: none;
+    }
+    
+    .event-image {
+        width: 50px;
+        height: 50px;
+        font-size: 1.2rem;
+    }
+    
+    .event-title {
+        font-size: 1rem;
+    }
+    
+    .detail-row {
+        font-size: 0.8rem;
+    }
+}
+</style>
+
+<script>
+function showTickets(bookingId) {
+    // Redirect to booking detail page where tickets can be viewed/downloaded
+    window.location.href = `/Ticket/TicketDetail/${bookingId}`;
+}
+
+// Auto-hide alerts after 5 seconds
+setTimeout(() => {
+    const alerts = document.querySelectorAll('.alert');
+    alerts.forEach(alert => {
+        if (alert.classList.contains('show')) {
+            alert.classList.remove('show');
+            setTimeout(() => alert.remove(), 300);
+        }
+    });
+}, 5000);
+
+// Ensure proper spacing to prevent footer overlap
+document.addEventListener('DOMContentLoaded', function() {
+    const main = document.querySelector('main');
+    const footer = document.querySelector('.footer');
+    const container = document.querySelector('.container');
+    
+    if (main && footer && container) {
+        // Add minimal bottom padding to ensure footer clearance
+        const currentPadding = parseInt(window.getComputedStyle(main).paddingBottom) || 0;
+        const newPadding = Math.max(currentPadding, 40); // At least 40px bottom padding
+        
+        main.style.paddingBottom = newPadding + 'px';
+        container.style.paddingBottom = '1rem';
+        
+        // Force footer to stay at bottom
+        footer.style.marginTop = '1.5rem';
+        footer.style.position = 'relative';
+        footer.style.zIndex = '1';
+    }
+    
+    // Add minimal margin to last ticket card
+    const lastCard = document.querySelector('.ticket-card-horizontal:last-child');
+    if (lastCard) {
+        lastCard.style.marginBottom = '1rem';
+    }
+});
+</script>

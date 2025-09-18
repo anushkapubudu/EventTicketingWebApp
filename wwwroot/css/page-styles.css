@@ -1097,7 +1097,7 @@ body {
 
 /* Main Content */
 .main-content {
-    padding: 0 0 8rem 0;
+    padding: 0 0 6rem 0;
     min-height: calc(100vh - 200px);
     margin-top: 0;
     clear: both;
@@ -1105,7 +1105,7 @@ body {
 
 /* Main element spacing */
 main[role="main"] {
-    padding-bottom: 4rem;
+    padding-bottom: 6rem;
     min-height: calc(100vh - 200px);
     margin-top: 0;
     clear: both;
@@ -1327,7 +1327,7 @@ main[role="main"] {
     background: #2c3e50;
     color: white;
     padding: 3rem 0 1rem;
-    margin-top: 8rem;
+    margin-top: 4rem;
     position: relative;
     z-index: 1;
 }
@@ -3234,6 +3234,8 @@ main[role="main"] {
 /* Event Detail Page Styles */
 .event-detail-main {
     padding-top: 100px;
+    padding-bottom: 4rem;
+    min-height: calc(100vh - 200px);
 }
 
 .event-detail-section {

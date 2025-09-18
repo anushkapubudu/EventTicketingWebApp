@@ -14,12 +14,14 @@ namespace EventTicketingWebApp.Business.Services
         private readonly ApplicationDbContext _context;
         private readonly IConfiguration _configuration;
         private readonly ILogger<PaymentService> _logger;
+        private readonly PayHereHelper _payHereHelper;
 
-        public PaymentService(ApplicationDbContext context, IConfiguration configuration, ILogger<PaymentService> logger)
+        public PaymentService(ApplicationDbContext context, IConfiguration configuration, ILogger<PaymentService> logger, PayHereHelper payHereHelper)
         {
             _context = context;
             _configuration = configuration;
             _logger = logger;
+            _payHereHelper = payHereHelper;
         }
 
         public async Task<PaymentInitiationResult> InitiatePaymentAsync(PaymentRequestModel request)
@@ -38,7 +40,7 @@ namespace EventTicketingWebApp.Business.Services
                     Subtotal = request.Subtotal,
                     DiscountAmount = request.DiscountAmount,
                     LoyaltyPointsUsed = request.LoyaltyPointsUsed,
-                    LoyaltyPointsDiscount = request.LoyaltyPointsUsed, // 1 point = 1 LKR
+                    LoyaltyPointsDiscount = (int)(request.LoyaltyPointsUsed * 0.5m), // 2 points = 1 LKR (1 point = 0.50 LKR)
                     TotalAmount = request.TotalAmount,
                     PaymentStatus = PaymentStatus.Pending,
                     Status = BookingStatus.Pending,
@@ -48,66 +50,33 @@ namespace EventTicketingWebApp.Business.Services
                 _context.Bookings.Add(booking);
                 await _context.SaveChangesAsync();
 
-                // Generate PayHere form data
-                var payHereConfig = _configuration.GetSection("PaymentGateway:PayHere");
-                var isSandbox = payHereConfig.GetValue<bool>("IsSandbox");
-                var baseUrl = isSandbox 
-                    ? payHereConfig.GetValue<string>("SandboxUrl") 
-                    : payHereConfig.GetValue<string>("ProductionUrl");
-
-                var merchantId = payHereConfig.GetValue<string>("MerchantId");
-                var merchantSecret = payHereConfig.GetValue<string>("MerchantSecret");
-                var returnUrl = payHereConfig.GetValue<string>("ReturnUrl");
-                var cancelUrl = payHereConfig.GetValue<string>("CancelUrl");
-                var notifyUrl = payHereConfig.GetValue<string>("NotifyUrl");
-
-                // Generate hash according to PayHere documentation
-                // hash = to_upper_case(md5(merchant_id + order_id + amount + currency + to_upper_case(md5(merchant_secret))))
-                var orderId = booking.BookingId.ToString();
-                var amount = booking.TotalAmount.ToString("F2");
-                var currency = "LKR";
-                
-                // First hash the merchant secret
-                var hashedSecret = ComputeMD5Hash(merchantSecret).ToUpper();
-                // Then create the hash string with the hashed secret
-                var hashString = merchantId + orderId + amount + currency + hashedSecret;
-                var hash = ComputeMD5Hash(hashString).ToUpper();
-
-                // Log all values for debugging
-                _logger.LogInformation("PayHere Payment Initiation:");
-                _logger.LogInformation("MerchantId: {MerchantId}", merchantId);
-                _logger.LogInformation("OrderId: {OrderId}", orderId);
-                _logger.LogInformation("Amount: {Amount}", amount);
-                _logger.LogInformation("Currency: {Currency}", currency);
-                _logger.LogInformation("MerchantSecret (first 10 chars): {MerchantSecret}", merchantSecret?.Substring(0, Math.Min(10, merchantSecret?.Length ?? 0)));
-                _logger.LogInformation("HashedSecret: {HashedSecret}", hashedSecret);
-                _logger.LogInformation("HashString: {HashString}", hashString);
-                _logger.LogInformation("Final Hash: {Hash}", hash);
+                // Generate PayHere form data using helper
+                var formData = _payHereHelper.CreatePaymentFormData(request, booking.BookingId);
 
                 return new PaymentInitiationResult
                 {
                     Success = true,
                     BookingId = booking.BookingId,
-                    PaymentUrl = baseUrl,
+                    PaymentUrl = formData.PaymentUrl,
                     Message = "Payment initiated successfully",
                     
                     // PayHere form data
-                    MerchantId = merchantId,
-                    ReturnUrl = returnUrl,
-                    CancelUrl = cancelUrl,
-                    NotifyUrl = notifyUrl,
-                    FirstName = request.CustomerFirstName ?? "",
-                    LastName = request.CustomerLastName ?? "",
-                    Email = request.CustomerEmail ?? "",
-                    Phone = request.CustomerPhone ?? "",
-                    Address = request.CustomerAddress ?? "",
-                    City = request.CustomerCity ?? "",
-                    Country = "Sri Lanka",
-                    OrderId = orderId,
-                    Items = $"Event Ticket - {request.EventTitle ?? "Unknown Event"}",
-                    Currency = currency,
-                    Amount = amount,
-                    Hash = hash
+                    MerchantId = formData.MerchantId,
+                    ReturnUrl = formData.ReturnUrl,
+                    CancelUrl = formData.CancelUrl,
+                    NotifyUrl = formData.NotifyUrl,
+                    FirstName = formData.FirstName,
+                    LastName = formData.LastName,
+                    Email = formData.Email,
+                    Phone = formData.Phone,
+                    Address = formData.Address,
+                    City = formData.City,
+                    Country = formData.Country,
+                    OrderId = formData.OrderId,
+                    Items = formData.Items,
+                    Currency = formData.Currency,
+                    Amount = formData.Amount,
+                    Hash = formData.Hash
                 };
             }
             catch (Exception ex)
@@ -125,9 +94,14 @@ namespace EventTicketingWebApp.Business.Services
         {
             try
             {
-                // Verify the callback signature
-                if (!VerifyPayHereSignature(callback))
+                _logger.LogInformation("Processing payment callback for OrderId: {OrderId}", callback.OrderId);
+                
+                // Verify the callback signature using PayHere helper
+                var signatureValid = _payHereHelper.ValidateCallbackSignature(callback);
+                
+                if (!signatureValid)
                 {
+                    _logger.LogWarning("Invalid signature for OrderId: {OrderId}", callback.OrderId);
                     return new PaymentCallbackResult
                     {
                         Success = false,
@@ -142,6 +116,7 @@ namespace EventTicketingWebApp.Business.Services
 
                 if (booking == null)
                 {
+                    _logger.LogError("Booking not found for OrderId: {OrderId}", callback.OrderId);
                     return new PaymentCallbackResult
                     {
                         Success = false,
@@ -163,15 +138,36 @@ namespace EventTicketingWebApp.Business.Services
                         Amount = booking.TotalAmount,
                         TransactionDate = DateTime.UtcNow,
                         GatewayTransactionId = callback.PaymentId,
-                        PaymentMethod = PaymentMethod.CreditCard, // Default, can be enhanced
+                        PaymentMethod = PaymentMethod.CreditCard, 
                         Status = TransactionStatus.Completed,
                         ResponseCode = callback.Status
                     };
 
                     _context.Transactions.Add(transaction);
 
+                    // Deduct used loyalty points from user's balance
+                    if (booking.LoyaltyPointsUsed > 0)
+                    {
+                        var loyaltyDeductionTransaction = new LoyaltyPointsTransaction
+                        {
+                            TransactionId = Guid.NewGuid(),
+                            UserId = booking.UserId,
+                            BookingId = booking.BookingId,
+                            TransactionType = LoyaltyTransactionType.Redeemed,
+                            Points = -booking.LoyaltyPointsUsed, // Negative points for deduction
+                            TransactionDate = DateTime.UtcNow,
+                            Description = $"Points used for booking {booking.BookingId}",
+                            ExpiryDate = DateTime.UtcNow.AddYears(1)
+                        };
+
+                        _context.LoyaltyPointsTransactions.Add(loyaltyDeductionTransaction);
+
+                        // Update user's loyalty points balance (deduct used points)
+                        booking.User.LoyaltyPointsBalance -= booking.LoyaltyPointsUsed;
+                    }
+
                     // Award loyalty points (5 points per booking)
-                    var loyaltyTransaction = new LoyaltyPointsTransaction
+                    var loyaltyEarnedTransaction = new LoyaltyPointsTransaction
                     {
                         TransactionId = Guid.NewGuid(),
                         UserId = booking.UserId,
@@ -183,9 +179,9 @@ namespace EventTicketingWebApp.Business.Services
                         ExpiryDate = DateTime.UtcNow.AddYears(1)
                     };
 
-                    _context.LoyaltyPointsTransactions.Add(loyaltyTransaction);
+                    _context.LoyaltyPointsTransactions.Add(loyaltyEarnedTransaction);
 
-                    // Update user's loyalty points balance
+                    // Update user's loyalty points balance (add earned points)
                     booking.User.LoyaltyPointsBalance += 5;
 
                     // Generate tickets
@@ -254,27 +250,6 @@ namespace EventTicketingWebApp.Business.Services
         }
 
 
-        private bool VerifyPayHereSignature(PaymentCallbackModel callback)
-        {
-            var payHereConfig = _configuration.GetSection("PaymentGateway:PayHere");
-            var merchantSecret = payHereConfig.GetValue<string>("MerchantSecret");
-
-            // According to PayHere documentation:
-            // md5sig = strtoupper(md5(merchant_id + order_id + payhere_amount + payhere_currency + status_code + strtoupper(md5(merchant_secret))))
-            var hashedSecret = ComputeMD5Hash(merchantSecret).ToUpper();
-            var hashString = callback.MerchantId + callback.OrderId + callback.PayHereAmount + callback.PayHereCurrency + callback.StatusCode + hashedSecret;
-            var expectedHash = ComputeMD5Hash(hashString).ToUpper();
-
-            return expectedHash.Equals(callback.Md5Sig, StringComparison.OrdinalIgnoreCase);
-        }
-
-        private string ComputeMD5Hash(string input)
-        {
-            using var md5 = MD5.Create();
-            var inputBytes = Encoding.UTF8.GetBytes(input);
-            var hashBytes = md5.ComputeHash(inputBytes);
-            return Convert.ToHexString(hashBytes);
-        }
 
         private Task GenerateTicketsAsync(Booking booking)
         {

@@ -71,7 +71,7 @@ namespace EventTicketingWebApp.Controllers
 
             ViewData["Title"] = "Checkout - Event Ticketing System";
             ViewBag.UserId = userGuid;
-            return View(model);
+            return View("Checkout", model);
         }
 
         [HttpPost]
@@ -154,8 +154,22 @@ namespace EventTicketingWebApp.Controllers
                     });
                 }
 
+                // Get user's current loyalty points balance
+                var user = await _context.Users.FirstOrDefaultAsync(u => u.UserId == request.UserId);
+                var userLoyaltyBalance = user?.LoyaltyPointsBalance ?? 0;
+
+                // Validate loyalty points usage
+                if (request.LoyaltyPointsToUse > userLoyaltyBalance)
+                {
+                    return Json(new CheckoutCalculationResult
+                    {
+                        IsValid = false,
+                        Message = $"You can only use up to {userLoyaltyBalance} loyalty points"
+                    });
+                }
+
                 var subtotal = ticketType.Price * request.Quantity;
-                var loyaltyDiscount = Math.Min(request.LoyaltyPointsToUse, subtotal); // 1 point = 1 LKR
+                var loyaltyDiscount = request.LoyaltyPointsToUse * 0.5m; // 2 points = 1 LKR (1 point = 0.50 LKR)
                 var promoDiscount = 0m;
 
                 // Validate and calculate promo discount if provided
@@ -211,6 +225,18 @@ namespace EventTicketingWebApp.Controllers
                 if (string.IsNullOrEmpty(userId))
                 {
                     return Json(new { success = false, message = "User not authenticated" });
+                }
+
+                var userGuid = Guid.Parse(userId);
+
+                // Validate loyalty points usage before processing payment
+                if (model.LoyaltyPointsToUse > 0)
+                {
+                    var user = await _context.Users.FirstOrDefaultAsync(u => u.UserId == userGuid);
+                    if (user == null || user.LoyaltyPointsBalance < model.LoyaltyPointsToUse)
+                    {
+                        return Json(new { success = false, message = "Insufficient loyalty points" });
+                    }
                 }
 
                 var paymentRequest = new PaymentRequestModel
