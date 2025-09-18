@@ -1,6 +1,7 @@
 using EventTicketingWebApp.Business.Interfaces;
 using EventTicketingWebApp.Business.Services;
 using EventTicketingWebApp.Data;
+using EventTicketingWebApp.Data.Seeders;
 using EventTicketingWebApp.Middleware;
 using EventTicketingWebApp.Models;
 using EventTicketingWebApp.Repository;
@@ -31,12 +32,17 @@ builder.Services.AddControllersWithViews();
 
 builder.Services.AddScoped<IEventRepository, EventRepository>();
 builder.Services.AddScoped<IEventService, EventService>();
+builder.Services.AddScoped<IAdminRepository, AdminRepository>();
+builder.Services.AddScoped<IAdminService, AdminService>();
 
 // Add services to the container
 builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
-builder.Services.AddScoped<EventSeeder>(); // Register the seeder
+builder.Services.AddScoped<EventSeeder>();
+builder.Services.AddScoped<DataSeeder>();
+
+
 
 var app = builder.Build();
 
@@ -46,7 +52,11 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
+    var eventSeeder = services.GetRequiredService<EventSeeder>();
+    var dataSeeder = services.GetRequiredService<DataSeeder>();
     await SeedAdminUser(services);
+    await eventSeeder.SeedDataAsync();
+    await dataSeeder.SeedAsync();
 }
 
 // Configure the HTTP request pipeline.
