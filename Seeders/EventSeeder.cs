@@ -43,11 +43,19 @@ namespace EventTicketingWebApp.Seeders
             }
 
             // Categories - Use existing or create only if missing
+            var categoryNames = new[] { "Concert", "Theater", "Cultural", "Conference" };
             var existingCategories = await _context.EventCategories
-                .Where(c => new[] { "Concert", "theater", "cultural", "Conference" }.Contains(c.Name))
-                .ToDictionaryAsync(c => c.Name, c => c.CategoryId, StringComparer.OrdinalIgnoreCase);
-            var categoriesToAdd = new[] { "Concert", "theater", "cultural", "Conference" }
-                .Except(existingCategories.Keys)
+                .Where(c => categoryNames.Contains(c.Name))
+                .ToListAsync();
+            
+            var existingCategoryDict = new Dictionary<string, Guid>(StringComparer.OrdinalIgnoreCase);
+            foreach (var cat in existingCategories)
+            {
+                existingCategoryDict[cat.Name] = cat.CategoryId;
+            }
+            
+            var categoriesToAdd = categoryNames
+                .Where(name => !existingCategoryDict.ContainsKey(name))
                 .Select(name => new { Name = name, Id = Guid.NewGuid() });
             foreach (var category in categoriesToAdd)
             {
@@ -60,9 +68,17 @@ namespace EventTicketingWebApp.Seeders
                 });
             }
             await _context.SaveChangesAsync(); // Save any new categories
-            var categoryDict = await _context.EventCategories
-                .Where(c => new[] { "Concert", "theater", "cultural", "Conference" }.Contains(c.Name))
-                .ToDictionaryAsync(c => c.Name, c => c.CategoryId, StringComparer.OrdinalIgnoreCase);
+            
+            // Rebuild category dictionary after potential new additions
+            var allCategories = await _context.EventCategories
+                .Where(c => categoryNames.Contains(c.Name))
+                .ToListAsync();
+            
+            var categoryDict = new Dictionary<string, Guid>(StringComparer.OrdinalIgnoreCase);
+            foreach (var cat in allCategories)
+            {
+                categoryDict[cat.Name] = cat.CategoryId;
+            }
 
             // Venues - Use existing or create new
             var existingVenues = await _context.EventVenues
@@ -99,17 +115,17 @@ namespace EventTicketingWebApp.Seeders
             var eventsData = new[]
             {
                 new { Id = 1, Title = "Rock Concert 2024", Category = "Concert", Venue = "stadium", Date = "2024-12-15", Time = "8:00 PM", Price = 89.99m, Image = "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=400&h=200&fit=crop", Location = "Central Stadium", Description = "An electrifying night of rock music featuring top artists" },
-                new { Id = 2, Title = "Shakespeare in the Park", Category = "theater", Venue = "outdoor", Date = "2024-12-18", Time = "6:00 PM", Price = 45.00m, Image = "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=200&fit=crop", Location = "Central Park", Description = "Classic Shakespeare performed under the stars" },
-                new { Id = 3, Title = "Comedy Night", Category = "cultural", Venue = "theater", Date = "2024-12-22", Time = "9:00 PM", Price = 35.99m, Image = "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=400&h=200&fit=crop", Location = "Comedy Club", Description = "Laugh your night away with top comedians" },
-                new { Id = 4, Title = "Family Movie Night", Category = "cultural", Venue = "outdoor", Date = "2024-12-25", Time = "7:00 PM", Price = 15.00m, Image = "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=400&h=200&fit=crop", Location = "City Park", Description = "Family-friendly movies under the open sky" },
+                new { Id = 2, Title = "Shakespeare in the Park", Category = "Theater", Venue = "outdoor", Date = "2024-12-18", Time = "6:00 PM", Price = 45.00m, Image = "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=200&fit=crop", Location = "Central Park", Description = "Classic Shakespeare performed under the stars" },
+                new { Id = 3, Title = "Comedy Night", Category = "Cultural", Venue = "theater", Date = "2024-12-22", Time = "9:00 PM", Price = 35.99m, Image = "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=400&h=200&fit=crop", Location = "Comedy Club", Description = "Laugh your night away with top comedians" },
+                new { Id = 4, Title = "Family Movie Night", Category = "Cultural", Venue = "outdoor", Date = "2024-12-25", Time = "7:00 PM", Price = 15.00m, Image = "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=400&h=200&fit=crop", Location = "City Park", Description = "Family-friendly movies under the open sky" },
                 new { Id = 5, Title = "Business Conference 2024", Category = "Conference", Venue = "concert-hall", Date = "2024-12-30", Time = "9:00 AM", Price = 199.99m, Image = "https://images.unsplash.com/photo-1515187029135-18ee286d815b?w=400&h=200&fit=crop", Location = "Convention Center", Description = "Annual business conference with industry leaders" },
                 new { Id = 6, Title = "Jazz Festival", Category = "Concert", Venue = "concert-hall", Date = "2024-12-28", Time = "7:00 PM", Price = 75.00m, Image = "https://images.unsplash.com/photo-1415201364774-f6f0bb35f28f?w=400&h=200&fit=crop", Location = "Jazz Hall", Description = "Smooth jazz melodies in an intimate setting" },
                 new { Id = 7, Title = "Classical Symphony", Category = "Concert", Venue = "concert-hall", Date = "2024-12-19", Time = "7:30 PM", Price = 65.00m, Image = "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=400&h=200&fit=crop", Location = "Symphony Hall", Description = "Beethoven's 9th Symphony performed by the city orchestra" },
-                new { Id = 8, Title = "Modern Art Exhibition", Category = "cultural", Venue = "theater", Date = "2024-12-26", Time = "10:00 AM", Price = 25.00m, Image = "https://images.unsplash.com/photo-1541961017774-22349e4a1262?w=400&h=200&fit=crop", Location = "Art Gallery", Description = "Contemporary art showcase featuring local artists" },
-                new { Id = 9, Title = "Opera Night", Category = "theater", Venue = "theater", Date = "2024-12-29", Time = "8:00 PM", Price = 120.00m, Image = "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=200&fit=crop", Location = "Opera House", Description = "La Traviata performed by international opera stars" },
-                new { Id = 10, Title = "Dance Performance", Category = "cultural", Venue = "theater", Date = "2024-12-31", Time = "7:00 PM", Price = 85.00m, Image = "https://images.unsplash.com/photo-1504609773096-104ff2c73ba4?w=400&h=200&fit=crop", Location = "Dance Theater", Description = "Contemporary dance showcase featuring local dance companies" },
+                new { Id = 8, Title = "Modern Art Exhibition", Category = "Cultural", Venue = "theater", Date = "2024-12-26", Time = "10:00 AM", Price = 25.00m, Image = "https://images.unsplash.com/photo-1541961017774-22349e4a1262?w=400&h=200&fit=crop", Location = "Art Gallery", Description = "Contemporary art showcase featuring local artists" },
+                new { Id = 9, Title = "Opera Night", Category = "Theater", Venue = "theater", Date = "2024-12-29", Time = "8:00 PM", Price = 120.00m, Image = "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=200&fit=crop", Location = "Opera House", Description = "La Traviata performed by international opera stars" },
+                new { Id = 10, Title = "Dance Performance", Category = "Cultural", Venue = "theater", Date = "2024-12-31", Time = "7:00 PM", Price = 85.00m, Image = "https://images.unsplash.com/photo-1504609773096-104ff2c73ba4?w=400&h=200&fit=crop", Location = "Dance Theater", Description = "Contemporary dance showcase featuring local dance companies" },
                 new { Id = 11, Title = "Rock Band Live", Category = "Concert", Venue = "stadium", Date = "2025-01-05", Time = "9:00 PM", Price = 95.00m, Image = "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=400&h=200&fit=crop", Location = "Rock Arena", Description = "High-energy rock concert with multiple bands" },
-                new { Id = 12, Title = "Film Festival", Category = "cultural", Venue = "outdoor", Date = "2025-01-10", Time = "6:00 PM", Price = 40.00m, Image = "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=400&h=200&fit=crop", Location = "City Square", Description = "International film festival under the stars" }
+                new { Id = 12, Title = "Film Festival", Category = "Cultural", Venue = "outdoor", Date = "2025-01-10", Time = "6:00 PM", Price = 40.00m, Image = "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=400&h=200&fit=crop", Location = "City Square", Description = "International film festival under the stars" }
             };
 
             foreach (var eventData in eventsData)
