@@ -42,6 +42,54 @@ namespace EventTicketingWebApp.Controllers
                 return NotFound();
             }
 
+            // Get user's bookings
+            var allBookings = await _customerService.GetMyBookingsAsync(customer.UserId);
+            var currentDate = DateTime.UtcNow;
+
+            // Separate upcoming and past bookings based on event date and map to DTOs
+            var upcomingBookings = allBookings
+                .Where(b => b.Event?.Date > currentDate)
+                .Select(b => new BookingSummary
+                {
+                    BookingId = b.BookingId,
+                    EventTitle = b.Event?.Title ?? "Unknown Event",
+                    EventDate = b.Event?.Date ?? DateTime.MinValue,
+                    VenueName = b.Event?.Venue?.Name ?? "Unknown Venue",
+                    TicketTypeName = b.TicketType?.Name ?? "Unknown Ticket Type",
+                    Quantity = b.Quantity,
+                    TotalAmount = b.TotalAmount,
+                    EventBanner = b.Event?.EventBanner ?? ""
+                })
+                .ToList();
+
+            var pastBookings = allBookings
+                .Where(b => b.Event?.Date <= currentDate)
+                .Select(b => new BookingSummary
+                {
+                    BookingId = b.BookingId,
+                    EventTitle = b.Event?.Title ?? "Unknown Event",
+                    EventDate = b.Event?.Date ?? DateTime.MinValue,
+                    VenueName = b.Event?.Venue?.Name ?? "Unknown Venue",
+                    TicketTypeName = b.TicketType?.Name ?? "Unknown Ticket Type",
+                    Quantity = b.Quantity,
+                    TotalAmount = b.TotalAmount,
+                    EventBanner = b.Event?.EventBanner ?? ""
+                })
+                .ToList();
+
+            // Get loyalty points history (last 10 transactions) and map to DTOs
+            var loyaltyPointsHistory = customer.LoyaltyPointsTransactions
+                .OrderByDescending(t => t.CreatedAt)
+                .Take(10)
+                .Select(t => new LoyaltyTransactionSummary
+                {
+                    Points = t.Points,
+                    Description = t.Description,
+                    CreatedAt = t.CreatedAt,
+                    TransactionType = t.TransactionType.ToString()
+                })
+                .ToList();
+
             // Map to ViewModel
             var viewModel = new ProfileViewModel
             {
@@ -50,7 +98,12 @@ namespace EventTicketingWebApp.Controllers
                 LastName = customer.LastName,
                 Email = customer.Email,
                 PhoneNumber = customer.PhoneNumber,
-                
+                Address = customer.OrganizationAddress ?? "No address provided",
+                LoyaltyPoints = customer.LoyaltyPointsBalance.ToString(),
+                CreatedAt = customer.CreatedAt,
+                UpcomingBookings = upcomingBookings,
+                PastBookings = pastBookings,
+                LoyaltyPointsHistory = loyaltyPointsHistory
             };
 
             return View(viewModel);
@@ -172,6 +225,143 @@ namespace EventTicketingWebApp.Controllers
                 success ? $"{pointsToRedeem} points redeemed!" : "Not enough points to redeem.";
 
             return RedirectToAction("LoyaltyPoints");
+        }
+
+        // POST: /Customer/EditProfile
+        [HttpPost]
+        [Route("EditProfile")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EditProfile(ProfileViewModel model)
+        {
+            Console.WriteLine("=== EditProfile POST action called ===");
+            Console.WriteLine($"Model received: FirstName={model?.FirstName}, LastName={model?.LastName}, Email={model?.Email}");
+            
+            var userId = HttpContext.Session.GetString("UserId");
+            var userRole = HttpContext.Session.GetString("UserRole");
+
+            Console.WriteLine($"Session - UserId: {userId}, UserRole: {userRole}");
+
+            if (string.IsNullOrEmpty(userId) || userRole != UserRole.Customer.ToString())
+            {
+                Console.WriteLine("User not authenticated, redirecting to login");
+                return RedirectToAction("Login", "Authentication");
+            }
+
+            Console.WriteLine($"ModelState.IsValid: {ModelState.IsValid}");
+            if (!ModelState.IsValid)
+            {
+                Console.WriteLine("ModelState is invalid, showing validation errors:");
+                foreach (var error in ModelState.Values.SelectMany(v => v.Errors))
+                {
+                    Console.WriteLine($"  - {error.ErrorMessage}");
+                }
+                
+                // If validation fails, reload the profile data and return the view
+                var customer = await _customerService.GetCustomerByIdAsync(Guid.Parse(userId));
+                if (customer == null)
+                {
+                    _logger.LogWarning("Customer not found for ID: {UserId}", userId);
+                    return NotFound();
+                }
+
+                // Get user's bookings
+                var allBookings = await _customerService.GetMyBookingsAsync(customer.UserId);
+                var currentDate = DateTime.UtcNow;
+
+                // Separate upcoming and past bookings based on event date and map to DTOs
+                var upcomingBookings = allBookings
+                    .Where(b => b.Event?.Date > currentDate)
+                    .Select(b => new BookingSummary
+                    {
+                        BookingId = b.BookingId,
+                        EventTitle = b.Event?.Title ?? "Unknown Event",
+                        EventDate = b.Event?.Date ?? DateTime.MinValue,
+                        VenueName = b.Event?.Venue?.Name ?? "Unknown Venue",
+                        TicketTypeName = b.TicketType?.Name ?? "Unknown Ticket Type",
+                        Quantity = b.Quantity,
+                        TotalAmount = b.TotalAmount,
+                        EventBanner = b.Event?.EventBanner ?? ""
+                    })
+                    .ToList();
+
+                var pastBookings = allBookings
+                    .Where(b => b.Event?.Date <= currentDate)
+                    .Select(b => new BookingSummary
+                    {
+                        BookingId = b.BookingId,
+                        EventTitle = b.Event?.Title ?? "Unknown Event",
+                        EventDate = b.Event?.Date ?? DateTime.MinValue,
+                        VenueName = b.Event?.Venue?.Name ?? "Unknown Venue",
+                        TicketTypeName = b.TicketType?.Name ?? "Unknown Ticket Type",
+                        Quantity = b.Quantity,
+                        TotalAmount = b.TotalAmount,
+                        EventBanner = b.Event?.EventBanner ?? ""
+                    })
+                    .ToList();
+
+                // Get loyalty points history (last 10 transactions) and map to DTOs
+                var loyaltyPointsHistory = customer.LoyaltyPointsTransactions
+                    .OrderByDescending(t => t.CreatedAt)
+                    .Take(10)
+                    .Select(t => new LoyaltyTransactionSummary
+                    {
+                        Points = t.Points,
+                        Description = t.Description,
+                        CreatedAt = t.CreatedAt,
+                        TransactionType = t.TransactionType.ToString()
+                    })
+                    .ToList();
+
+                // Update the model with existing data for non-updated fields
+                model.Id = customer.UserId.ToString();
+                model.LoyaltyPoints = customer.LoyaltyPointsBalance.ToString();
+                model.CreatedAt = customer.CreatedAt;
+                model.UpcomingBookings = upcomingBookings;
+                model.PastBookings = pastBookings;
+                model.LoyaltyPointsHistory = loyaltyPointsHistory;
+
+                return View("MyProfile", model);
+            }
+
+            try
+            {
+                // Update the customer information
+                var customer = await _customerService.GetCustomerByIdAsync(Guid.Parse(userId));
+                if (customer == null)
+                {
+                    _logger.LogWarning("Customer not found for ID: {UserId}", userId);
+                    return NotFound();
+                }
+
+                // Update customer details
+                customer.FirstName = model.FirstName;
+                customer.LastName = model.LastName;
+                customer.Email = model.Email;
+                customer.PhoneNumber = model.PhoneNumber;
+                customer.OrganizationAddress = model.Address;
+                customer.ModifiedAt = DateTime.UtcNow;
+
+                // Save changes
+                var success = await _customerService.UpdateProfileAsync(customer);
+                
+                if (success)
+                {
+                    TempData["SuccessMessage"] = "Your profile has been updated successfully!";
+                    _logger.LogInformation("Profile updated successfully for user: {UserId}", userId);
+                }
+                else
+                {
+                    TempData["ErrorMessage"] = "Failed to update your profile. Please try again.";
+                    _logger.LogError("Failed to update profile for user: {UserId}", userId);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error updating profile for user: {UserId}", userId);
+                TempData["ErrorMessage"] = "An error occurred while updating your profile. Please try again.";
+            }
+
+            return RedirectToAction("MyProfile");
         }
     }
 }

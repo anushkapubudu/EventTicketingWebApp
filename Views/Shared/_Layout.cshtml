@@ -43,8 +43,9 @@
         @RenderBody()
     </main>
 
-    <!-- Footer -->
-
+    <!-- Footer - Hidden on profile page -->
+    @if (!Context.Request.Path.Value.Contains("/Customer/MyProfile"))
+    {
     <footer class="footer">
         <div class="container">
             <div class="footer-content">
@@ -88,6 +89,7 @@
             </div>
         </div>
     </footer>
+    }
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>

@@ -10,12 +10,14 @@ namespace EventTicketingWebApp.Business.Services
         private readonly IUserRepository _userRepository;
         private readonly IBookingRepository _bookingRepository;
         private readonly IEventRepository _eventRepository;
+        private readonly IPaymentRepository _paymentRepository;
 
-        public CustomerService(IUserRepository userRepository, IBookingRepository bookingRepository, IEventRepository eventRepository)
+        public CustomerService(IUserRepository userRepository, IBookingRepository bookingRepository, IEventRepository eventRepository, IPaymentRepository paymentRepository)
         {
             _userRepository = userRepository ?? throw new ArgumentNullException(nameof(userRepository));
             _bookingRepository = bookingRepository ?? throw new ArgumentNullException(nameof(bookingRepository));
             _eventRepository = eventRepository ?? throw new ArgumentNullException(nameof(eventRepository));
+            _paymentRepository = paymentRepository ?? throw new ArgumentNullException(nameof(paymentRepository));
         }
 
         #region Customer Operations
@@ -24,23 +26,55 @@ namespace EventTicketingWebApp.Business.Services
         {
             if (customerId == Guid.Empty) throw new ArgumentException("Invalid customer ID");
 
-            return await _userRepository.GetUserByIdAsync(customerId);
+            // Get user with loyalty points transactions included
+            var user = await _userRepository.GetUserByIdAsync(customerId);
+            if (user != null)
+            {
+                // Load loyalty points transactions separately since the repository doesn't include them
+                // We'll need to get them from the payment repository
+                var loyaltyTransactions = await _paymentRepository.GetLoyaltyPointsTransactionsByUserIdAsync(customerId);
+                user.LoyaltyPointsTransactions = loyaltyTransactions;
+            }
+
+            return user;
         }
 
         public async Task<bool> UpdateProfileAsync(User customer)
         {
-            if (customer == null) throw new ArgumentNullException(nameof(customer));
-            if (customer.UserId == Guid.Empty) throw new ArgumentException("Invalid customer ID");
+            try
+            {
+                if (customer == null) throw new ArgumentNullException(nameof(customer));
+                if (customer.UserId == Guid.Empty) throw new ArgumentException("Invalid customer ID");
 
-            var existing = await _userRepository.GetUserByIdAsync(customer.UserId);
-            if (existing == null || existing.Role != UserRole.Customer)
-                throw new InvalidOperationException("Customer not found or invalid role");
+                var existing = await _userRepository.GetUserByIdAsync(customer.UserId);
+                if (existing == null || existing.Role != UserRole.Customer)
+                    throw new InvalidOperationException("Customer not found or invalid role");
 
-            existing.FirstName = customer.FirstName;
-            existing.LastName = customer.LastName;
-            existing.PhoneNumber = customer.PhoneNumber;
+                // Log the changes being made
+                Console.WriteLine($"Updating user {customer.UserId}:");
+                Console.WriteLine($"  FirstName: {existing.FirstName} -> {customer.FirstName}");
+                Console.WriteLine($"  LastName: {existing.LastName} -> {customer.LastName}");
+                Console.WriteLine($"  Email: {existing.Email} -> {customer.Email}");
+                Console.WriteLine($"  PhoneNumber: {existing.PhoneNumber} -> {customer.PhoneNumber}");
+                Console.WriteLine($"  OrganizationAddress: {existing.OrganizationAddress} -> {customer.OrganizationAddress}");
 
-            return await _userRepository.UpdateUserAsync(existing);
+                existing.FirstName = customer.FirstName;
+                existing.LastName = customer.LastName;
+                existing.Email = customer.Email;
+                existing.PhoneNumber = customer.PhoneNumber;
+                existing.OrganizationAddress = customer.OrganizationAddress;
+                existing.ModifiedAt = DateTime.UtcNow;
+
+                var result = await _userRepository.UpdateUserAsync(existing);
+                Console.WriteLine($"UpdateUserAsync result: {result}");
+                return result;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Exception in UpdateProfileAsync: {ex.Message}");
+                Console.WriteLine($"Stack trace: {ex.StackTrace}");
+                return false;
+            }
         }
 
         public async Task<int> GetLoyaltyPointsAsync(Guid customerId)

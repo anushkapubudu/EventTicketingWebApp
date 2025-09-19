@@ -65,6 +65,7 @@ namespace EventTicketingWebApp.Repository.Service
             return _context.Bookings
                 .Include(b => b.User)
                 .Include(b => b.Event)
+                    .ThenInclude(e => e.Venue)
                 .Include(b => b.TicketType)
                 .Include(b => b.PromotionalDiscount)
                 .Include(b => b.Tickets)

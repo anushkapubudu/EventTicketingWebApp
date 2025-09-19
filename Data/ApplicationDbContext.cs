@@ -111,5 +111,4 @@ public class ApplicationDbContext : DbContext
             .OnDelete(DeleteBehavior.Restrict);
     }
 
-public DbSet<EventTicketingWebApp.Models.ProfileViewModel> ProfileViewModel { get; set; } = default!;
 }

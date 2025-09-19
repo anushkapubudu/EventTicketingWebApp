@@ -18,7 +18,6 @@ namespace EventTicketingWebApp.Repository.Service
         public async Task<User?> GetUserByIdAsync(Guid userId)
         {
             return await _context.Users
-                .AsNoTracking()
                 .FirstOrDefaultAsync(u => u.UserId == userId);
         }
 
@@ -62,12 +61,28 @@ namespace EventTicketingWebApp.Repository.Service
         {
             try
             {
-                _context.Users.Update(user);
-                await _context.SaveChangesAsync();
+                Console.WriteLine($"UpdateUserAsync called for user: {user.UserId}");
+                var existingUser = await _context.Users.FindAsync(user.UserId);
+                if (existingUser == null)
+                {
+                    Console.WriteLine("Existing user not found!");
+                    return false;
+                }
+
+                Console.WriteLine($"Found existing user: {existingUser.FirstName} {existingUser.LastName}");
+                
+                // Update the tracked entity
+                _context.Entry(existingUser).CurrentValues.SetValues(user);
+                Console.WriteLine("SetValues called, about to save changes...");
+                
+                var changes = await _context.SaveChangesAsync();
+                Console.WriteLine($"SaveChangesAsync completed. Changes saved: {changes}");
                 return true;
             }
-            catch
+            catch (Exception ex)
             {
+                Console.WriteLine($"Exception in UpdateUserAsync: {ex.Message}");
+                Console.WriteLine($"Stack trace: {ex.StackTrace}");
                 return false;
             }
         }
