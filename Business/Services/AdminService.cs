@@ -1,9 +1,10 @@
-﻿using EventTicketingWebApp.Models;
-using EventTicketingWebApp.Repository;
+﻿using EventTicketingWebApp.Business.Interfaces;
+using EventTicketingWebApp.Models;
+using EventTicketingWebApp.Repository.Interface;
 
 namespace EventTicketingWebApp.Business.Services
 {
-    public class AdminService: Interfaces.IAdminService
+    public class AdminService: IAdminService
     {
         private readonly IAdminRepository _repo;
 

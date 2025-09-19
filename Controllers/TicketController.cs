@@ -1,63 +1,61 @@
 using Microsoft.AspNetCore.Mvc;
-using EventTicketingWebApp.Data;
+using EventTicketingWebApp.Business.Interfaces;
 using EventTicketingWebApp.Data.Entities;
 using EventTicketingWebApp.Helpers;
-using Microsoft.EntityFrameworkCore;
 
 namespace EventTicketingWebApp.Controllers
 {
+    [Route("Ticket")]
     public class TicketController : Controller
     {
-        private readonly ApplicationDbContext _context;
+        private readonly ICustomerService _customerService;
         private readonly ILogger<TicketController> _logger;
 
-        public TicketController(ApplicationDbContext context, ILogger<TicketController> logger)
+        public TicketController(ICustomerService customerService, ILogger<TicketController> logger)
         {
-            _context = context;
+            _customerService = customerService;
             _logger = logger;
         }
 
+        [HttpGet]
+        [Route("MyTickets")]
         public async Task<IActionResult> MyTickets()
         {
-            var userId = HttpContext.Session.GetString("UserId");
-            var userRole = HttpContext.Session.GetString("UserRole");
-
-            if (string.IsNullOrEmpty(userId) || userRole != UserRole.Customer.ToString())
+            try
             {
-                return RedirectToAction("Login", "Authentication");
-            }
+                var userId = HttpContext.Session.GetString("UserId");
+                var userRole = HttpContext.Session.GetString("UserRole");
 
-            var userGuid = Guid.Parse(userId);
-            var currentDate = DateTime.UtcNow;
+                if (string.IsNullOrEmpty(userId) || userRole != UserRole.Customer.ToString())
+                {
+                    return RedirectToAction("Login", "Authentication");
+                }
 
-            var bookings = await _context.Bookings
-                .Include(b => b.Event)
-                .Include(b => b.TicketType)
-                .Include(b => b.Tickets)
-                .Include(b => b.Transactions)
-                .Where(b => b.UserId == userGuid && b.PaymentStatus == PaymentStatus.Completed && b.Status == BookingStatus.Confirmed)
-                .OrderByDescending(b => b.BookingDate)
-                .ToListAsync();
+                var userGuid = Guid.Parse(userId);
+                var currentDate = DateTime.UtcNow;
 
-            // Debug logging
-            _logger.LogInformation("MyTickets: Found {Count} bookings for user {UserId}", bookings.Count, userGuid);
-            foreach (var booking in bookings)
-            {
-                _logger.LogInformation("Booking {BookingId}: PaymentStatus={PaymentStatus}, Status={Status}, Tickets={TicketCount}", 
-                    booking.BookingId, booking.PaymentStatus, booking.Status, booking.Tickets?.Count ?? 0);
-            }
+                var bookings = await _customerService.GetMyBookingsAsync(userGuid);
+                var bookingsList = bookings.ToList(); // Convert to List to match view expectations
+
 
 
             // Separate upcoming and past tickets for filtering
-            var upcomingBookings = bookings.Where(b => b.Event != null && b.Event.Date > currentDate).ToList();
-            var pastBookings = bookings.Where(b => b.Event != null && b.Event.Date <= currentDate).ToList();
+            var upcomingBookings = bookingsList.Where(b => b.Event != null && b.Event.Date > currentDate).ToList();
+            var pastBookings = bookingsList.Where(b => b.Event != null && b.Event.Date <= currentDate).ToList();
 
             ViewData["Title"] = "My Tickets - Event Ticketing System";
             ViewData["UpcomingBookings"] = upcomingBookings;
             ViewData["PastBookings"] = pastBookings;
             ViewData["CurrentDate"] = currentDate;
             
-            return View(bookings);
+            return View(bookingsList);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error retrieving tickets for user");
+                TempData["ErrorMessage"] = "An error occurred while retrieving your tickets. Please try again.";
+                return RedirectToAction("Index", "Home");
+            }
         }
 
         public async Task<IActionResult> TicketDetail(Guid bookingId)
@@ -72,13 +70,7 @@ namespace EventTicketingWebApp.Controllers
 
             var userGuid = Guid.Parse(userId);
 
-            var booking = await _context.Bookings
-                .Include(b => b.Event)
-                .Include(b => b.TicketType)
-                .Include(b => b.Tickets)
-                .Include(b => b.Transactions)
-                .Include(b => b.PromotionalDiscount)
-                .FirstOrDefaultAsync(b => b.BookingId == bookingId && b.UserId == userGuid);
+            var booking = await _customerService.GetBookingByIdAsync(bookingId, userGuid);
 
             if (booking == null)
             {
@@ -89,13 +81,12 @@ namespace EventTicketingWebApp.Controllers
             return View(booking);
         }
 
-        [Route("Ticket/DownloadTicket/{ticketId}")]
+        [Route("DownloadTicket/{ticketId}")]
         public async Task<IActionResult> DownloadTicket(string ticketId)
         {
             // Parse the ticket ID
             if (!Guid.TryParse(ticketId, out Guid ticketGuid))
             {
-                _logger.LogWarning("Invalid ticket ID format: {TicketId}", ticketId);
                 return BadRequest("Invalid ticket ID format");
             }
             
@@ -109,13 +100,7 @@ namespace EventTicketingWebApp.Controllers
 
             var userGuid = Guid.Parse(userId);
 
-            var ticket = await _context.Tickets
-                .Include(t => t.Booking)
-                .Include(t => t.TicketType)
-                .Include(t => t.TicketType.Event)
-                .Include(t => t.TicketType.Event.Venue)
-                .Include(t => t.Booking.User)
-                .FirstOrDefaultAsync(t => t.TicketId == ticketGuid && t.Booking.UserId == userGuid);
+            var ticket = await _customerService.GetTicketByIdAsync(ticketGuid, userGuid);
 
             if (ticket == null)
             {
@@ -171,7 +156,7 @@ namespace EventTicketingWebApp.Controllers
 
 
         [HttpGet]
-        [Route("Ticket/GetQRCode/{ticketId}")]
+        [Route("GetQRCode/{ticketId}")]
         public async Task<IActionResult> GetQRCode(string ticketId)
         {
             try
@@ -192,12 +177,7 @@ namespace EventTicketingWebApp.Controllers
 
                 var userGuid = Guid.Parse(userId);
 
-                var ticket = await _context.Tickets
-                    .Include(t => t.Booking)
-                    .Include(t => t.TicketType)
-                    .Include(t => t.TicketType.Event)
-                    .Include(t => t.Booking.User)
-                    .FirstOrDefaultAsync(t => t.TicketId == ticketGuid && t.Booking.UserId == userGuid);
+                var ticket = await _customerService.GetTicketByIdAsync(ticketGuid, userGuid);
 
                 if (ticket == null)
                 {
@@ -207,7 +187,6 @@ namespace EventTicketingWebApp.Controllers
                 // Validate required data
                 if (ticket.TicketType?.Event == null || ticket.Booking?.User == null)
                 {
-                    _logger.LogError("Ticket {TicketId} missing required data", ticketGuid);
                     return StatusCode(500, "Missing ticket data");
                 }
 

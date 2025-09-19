@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EventTicketingWebApp.Controllers
 {
+    [Route("Payment")]
     public class PaymentController : Controller
     {
         private readonly IPaymentService _paymentService;

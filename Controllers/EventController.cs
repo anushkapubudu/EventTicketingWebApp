@@ -1,166 +1,216 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using EventTicketingWebApp.Data;
+using EventTicketingWebApp.Business.Interfaces;
 using EventTicketingWebApp.Data.Entities;
 using EventTicketingWebApp.Helpers;
 using EventTicketingWebApp.Models;
 
 namespace EventTicketingWebApp.Controllers
 {
-    public class AdminEventController : Controller
+    [Route("Event")]
+    public class EventController : Controller
     {
-        private readonly ApplicationDbContext _context;
-        private readonly ILogger<AdminEventController> _logger;
+        private readonly IEventService _eventService;
+        private readonly ILogger<EventController> _logger;
 
-        public AdminEventController(ApplicationDbContext context, ILogger<AdminEventController> logger)
+        public EventController(IEventService eventService, ILogger<EventController> logger)
         {
-            _context = context;
+            _eventService = eventService;
             _logger = logger;
-            _context = context;
         }
 
-        // GET: AdminEvent/Index
+        // GET: Event/Index
+        [HttpGet]
+        [Route("Index")]
         public async Task<IActionResult> Index()
         {
-            if (!IsAdmin()) return RedirectToAction("Login", "Authentication");
+            try
+            {
+                if (!IsAdmin()) return RedirectToAction("Login", "Authentication");
 
-            var events = await _context.Events
-                .Include(e => e.Category)
-                .Include(e => e.Venue)
-                .ToListAsync();
-
-            return View(events);
+                var events = await _eventService.GetAllEventsAsync();
+                return View(events);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error retrieving events for admin");
+                TempData["ErrorMessage"] = "An error occurred while retrieving events. Please try again.";
+                return RedirectToAction("Index", "Home");
+            }
         }
 
-        // GET: AdminEvent/Details/{id}
+        // GET: Event/Details/{id}
+        [HttpGet]
+        [Route("Details/{id}")]
         public async Task<IActionResult> Details(Guid id)
         {
-            if (!IsAdmin()) return RedirectToAction("Login", "Authentication");
+            try
+            {
+                if (!IsAdmin()) return RedirectToAction("Login", "Authentication");
 
-            var evt = await _context.Events
-                .Include(e => e.Category)
-                .Include(e => e.Venue)
-                .FirstOrDefaultAsync(e => e.EventId == id);
-            
-            if (evt == null)
+                var evt = await _eventService.GetEventByIdAsync(id);
+
+                if (evt == null)
             {
                 return NotFound();
             }
 
-            return View(evt);
+                return View(evt);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error retrieving event details for ID: {EventId}", id);
+                TempData["ErrorMessage"] = "An error occurred while retrieving event details. Please try again.";
+                return RedirectToAction("Index");
+            }
         }
 
-        // GET: AdminEvent/Create
+        // GET: Event/Create
+        [HttpGet]
+        [Route("Create")]
         public IActionResult Create()
         {
             if (!IsAdmin()) return RedirectToAction("Login", "Authentication");
             return View();
         }
 
-        // POST: AdminEvent/Create
+        // POST: Event/Create
         [HttpPost]
+        [Route("Create")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Event evt)
         {
-            if (!IsAdmin()) return RedirectToAction("Login", "Authentication");
-
-            if (ModelState.IsValid)
+            try
             {
-                evt.EventId = Guid.NewGuid(); // Ensure Guid is generated
-                _context.Add(evt);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
+                if (!IsAdmin()) return RedirectToAction("Login", "Authentication");
+
+                if (ModelState.IsValid)
+                {
+                    evt.EventId = Guid.NewGuid(); // Ensure Guid is generated
+                    await _eventService.AddEventAsync(evt);
+                    TempData["SuccessMessage"] = "Event created successfully.";
+                    return RedirectToAction(nameof(Index));
+                }
+                return View(evt);
             }
-            return View(evt);
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error creating event");
+                TempData["ErrorMessage"] = "An error occurred while creating the event. Please try again.";
+                return View(evt);
+            }
         }
 
-        // GET: AdminEvent/Edit/{id}
+        // GET: Event/Edit/{id}
+        [HttpGet]
+        [Route("Edit/{id}")]
         public async Task<IActionResult> Edit(Guid id)
         {
-            if (!IsAdmin()) return RedirectToAction("Login", "Authentication");
-
-            var evt = await _context.Events.FindAsync(id);
-            if (evt == null)
+            try
             {
-                return NotFound();
+                if (!IsAdmin()) return RedirectToAction("Login", "Authentication");
+
+                var evt = await _eventService.GetEventByIdAsync(id);
+                if (evt == null)
+                {
+                    return NotFound();
+                }
+                return View(evt);
             }
-            return View(evt);
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error retrieving event for edit, ID: {EventId}", id);
+                TempData["ErrorMessage"] = "An error occurred while retrieving the event. Please try again.";
+                return RedirectToAction("Index");
+            }
         }
 
-        // POST: AdminEvent/Edit/{id}
+        // POST: Event/Edit/{id}
         [HttpPost]
+        [Route("Edit/{id}")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(Guid id, Event evt)
         {
-            if (!IsAdmin()) return RedirectToAction("Login", "Authentication");
-
-            if (id != evt.EventId)
+            try
             {
-                return BadRequest();
-            }
+                if (!IsAdmin()) return RedirectToAction("Login", "Authentication");
 
-            if (ModelState.IsValid)
-            {
-                try
+                if (id != evt.EventId)
                 {
-                    _context.Update(evt);
-                    await _context.SaveChangesAsync();
+                    return BadRequest();
                 }
-                catch (DbUpdateConcurrencyException)
+
+                if (ModelState.IsValid)
                 {
-                    if (!EventExists(id))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
+                    await _eventService.UpdateEventAsync(evt);
+                    TempData["SuccessMessage"] = "Event updated successfully.";
+                    return RedirectToAction(nameof(Index));
                 }
-                return RedirectToAction(nameof(Index));
+                return View(evt);
             }
-            return View(evt);
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error updating event, ID: {EventId}", id);
+                TempData["ErrorMessage"] = "An error occurred while updating the event. Please try again.";
+                return View(evt);
+            }
         }
 
-        // GET: AdminEvent/Delete/{id}
+        // GET: Event/Delete/{id}
+        [HttpGet]
+        [Route("Delete/{id}")]
         public async Task<IActionResult> Delete(Guid id)
         {
-            if (!IsAdmin()) return RedirectToAction("Login", "Authentication");
-
-            var evt = await _context.Events
-                .Include(e => e.Category)
-                .Include(e => e.Venue)
-                .FirstOrDefaultAsync(e => e.EventId == id);
-
-            if (evt == null)
+            try
             {
-                return NotFound();
-            }
+                if (!IsAdmin()) return RedirectToAction("Login", "Authentication");
 
-            return View(evt);
+                var evt = await _eventService.GetEventByIdAsync(id);
+
+                if (evt == null)
+                {
+                    return NotFound();
+                }
+
+                return View(evt);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error retrieving event for deletion, ID: {EventId}", id);
+                TempData["ErrorMessage"] = "An error occurred while retrieving the event. Please try again.";
+                return RedirectToAction("Index");
+            }
         }
 
-        // POST: AdminEvent/DeleteConfirmed/{id}
+        // POST: Event/DeleteConfirmed/{id}
         [HttpPost, ActionName("Delete")]
+        [Route("Delete/{id}")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(Guid id)
         {
-            if (!IsAdmin()) return RedirectToAction("Login", "Authentication");
-
-            var evt = await _context.Events.FindAsync(id);
-            if (evt != null)
+            try
             {
-                _context.Events.Remove(evt);
-                await _context.SaveChangesAsync();
+                if (!IsAdmin()) return RedirectToAction("Login", "Authentication");
+
+                var result = await _eventService.DeleteEventAsync(id);
+                if (result)
+                {
+                    TempData["SuccessMessage"] = "Event deleted successfully.";
+                }
+                else
+                {
+                    TempData["ErrorMessage"] = "Event not found or could not be deleted.";
+                }
+
+                return RedirectToAction(nameof(Index));
             }
-
-            return RedirectToAction(nameof(Index));
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error deleting event, ID: {EventId}", id);
+                TempData["ErrorMessage"] = "An error occurred while deleting the event. Please try again.";
+                return RedirectToAction("Index");
+            }
         }
 
-        private bool EventExists(Guid id)
-        {
-            return _context.Events.Any(e => e.EventId == id);
-        }
 
         private bool IsAdmin()
         {

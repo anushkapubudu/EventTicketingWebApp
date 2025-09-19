@@ -1,13 +1,12 @@
 using Microsoft.AspNetCore.Mvc;
-using EventTicketingWebApp.Data;
+using EventTicketingWebApp.Business.Interfaces;
 using EventTicketingWebApp.Data.Entities;
 using EventTicketingWebApp.Helpers;
-using Microsoft.EntityFrameworkCore;
-using EventTicketingWebApp.Business.Interfaces;
 using EventTicketingWebApp.Models;
 
 namespace EventTicketingWebApp.Controllers
 {
+    [Route("Customer")]
     public class CustomerController : Controller
     {
       
@@ -24,6 +23,8 @@ namespace EventTicketingWebApp.Controllers
 
 
         // GET: /Customer/MyProfile
+        [HttpGet]
+        [Route("MyProfile")]
         public async Task<IActionResult> MyProfile()
         {
             var userId = HttpContext.Session.GetString("UserId");
@@ -57,6 +58,7 @@ namespace EventTicketingWebApp.Controllers
 
         // POST: /Customer/MyProfile
         [HttpPost]
+        [Route("MyProfile")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> MyProfile(User model)
         {

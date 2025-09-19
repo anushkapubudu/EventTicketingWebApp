@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EventTicketingWebApp.Controllers
 {
+    [Route("Checkout")]
     public class CheckoutController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -76,10 +77,19 @@ namespace EventTicketingWebApp.Controllers
         }
 
         [HttpPost]
+        [Route("ValidatePromo")]
         public async Task<IActionResult> ValidatePromo([FromBody] PromoValidationRequest request)
         {
             try
             {
+                if (request == null || string.IsNullOrEmpty(request.PromoCode))
+                {
+                    return Json(new PromoValidationResult
+                    {
+                        IsValid = false,
+                        Message = "Invalid promo code"
+                    });
+                }
                 var discount = await _context.PromotionalDiscounts
                     .FirstOrDefaultAsync(d => d.PromoCode == request.PromoCode.ToUpper() 
                         && d.ValidFrom <= DateTime.UtcNow 
@@ -139,10 +149,21 @@ namespace EventTicketingWebApp.Controllers
         }
 
         [HttpPost]
+        [Route("Calculate")]
         public async Task<IActionResult> Calculate([FromBody] CheckoutCalculationRequest request)
         {
             try
             {
+                if (request == null)
+                {
+                    return Json(new CheckoutCalculationResult
+                    {
+                        IsValid = false,
+                        Message = "Request is null"
+                    });
+                }
+                
+                
                 var ticketType = await _context.TicketTypes
                     .FirstOrDefaultAsync(tt => tt.TicketTypeId == request.TicketTypeId);
 
@@ -195,21 +216,37 @@ namespace EventTicketingWebApp.Controllers
                 // Validate and calculate promo discount if provided
                 if (!string.IsNullOrEmpty(request.PromoCode))
                 {
-                    var promoRequest = new PromoValidationRequest
+                    try
                     {
-                        PromoCode = request.PromoCode,
-                        EventId = request.EventId,
-                        UserId = request.UserId,
-                        Subtotal = subtotal
-                    };
+                        var discount = await _context.PromotionalDiscounts
+                            .FirstOrDefaultAsync(d => d.PromoCode == request.PromoCode.ToUpper() 
+                                && d.ValidFrom <= DateTime.UtcNow 
+                                && d.ValidTo >= DateTime.UtcNow);
 
-                    var promoResult = await ValidatePromo(promoRequest);
-                    if (promoResult is JsonResult jsonResult && jsonResult.Value is PromoValidationResult promo)
-                    {
-                        if (promo.IsValid)
+                        if (discount != null)
                         {
-                            promoDiscount = promo.DiscountAmount;
+                            // Check usage limits
+                            var userUsageCount = await _context.DiscountUsages
+                                .CountAsync(du => du.UserId == request.UserId && du.DiscountId == discount.DiscountId);
+
+                            var totalUsageCount = await _context.DiscountUsages
+                                .CountAsync(du => du.DiscountId == discount.DiscountId);
+
+                            if (userUsageCount < discount.PerUserLimit && totalUsageCount < discount.TotalUsageLimit)
+                            {
+                                promoDiscount = discount.Value;
+                            }
+                            else
+                            {
+                            }
                         }
+                        else
+                        {
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        // Continue without promo discount if validation fails
                     }
                 }
 
@@ -231,16 +268,23 @@ namespace EventTicketingWebApp.Controllers
                 return Json(new CheckoutCalculationResult
                 {
                     IsValid = false,
-                    Message = "Error calculating totals"
+                    Message = $"Error calculating totals: {ex.Message}"
                 });
             }
         }
 
         [HttpPost]
+        [Route("ProcessPayment")]
         public async Task<IActionResult> ProcessPayment([FromBody] CheckoutViewModel model)
         {
             try
             {
+                if (model == null)
+                {
+                    return Json(new { success = false, message = "Invalid payment data" });
+                }
+                
+
                 var userId = HttpContext.Session.GetString("UserId");
                 if (string.IsNullOrEmpty(userId))
                 {
@@ -276,6 +320,15 @@ namespace EventTicketingWebApp.Controllers
                     }
                 }
 
+                // Get promo discount ID if promo code was used
+                Guid? discountId = null;
+                if (!string.IsNullOrEmpty(model.PromoCode) && model.PromoDiscount > 0)
+                {
+                    var discount = await _context.PromotionalDiscounts
+                        .FirstOrDefaultAsync(d => d.PromoCode == model.PromoCode.ToUpper());
+                    discountId = discount?.DiscountId;
+                }
+
                 var paymentRequest = new PaymentRequestModel
                 {
                     UserId = Guid.Parse(userId),
@@ -286,6 +339,7 @@ namespace EventTicketingWebApp.Controllers
                     DiscountAmount = model.PromoDiscount,
                     LoyaltyPointsUsed = model.LoyaltyPointsToUse,
                     TotalAmount = model.TotalAmount,
+                    DiscountId = discountId,
                     CustomerFirstName = model.CustomerFirstName,
                     CustomerLastName = model.CustomerLastName,
                     CustomerEmail = model.CustomerEmail,
@@ -330,7 +384,7 @@ namespace EventTicketingWebApp.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error processing payment");
-                return Json(new { success = false, message = "Error processing payment" });
+                return Json(new { success = false, message = $"Error processing payment: {ex.Message}" });
             }
         }
     }

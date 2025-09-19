@@ -1,6 +1,6 @@
 using EventTicketingWebApp.Business.Interfaces;
 using EventTicketingWebApp.Data.Entities;
-using EventTicketingWebApp.Repository;
+using EventTicketingWebApp.Repository.Interface;
 using Microsoft.Extensions.Logging;
 
 namespace EventTicketingWebApp.Business.Services

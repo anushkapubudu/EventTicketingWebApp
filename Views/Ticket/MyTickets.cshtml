@@ -72,7 +72,7 @@
                                 <div class="event-details">
                                     <div class="detail-row">
                                         <i class="fas fa-calendar"></i>
-                                        <span>@(booking.Event?.Date.ToString("MMM dd, yyyy HH:mm") ?? "TBA")</span>
+                                        <span>@(booking.Event?.Date.ToString("dddd, MMMM dd, yyyy 'at' h:mm tt") ?? "TBA")</span>
                                     </div>
                                     <div class="detail-row">
                                         <i class="fas fa-ticket-alt"></i>
@@ -193,8 +193,10 @@ body {
     background: white;
     border-radius: 50px;
     overflow: hidden;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-    margin-bottom: 1rem;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    margin-bottom: 0;
+    transition: all 0.3s ease;
+    height: 60px;
 }
 
 .search-box i {
@@ -215,6 +217,15 @@ body {
     color: #999;
 }
 
+.search-box:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+}
+
+.search-box:focus-within {
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
 .filter-dropdown .form-select {
     border: 2px solid #f1f3f4;
     border-radius: 50px;
@@ -225,6 +236,8 @@ body {
     cursor: pointer;
     box-shadow: 0 4px 15px rgba(0,0,0,0.1);
     font-weight: 500;
+    height: 60px;
+    margin-bottom: 0;
 }
 
 .filter-dropdown .form-select:focus {
@@ -372,15 +385,77 @@ body {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     min-height: 120px;
+    position: relative;
+    width: 200px;
+    margin: 0 auto;
+    padding-top: 0;
 }
 
 .qr-code-small-image {
-    max-width: 150px;
+    max-width: 200px;
     height: auto;
     border-radius: 8px;
     border: 2px solid #e9ecef;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+.qr-code-small-image.loaded {
+    opacity: 1;
+}
+
+.qr-code-small {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 0;
+}
+
+.qr-code-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 120px;
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    background-color: #f8f9fa;
+    width: 200px;
+    transition: opacity 0.3s ease;
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+.qr-code-loading.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.qr-code-loading .spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid #e9ecef;
+    border-top: 4px solid #667eea;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-bottom: 10px;
+}
+
+@@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.qr-code-loading .loading-text {
+    color: #666;
+    font-size: 0.9rem;
+    text-align: center;
 }
 
 .qr-code-placeholder {
@@ -392,6 +467,45 @@ body {
     border: 2px dashed #dee2e6;
     border-radius: 8px;
     background-color: #f8f9fa;
+}
+
+.ticket-type-section {
+    margin-top: 8px;
+}
+
+.ticket-type-section .ticket-actions {
+    margin-top: 8px;
+}
+
+/* Download button filled style */
+.btn-download-filled {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    color: white;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.btn-download-filled::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s;
+}
+
+.btn-download-filled:hover::before {
+    left: 100%;
+}
+
+.btn-download-filled:hover {
+    background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
 }
 
 .multiple-tickets-display .ticket-info h6 {
@@ -965,8 +1079,13 @@ function viewTickets(bookingId, ticketCount) {
             const qrCodeUrl = `${window.location.origin}/Ticket/GetQRCode/${ticketId}`;
             
             qrCodeHtml = `<div class="qr-code-container">
+                            <div class="qr-code-loading">
+                                <div class="spinner"></div>
+                                <div class="loading-text">Loading QR Code...</div>
+                            </div>
                             <img src="${qrCodeUrl}" alt="QR Code" class="qr-code-small-image" 
-                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                                 onload="this.classList.add('loaded'); this.previousElementSibling.classList.add('hidden');" 
+                                 onerror="this.style.display='none'; this.previousElementSibling.classList.add('hidden'); this.nextElementSibling.style.display='flex';" />
                             <div class="qr-code-placeholder" style="display: none;">
                                 <i class="fas fa-exclamation-triangle fa-2x text-warning"></i>
                                 <p class="text-muted mt-2">QR Code failed to load</p>
@@ -987,29 +1106,29 @@ function viewTickets(bookingId, ticketCount) {
         ticketsHtml += `
             <div class="${colClass} mb-4">
                 <div class="ticket-card-horizontal h-100">
-                    <div class="row align-items-center h-100">
-                        <div class="col-md-6">
-                            <div class="ticket-info">
+                    <div class="row align-items-start h-100">
+                        <div class="col-md-5">
+                            <div class="ticket-info p-3">
                                 <h5 class="mb-2">Ticket #${i + 1}</h5>
                                 <p class="text-muted mb-1 fs-6">${eventTitle}</p>
-                                <small class="text-muted">${ticketType}</small>
+                                <div class="ticket-type-section">
+                                    <small class="text-muted d-block mb-2">${ticketType}</small>
+                                    <div class="ticket-actions">
+                                        ${ticketId ? 
+                                            `<button class="btn btn-download-filled btn-sm" onclick="downloadTicket('${ticketId}')">
+                                                <i class="fas fa-download"></i> Download
+                                            </button>` :
+                                            `<button class="btn btn-outline-secondary btn-sm" disabled>
+                                                <i class="fas fa-exclamation-triangle"></i> No Ticket
+                                            </button>`
+                                        }
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                        <div class="col-md-4">
-                            <div class="qr-code-small text-center">
+                        <div class="col-md-7">
+                            <div class="qr-code-small text-center p-3">
                                 ${qrCodeHtml}
-                            </div>
-                        </div>
-                        <div class="col-md-2">
-                            <div class="ticket-actions text-center">
-                                ${ticketId ? 
-                                    `<button class="btn btn-outline-primary" onclick="downloadTicket('${ticketId}')">
-                                        <i class="fas fa-download"></i> Download
-                                    </button>` :
-                                    `<button class="btn btn-outline-secondary" disabled>
-                                        <i class="fas fa-exclamation-triangle"></i> No Ticket
-                                    </button>`
-                                }
                             </div>
                         </div>
                     </div>

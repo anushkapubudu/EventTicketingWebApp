@@ -7,6 +7,8 @@ using EventTicketingWebApp.Data.Seeders;
 using EventTicketingWebApp.Middleware;
 using EventTicketingWebApp.Models;
 using EventTicketingWebApp.Repository;
+using EventTicketingWebApp.Repository.Interface;
+using EventTicketingWebApp.Repository.Service;
 using EventTicketingWebApp.Seeders;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -52,7 +54,13 @@ builder.Services.AddScoped<IEventRepository, EventRepository>();
 builder.Services.AddScoped<IEventService, EventService>();
 builder.Services.AddScoped<IAdminRepository, AdminRepository>();
 builder.Services.AddScoped<IAdminService, AdminService>();
-builder.Services.AddScoped<IVenueService, VenueService>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IBookingRepository, BookingRepository>();
+builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
+builder.Services.AddScoped<ICustomerService, CustomerService>();
+builder.Services.AddScoped<IBookingService, BookingService>();
+builder.Services.AddScoped<ITicketService, TicketService>();
+builder.Services.AddScoped<IPaymentRepository, PaymentRepository>();
 builder.Services.AddScoped<EventSeeder>();
 builder.Services.AddScoped<DataSeeder>();
 

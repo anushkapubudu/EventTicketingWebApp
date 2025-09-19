@@ -1,7 +1,8 @@
 using EventTicketingWebApp.Data;
 using EventTicketingWebApp.Data.Entities;
+using EventTicketingWebApp.Repository.Interface;
 
-namespace EventTicketingWebApp.Repository
+namespace EventTicketingWebApp.Repository.Service
 {
     public class CustomerRepository : ICustomerRepository
     {

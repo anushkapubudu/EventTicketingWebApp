@@ -11,13 +11,14 @@ using Microsoft.AspNetCore.Identity;
 
 namespace EventTicketingWebApp.Controllers
 {
-    public class ProfileViewModelController : Controller
+    [Route("Profile")]
+    public class ProfileController : Controller
     {
 
         private readonly ApplicationDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager; // ✅ Added this
 
-        public ProfileViewModelController(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
+        public ProfileController(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
         {
             _context = context;
             _userManager = userManager; // ✅ assign it here

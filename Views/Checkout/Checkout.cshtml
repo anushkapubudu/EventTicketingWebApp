@@ -37,7 +37,7 @@
                                     </div>
                                     <div class="detail-item">
                                         <i class="fas fa-tag"></i>
-                                        <span>Rs. @Model.BasePrice.ToString("F2") each</span>
+                                        <span>LKR @Model.BasePrice.ToString("F2") each</span>
                                     </div>
                                     <div class="detail-item">
                                         <i class="fas fa-ticket-alt"></i>
@@ -134,20 +134,20 @@
                         <div class="summary-details">
                             <div class="summary-row">
                                 <span>Subtotal</span>
-                                <span id="subtotal">Rs. @Model.Subtotal.ToString("F2")</span>
+                                <span id="subtotal">LKR @Model.Subtotal.ToString("F2")</span>
                             </div>
                             <div class="summary-row discount">
                                 <span>Loyalty Discount</span>
-                                <span id="loyaltyDiscount">-Rs. 0.00</span>
+                                <span id="loyaltyDiscount">-LKR 0.00</span>
                         </div>
                             <div class="summary-row discount">
                                 <span>Promo Discount</span>
-                                <span id="promoDiscount">-Rs. 0.00</span>
+                                <span id="promoDiscount">-LKR 0.00</span>
                     </div>
                             <div class="summary-divider"></div>
                             <div class="summary-row total">
                                 <span>Total Amount</span>
-                                <span id="totalAmount">Rs. @Model.TotalAmount.ToString("F2")</span>
+                                <span id="totalAmount">LKR @Model.TotalAmount.ToString("F2")</span>
                             </div>
                         </div>
                         
@@ -656,8 +656,10 @@ main[role="main"] {
 
 @section Scripts {
     <script>
-        let currentPromoDiscount = 0;
-        let currentPromoId = null;
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            let currentPromoDiscount = 0;
+            let currentPromoId = null;
 
         // Loyalty points input
         document.getElementById('applyLoyaltyPoints').addEventListener('click', function() {
@@ -779,20 +781,23 @@ main[role="main"] {
                 userId: '@ViewBag.UserId'
             };
 
-            fetch('/checkout/calculate', {
+            
+            fetch('/Checkout/Calculate', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify(request)
             })
-            .then(response => response.json())
+            .then(response => {
+                return response.json();
+            })
             .then(data => {
                 if (data.isValid) {
-                    document.getElementById('subtotal').textContent = 'Rs. ' + data.subtotal.toFixed(2);
-                    document.getElementById('loyaltyDiscount').textContent = '-Rs. ' + data.loyaltyDiscount.toFixed(2);
-                    document.getElementById('promoDiscount').textContent = '-Rs. ' + data.promoDiscount.toFixed(2);
-                    document.getElementById('totalAmount').textContent = 'Rs. ' + data.totalAmount.toFixed(2);
+                    document.getElementById('subtotal').textContent = 'LKR ' + data.subtotal.toFixed(2);
+                    document.getElementById('loyaltyDiscount').textContent = '-LKR ' + data.loyaltyDiscount.toFixed(2);
+                    document.getElementById('promoDiscount').textContent = '-LKR ' + data.promoDiscount.toFixed(2);
+                    document.getElementById('totalAmount').textContent = 'LKR ' + data.totalAmount.toFixed(2);
                     
                     // Enable/disable proceed button
                     const proceedBtn = document.getElementById('proceedToPay');
@@ -808,8 +813,13 @@ main[role="main"] {
                 }
             })
             .catch(error => {
-                console.error('Error:', error);
-                showPromoMessage('Error calculating totals', 'error');
+                console.error('Network or parsing error:', error);
+                console.error('Error details:', {
+                    message: error.message,
+                    stack: error.stack,
+                    name: error.name
+                });
+                showPromoMessage('Error calculating totals: ' + error.message, 'error');
             });
         }
 
@@ -822,14 +832,16 @@ main[role="main"] {
                 subtotal: @Model.Subtotal
             };
 
-            fetch('/checkout/validatepromo', {
+            fetch('/Checkout/ValidatePromo', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify(request)
             })
-            .then(response => response.json())
+            .then(response => {
+                return response.json();
+            })
             .then(data => {
                 if (data.isValid) {
                     currentPromoDiscount = data.discountAmount;
@@ -844,7 +856,7 @@ main[role="main"] {
                 }
             })
             .catch(error => {
-                console.error('Error:', error);
+                console.error('ValidatePromo Error:', error);
                 showPromoMessage('Error validating promo code', 'error');
             });
         }
@@ -860,8 +872,7 @@ main[role="main"] {
         document.getElementById('proceedToPay').addEventListener('click', function() {
             // Get the current calculated total from the UI
             const totalAmountText = document.getElementById('totalAmount').textContent;
-            const totalAmount = parseFloat(totalAmountText.replace('Rs. ', '').replace(',', ''));
-            
+            const totalAmount = parseFloat(totalAmountText.replace('LKR ', '').replace(',', ''));
             
             const quantity = parseInt(document.getElementById('quantity').value) || 1;
             const basePrice = @Model.BasePrice;
@@ -891,14 +902,16 @@ main[role="main"] {
             proceedBtn.disabled = true;
             proceedBtn.textContent = 'Processing...';
 
-            fetch('/checkout/processpayment', {
+            fetch('/Checkout/ProcessPayment', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify(paymentData)
             })
-            .then(response => response.json())
+            .then(response => {
+                return response.json();
+            })
             .then(data => {
                 if (data.success) {
                     // Create and submit PayHere form
@@ -910,7 +923,7 @@ main[role="main"] {
                 }
             })
             .catch(error => {
-                console.error('Error:', error);
+                console.error('ProcessPayment Error:', error);
                 showPromoMessage('Error processing payment', 'error');
                 proceedBtn.disabled = false;
                 proceedBtn.textContent = 'Proceed to Pay';
@@ -955,5 +968,6 @@ main[role="main"] {
 
         // Initial calculation
         calculateTotals();
+        }); // End of DOMContentLoaded
     </script>
 }

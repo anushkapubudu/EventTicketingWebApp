@@ -11,6 +11,7 @@ using EventTicketingWebApp.Helpers;
 using EventTicketingWebApp.Models;
 namespace EventTicketingWebApp.Controllers
 {
+    [Route("Booking")]
     public class BookingController : Controller
     {
         private readonly ApplicationDbContext _context;

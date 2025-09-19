@@ -1,25 +1,21 @@
 using EventTicketingWebApp.Business.Interfaces;
-using EventTicketingWebApp.Data;
 using EventTicketingWebApp.Helpers;
 using EventTicketingWebApp.Models;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EventTicketingWebApp.Controllers
 {
+    [Route("Admin")]
     public class AdminController : Controller
     {
         private readonly IEventService _eventService;
-        private readonly IVenueService _venueService;
         private readonly IAdminService _service;
-        private readonly ApplicationDbContext _context;
         private readonly ILogger<AdminController> _logger;
 
-        public AdminController(IEventService eventService, IVenueService venueService, IAdminService service, ApplicationDbContext context, ILogger<AdminController> logger)
+        public AdminController(IEventService eventService, IAdminService service, ILogger<AdminController> logger)
         {
             _eventService = eventService;
-            _venueService = venueService;
             _service = service;
-            _context = context;
             _logger = logger;
         }
 
@@ -69,24 +65,6 @@ namespace EventTicketingWebApp.Controllers
             }
         }
 
-        public async Task<IActionResult> Venues()
-        {
-            if (!IsAdmin())
-                return RedirectToAction("Login", "Authentication");
-
-            try
-            {
-                var venues = await _venueService.GetAllVenuesAsync();
-                ViewData["Title"] = "Manage Venues - ETicketing System";
-                return View(venues);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError($"Error loading venues: {ex.Message}");
-                TempData["ErrorMessage"] = "Failed to load venues.";
-                return View(new List<object>());
-            }
-        }
 
         public IActionResult Users()
         {

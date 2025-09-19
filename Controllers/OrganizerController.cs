@@ -3,6 +3,7 @@ using EventTicketingWebApp.Helpers;
 
 namespace EventTicketingWebApp.Controllers
 {
+    [Route("Organizer")]
     public class OrganizerController : Controller
     {
         public IActionResult Index()

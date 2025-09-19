@@ -1,10 +1,10 @@
 using EventTicketingWebApp.Data;
 using EventTicketingWebApp.Helpers;
-using Microsoft.EntityFrameworkCore;
 using EventTicketingWebApp.Models;
+using EventTicketingWebApp.Repository.Interface;
+using Microsoft.EntityFrameworkCore;
 
-
-namespace EventTicketingWebApp.Repository
+namespace EventTicketingWebApp.Repository.Service
 {
     public class AdminRepository : IAdminRepository
     {

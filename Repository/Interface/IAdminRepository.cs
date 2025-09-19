@@ -1,6 +1,6 @@
 using EventTicketingWebApp.Models;
 
-namespace EventTicketingWebApp.Repository
+namespace EventTicketingWebApp.Repository.Interface
 {
     public interface IAdminRepository
     {

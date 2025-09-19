@@ -7,6 +7,7 @@ using System.Security.Claims;
 
 namespace EventTicketingWebApp.Controllers
 {
+    [Route("Authentication")]
     public class AuthenticationController : Controller
     {
         private readonly IAuthService _authService;
@@ -19,6 +20,7 @@ namespace EventTicketingWebApp.Controllers
         }
 
         [HttpGet]
+        [Route("Register")]
         public IActionResult Register()
         {
             return View();
@@ -26,6 +28,7 @@ namespace EventTicketingWebApp.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Route("Register")]
         public async Task<IActionResult> Register(RegisterViewModel model)
         {
             if (ModelState.IsValid)
@@ -65,6 +68,7 @@ namespace EventTicketingWebApp.Controllers
         }
 
         [HttpGet]
+        [Route("Login")]
         public IActionResult Login()
         {
             return View();
@@ -72,6 +76,7 @@ namespace EventTicketingWebApp.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Route("Login")]
         public async Task<IActionResult> Login(string email, string password, bool rememberMe)
         {
             if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password))
@@ -108,6 +113,7 @@ namespace EventTicketingWebApp.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Route("Logout")]
         public IActionResult Logout()
         {
             HttpContext.Session.Clear();

@@ -1,9 +1,8 @@
 using EventTicketingWebApp.Business.Interfaces;
-using EventTicketingWebApp.Data;
 using EventTicketingWebApp.Data.Entities;
 using EventTicketingWebApp.Helpers;
 using EventTicketingWebApp.Models;
-using Microsoft.EntityFrameworkCore;
+using EventTicketingWebApp.Repository.Interface;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -11,14 +10,14 @@ namespace EventTicketingWebApp.Business.Services
 {
     public class PaymentService : IPaymentService
     {
-        private readonly ApplicationDbContext _context;
+        private readonly IPaymentRepository _paymentRepository;
         private readonly IConfiguration _configuration;
         private readonly ILogger<PaymentService> _logger;
         private readonly PayHereHelper _payHereHelper;
 
-        public PaymentService(ApplicationDbContext context, IConfiguration configuration, ILogger<PaymentService> logger, PayHereHelper payHereHelper)
+        public PaymentService(IPaymentRepository paymentRepository, IConfiguration configuration, ILogger<PaymentService> logger, PayHereHelper payHereHelper)
         {
-            _context = context;
+            _paymentRepository = paymentRepository ?? throw new ArgumentNullException(nameof(paymentRepository));
             _configuration = configuration;
             _logger = logger;
             _payHereHelper = payHereHelper;
@@ -47,8 +46,12 @@ namespace EventTicketingWebApp.Business.Services
                     DiscountId = request.DiscountId
                 };
 
-                _context.Bookings.Add(booking);
-                await _context.SaveChangesAsync();
+                var success = await _paymentRepository.AddBookingAsync(booking);
+                if (!success)
+                {
+                    _logger.LogError("Failed to create booking for payment initiation");
+                    return new PaymentInitiationResult { Success = false, Message = "Failed to create booking" };
+                }
 
                 // Generate PayHere form data using helper
                 var formData = _payHereHelper.CreatePaymentFormData(request, booking.BookingId);
@@ -109,11 +112,7 @@ namespace EventTicketingWebApp.Business.Services
                     };
                 }
 
-                var booking = await _context.Bookings
-                    .Include(b => b.User)
-                    .Include(b => b.Tickets)
-                    .Include(b => b.TicketType)
-                    .FirstOrDefaultAsync(b => b.BookingId.ToString() == callback.OrderId);
+                var booking = await _paymentRepository.GetBookingWithUserAndTicketsAsync(Guid.Parse(callback.OrderId));
 
                 if (booking == null)
                 {
@@ -144,7 +143,7 @@ namespace EventTicketingWebApp.Business.Services
                         ResponseCode = callback.Status
                     };
 
-                    _context.Transactions.Add(transaction);
+                    await _paymentRepository.AddTransactionAsync(transaction);
 
                     // Deduct used loyalty points from user's balance
                     if (booking.LoyaltyPointsUsed > 0)
@@ -161,10 +160,11 @@ namespace EventTicketingWebApp.Business.Services
                             ExpiryDate = DateTime.UtcNow.AddYears(1)
                         };
 
-                        _context.LoyaltyPointsTransactions.Add(loyaltyDeductionTransaction);
+                        await _paymentRepository.AddLoyaltyPointsTransactionAsync(loyaltyDeductionTransaction);
 
                         // Update user's loyalty points balance (deduct used points)
                         booking.User.LoyaltyPointsBalance -= booking.LoyaltyPointsUsed;
+                        await _paymentRepository.UpdateUserAsync(booking.User);
                     }
 
                     // Award loyalty points (5 points per booking)
@@ -180,10 +180,11 @@ namespace EventTicketingWebApp.Business.Services
                         ExpiryDate = DateTime.UtcNow.AddYears(1)
                     };
 
-                    _context.LoyaltyPointsTransactions.Add(loyaltyEarnedTransaction);
+                    await _paymentRepository.AddLoyaltyPointsTransactionAsync(loyaltyEarnedTransaction);
 
                     // Update user's loyalty points balance (add earned points)
                     booking.User.LoyaltyPointsBalance += 5;
+                    await _paymentRepository.UpdateUserAsync(booking.User);
 
                     // Update available quantity
                     booking.TicketType.AvailableQuantity -= booking.Quantity;
@@ -197,7 +198,7 @@ namespace EventTicketingWebApp.Business.Services
                     booking.Status = BookingStatus.Cancelled;
                 }
 
-                await _context.SaveChangesAsync();
+                await _paymentRepository.UpdateBookingAsync(booking);
 
                 return new PaymentCallbackResult
                 {
@@ -222,8 +223,7 @@ namespace EventTicketingWebApp.Business.Services
         {
             try
             {
-                var booking = await _context.Bookings
-                    .FirstOrDefaultAsync(b => b.BookingId.ToString() == bookingId);
+                var booking = await _paymentRepository.GetBookingByIdAsync(Guid.Parse(bookingId));
 
                 if (booking == null)
                 {
@@ -259,6 +259,7 @@ namespace EventTicketingWebApp.Business.Services
         {
             // This will be implemented with QR code generation
             // For now, create basic ticket records
+            var tickets = new List<Ticket>();
             for (int i = 0; i < booking.Quantity; i++)
             {
                 var ticket = new Ticket
@@ -270,11 +271,11 @@ namespace EventTicketingWebApp.Business.Services
                     Status = TicketStatus.Confirmed
                 };
 
-                _context.Tickets.Add(ticket);
+                tickets.Add(ticket);
             }
             
             // Save the tickets to the database
-            await _context.SaveChangesAsync();
+            await _paymentRepository.AddTicketsAsync(tickets);
         }
 
         private string GenerateTicketNumber()
