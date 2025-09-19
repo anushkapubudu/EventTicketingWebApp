@@ -30,19 +30,56 @@ public class HomeController : Controller
     //    return View();
     //}
 
-    public async Task<IActionResult> Index(string? search, string? venue, DateTime? date, string? category)
+    public async Task<IActionResult> Index(string? search, string? venue, DateTime? date, string? category, string[]? priceRange)
     {
+        // Get all events for filter options
+        var allEvents = await _eventService.GetAllEventsAsync();
+        
+        // Get unique categories and venues for filters
+        var categories = allEvents
+            .Where(e => e.Category != null)
+            .Select(e => e.Category.Name)
+            .Distinct()
+            .OrderBy(c => c)
+            .ToList();
+            
+        var venues = allEvents
+            .Where(e => e.Venue != null)
+            .Select(e => e.Venue.Name)
+            .Distinct()
+            .OrderBy(v => v)
+            .ToList();
+
+        // Pass filter data to view
+        ViewBag.Categories = categories;
+        ViewBag.Venues = venues;
+        
+        // Pass current filter values to maintain state
+        ViewBag.CurrentSearch = search;
+        ViewBag.CurrentVenue = venue;
+        ViewBag.CurrentDate = date;
+        ViewBag.CurrentCategory = category;
+        ViewBag.CurrentPriceRange = priceRange ?? new string[0];
+        
+        // Determine if any filters are active
+        bool hasFilters = !string.IsNullOrEmpty(search) || 
+                         !string.IsNullOrEmpty(venue) || 
+                         date.HasValue || 
+                         !string.IsNullOrEmpty(category) || 
+                         (priceRange != null && priceRange.Any());
+        ViewBag.HasFilters = hasFilters;
+
         // If no filters, fetch all published events
-        if (string.IsNullOrEmpty(search) && string.IsNullOrEmpty(venue) && !date.HasValue && string.IsNullOrEmpty(category))
+        if (string.IsNullOrEmpty(search) && string.IsNullOrEmpty(venue) && !date.HasValue && string.IsNullOrEmpty(category) && (priceRange == null || !priceRange.Any()))
         {
-            var events = await _eventService.GetAllEventsAsync();
-            _logger.LogInformation($"HomeController.Index: Fetched {events.Count} published events (no filters)");
-            return View(events);
+            _logger.LogInformation($"HomeController.Index: Fetched {allEvents.Count} published events (no filters)");
+            return View(allEvents);
         }
 
         // Fetch filtered events
-        var filteredEvents = await _eventService.SearchEventsAsync(venue, date, category, null);
-        _logger.LogInformation($"HomeController.Index: Fetched {filteredEvents.Count} filtered events for venue: {venue}, date: {date}, category: {category}");
+        var priceRangeList = priceRange?.ToList();
+        var filteredEvents = await _eventService.SearchEventsAsync(search, venue, date, category, priceRangeList);
+        _logger.LogInformation($"HomeController.Index: Fetched {filteredEvents.Count} filtered events for search: {search}, venue: {venue}, date: {date}, category: {category}, priceRange: {string.Join(",", priceRange ?? new string[0])}");
         return View(filteredEvents);
     }
 
@@ -89,79 +126,80 @@ public class HomeController : Controller
     }
 
 
-    //{
-    //    // Mock data for demonstration purposes
-    //    var eventsData = new List<EventDetailViewModel>
-    //    {
-    //        new EventDetailViewModel
-    //        {
-    //            Id = 1,
-    //            Title = "Rock Concert 2024",
-    //            Category = "Concert",
-    //            ImageUrl = "/images/rock-concert.jpg",
-    //            Date = new DateTime(2024, 12, 15),
-    //            Time = "8:00 PM",
-    //            Location = "New York, NY",
-    //            Venue = "Madison Square Garden",
-    //            Description = "Experience an electrifying night of rock music with legendary bands and emerging artists. Get ready to headbang!",
-    //            NormalPrice = 75.00m,
-    //            VipPrice = 150.00m,
-    //            OrganizerName = "Music Events Pro",
-    //            OrganizerDescription = "Leading concert promoter with 15+ years of experience organizing major music events.",
-    //            OrganizerEmail = "info@musiceventspro.com",
-    //            OrganizerPhone = "+1 (555) 234-5678",
-    //            OrganizerWebsite = "www.musiceventspro.com"
-    //        },
-    //        new EventDetailViewModel
-    //        {
-    //            Id = 2,
-    //            Title = "Classical Symphony Night",
-    //            Category = "Classical",
-    //            ImageUrl = "/images/classical-symphony.jpg",
-    //            Date = new DateTime(2024, 12, 22),
-    //            Time = "7:30 PM",
-    //            Location = "New York, NY",
-    //            Venue = "Carnegie Hall",
-    //            Description = "An evening of timeless classical masterpieces performed by the renowned City Symphony Orchestra. A treat for the senses.",
-    //            NormalPrice = 60.00m,
-    //            VipPrice = 120.00m,
-    //            OrganizerName = "Theater Productions Inc.",
-    //            OrganizerDescription = "Professional theater company specializing in classical and contemporary performances.",
-    //            OrganizerEmail = "contact@theaterproductions.com",
-    //            OrganizerPhone = "+1 (555) 345-6789",
-    //            OrganizerWebsite = "www.theaterproductions.com"
-    //        },
-    //        new EventDetailViewModel
-    //        {
-    //            Id = 3,
-    //            Title = "Jazz Night Live",
-    //            Category = "Jazz",
-    //            ImageUrl = "/images/jazz-night.jpg",
-    //            Date = new DateTime(2024, 11, 28),
-    //            Time = "9:00 PM",
-    //            Location = "New York, NY",
-    //            Venue = "Blue Note Club",
-    //            Description = "Immerse yourself in the soulful rhythms of live jazz. Featuring top local and international jazz artists.",
-    //            NormalPrice = 50.00m,
-    //            VipPrice = 100.00m,
-    //            OrganizerName = "Cultural Events Management",
-    //            OrganizerDescription = "Dedicated to bringing diverse cultural experiences to our community.",
-    //            OrganizerEmail = "hello@culturalevents.com",
-    //            OrganizerPhone = "+1 (555) 456-7890",
-    //            OrganizerWebsite = "www.culturalevents.com"
-    //        }
 
 
-    //    var eventDetail = eventsData.FirstOrDefault(e => e.Id == id);
+    [HttpGet("api/events")]
+    public async Task<IActionResult> GetEventsApi()
+    {
+        try
+        {
+            var events = await _eventService.GetAllEventsAsync();
+            var eventDtos = events.Select(e => new
+            {
+                id = e.EventId,
+                title = e.Title,
+                category = e.Category?.Name?.ToLower() ?? "other",
+                venue = e.Venue?.Name?.ToLower() ?? "unknown",
+                date = e.Date.ToString("yyyy-MM-dd"),
+                time = e.Date.ToString("hh:mm tt"),
+                price = e.TicketTypes?.Min(t => t.Price) ?? 0,
+                image = e.EventBanner ?? "/images/default-event.jpg",
+                location = e.Venue?.Address ?? "TBA",
+                description = e.Description ?? ""
+            }).ToList();
 
-    //    if (eventDetail == null)
-    //    {
-    //        return NotFound(); // Or redirect to an error page
-    //    }
+            return Json(eventDtos);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching events for API");
+            return StatusCode(500, "Internal server error");
+        }
+    }
 
-    //    return View("Event-Detail", eventDetail);
-    //}
+    [HttpGet("api/categories")]
+    public async Task<IActionResult> GetCategoriesApi()
+    {
+        try
+        {
+            var events = await _eventService.GetAllEventsAsync();
+            var categories = events
+                .Where(e => e.Category != null)
+                .Select(e => e.Category.Name)
+                .Distinct()
+                .OrderBy(c => c)
+                .ToList();
 
+            return Json(categories);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching categories for API");
+            return StatusCode(500, "Internal server error");
+        }
+    }
+
+    [HttpGet("api/venues")]
+    public async Task<IActionResult> GetVenuesApi()
+    {
+        try
+        {
+            var events = await _eventService.GetAllEventsAsync();
+            var venues = events
+                .Where(e => e.Venue != null)
+                .Select(e => e.Venue.Name)
+                .Distinct()
+                .OrderBy(v => v)
+                .ToList();
+
+            return Json(venues);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching venues for API");
+            return StatusCode(500, "Internal server error");
+        }
+    }
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()

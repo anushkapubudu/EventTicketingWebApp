@@ -126,8 +126,8 @@ function openPurchaseModal(category, price) {
     // Set modal content
     document.getElementById('modalEventTitle').textContent = eventData.title;
     document.getElementById('modalTicketType').textContent = category.toUpperCase();
-    document.getElementById('modalTicketPrice').textContent = `$${price}`;
-    document.getElementById('basePrice').textContent = `$${price}`;
+    document.getElementById('modalTicketPrice').textContent = `LKR ${price}`;
+    document.getElementById('basePrice').textContent = `LKR ${price}`;
     
     // Update total
     updateTotalPrice();
@@ -151,11 +151,11 @@ function closePurchaseModal() {
 // Update total price
 function updateTotalPrice() {
     const quantity = parseInt(document.getElementById('ticketQuantity').value);
-    const basePrice = parseFloat(document.getElementById('basePrice').textContent.replace('$', ''));
+    const basePrice = parseFloat(document.getElementById('basePrice').textContent.replace('LKR ', ''));
     const total = basePrice * quantity;
     
     document.getElementById('quantityDisplay').textContent = quantity;
-    document.getElementById('totalPrice').textContent = `$${total.toFixed(2)}`;
+    document.getElementById('totalPrice').textContent = `LKR ${total.toFixed(2)}`;
 }
 
 // Handle purchase submission

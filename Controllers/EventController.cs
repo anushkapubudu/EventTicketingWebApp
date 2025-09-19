@@ -40,7 +40,7 @@ namespace EventTicketingWebApp.Controllers
                 .Include(e => e.Category)
                 .Include(e => e.Venue)
                 .FirstOrDefaultAsync(e => e.EventId == id);
-
+            
             if (evt == null)
             {
                 return NotFound();

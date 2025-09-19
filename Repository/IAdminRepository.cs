@@ -1,4 +1,4 @@
-﻿using EventTicketingWebApp.Models;
+using EventTicketingWebApp.Models;
 
 namespace EventTicketingWebApp.Repository
 {

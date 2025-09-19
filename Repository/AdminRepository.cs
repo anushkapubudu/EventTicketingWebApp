@@ -1,4 +1,4 @@
-﻿using EventTicketingWebApp.Data;
+using EventTicketingWebApp.Data;
 using EventTicketingWebApp.Helpers;
 using Microsoft.EntityFrameworkCore;
 using EventTicketingWebApp.Models;

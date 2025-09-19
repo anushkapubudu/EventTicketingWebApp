@@ -1,427 +1,300 @@
-// Sample event data - In a real application, this would come from an API
-const eventsData = [
-    {
-        id: 1,
-        title: "Rock Concert 2024",
-        category: "concert",
-        venue: "stadium",
-        date: "2024-12-15",
-        time: "8:00 PM",
-        price: 89.99,
-        image: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=400&h=200&fit=crop",
-        location: "Central Stadium",
-        description: "An electrifying night of rock music featuring top artists"
-    },
-    {
-        id: 2,
-        title: "Shakespeare in the Park",
-        category: "theater",
-        venue: "outdoor",
-        date: "2024-12-18",
-        time: "6:00 PM",
-        price: 45.00,
-        image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=200&fit=crop",
-        location: "Central Park",
-        description: "Classic Shakespeare performed under the stars"
-    },
-    {
-        id: 3,
-        title: "Comedy Night",
-        category: "cultural",
-        venue: "theater",
-        date: "2024-12-22",
-        time: "9:00 PM",
-        price: 35.99,
-        image: "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=400&h=200&fit=crop",
-        location: "Comedy Club",
-        description: "Laugh your night away with top comedians"
-    },
-    {
-        id: 4,
-        title: "Family Movie Night",
-        category: "cultural",
-        venue: "outdoor",
-        date: "2024-12-25",
-        time: "7:00 PM",
-        price: 15.00,
-        image: "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=400&h=200&fit=crop",
-        location: "City Park",
-        description: "Family-friendly movies under the open sky"
-    },
-    {
-        id: 5,
-        title: "Business Conference 2024",
-        category: "cultural",
-        venue: "concert-hall",
-        date: "2024-12-30",
-        time: "9:00 AM",
-        price: 199.99,
-        image: "https://images.unsplash.com/photo-1515187029135-18ee286d815b?w=400&h=200&fit=crop",
-        location: "Convention Center",
-        description: "Annual business conference with industry leaders"
-    },
-    {
-        id: 6,
-        title: "Jazz Festival",
-        category: "concert",
-        venue: "concert-hall",
-        date: "2024-12-28",
-        time: "7:00 PM",
-        price: 75.00,
-        image: "https://images.unsplash.com/photo-1415201364774-f6f0bb35f28f?w=400&h=200&fit=crop",
-        location: "Jazz Hall",
-        description: "Smooth jazz melodies in an intimate setting"
-    },
-    {
-        id: 7,
-        title: "Classical Symphony",
-        category: "concert",
-        venue: "concert-hall",
-        date: "2024-12-19",
-        time: "7:30 PM",
-        price: 65.00,
-        image: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=400&h=200&fit=crop",
-        location: "Symphony Hall",
-        description: "Beethoven's 9th Symphony performed by the city orchestra"
-    },
-    {
-        id: 8,
-        title: "Modern Art Exhibition",
-        category: "cultural",
-        venue: "theater",
-        date: "2024-12-26",
-        time: "10:00 AM",
-        price: 25.00,
-        image: "https://images.unsplash.com/photo-1541961017774-22349e4a1262?w=400&h=200&fit=crop",
-        location: "Art Gallery",
-        description: "Contemporary art showcase featuring local artists"
-    },
-    {
-        id: 9,
-        title: "Opera Night",
-        category: "theater",
-        venue: "theater",
-        date: "2024-12-29",
-        time: "8:00 PM",
-        price: 120.00,
-        image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=200&fit=crop",
-        location: "Opera House",
-        description: "La Traviata performed by international opera stars"
-    },
-    {
-        id: 10,
-        title: "Dance Performance",
-        category: "cultural",
-        venue: "theater",
-        date: "2024-12-31",
-        time: "7:00 PM",
-        price: 85.00,
-        image: "https://images.unsplash.com/photo-1504609773096-104ff2c73ba4?w=400&h=200&fit=crop",
-        location: "Dance Theater",
-        description: "Contemporary dance showcase featuring local dance companies"
-    },
-    {
-        id: 11,
-        title: "Rock Band Live",
-        category: "concert",
-        venue: "stadium",
-        date: "2025-01-05",
-        time: "9:00 PM",
-        price: 95.00,
-        image: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=400&h=200&fit=crop",
-        location: "Rock Arena",
-        description: "High-energy rock concert with multiple bands"
-    },
-    {
-        id: 12,
-        title: "Film Festival",
-        category: "cultural",
-        venue: "outdoor",
-        date: "2025-01-10",
-        time: "6:00 PM",
-        price: 40.00,
-        image: "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=400&h=200&fit=crop",
-        location: "City Square",
-        description: "International film festival under the stars"
-    }
-];
+// Events data will be loaded from API
+let eventsData = [];
 
 // DOM elements
-const searchInput = document.getElementById('searchInput');
+const filterPills = document.querySelectorAll('.filter-pill');
 const filterToggleBtn = document.getElementById('filterToggleBtn');
 const filterChevron = document.getElementById('filterChevron');
-const advancedFiltersPanel = document.getElementById('advancedFiltersPanel');
-const clearFilters = document.getElementById('clearFilters');
-const applyFilters = document.getElementById('applyFilters');
-const activeFilters = document.getElementById('activeFilters');
-const upcomingEventsContainer = document.getElementById('upcomingEvents');
-const popularEventsContainer = document.getElementById('popularEvents');
-const newsletterEmail = document.getElementById('newsletterEmail');
+const advancedFilters = document.querySelector('.advanced-filters-container');
+const searchInput = document.getElementById('searchInput');
+const eventsGrid = document.querySelector('.events-grid');
+const upcomingEventsSection = document.querySelector('.upcoming-events');
+const popularEventsSection = document.querySelector('.popular-events');
 
-// Filter state
-let currentFilters = {
-    category: [],
-    venue: [],
-    date: [],
-    price: []
-};
+// State
+let currentFilter = 'all';
+let currentSearchTerm = '';
 
-// Initialize the application
-document.addEventListener('DOMContentLoaded', function () {
-    displayUpcomingEvents();
-    displayPopularEvents();
-    setupEventListeners();
-    setupFilterSystem();
+// Initialize the page
+document.addEventListener('DOMContentLoaded', function() {
+    loadEventsData();
+    initializeFilters();
+    initializeSearch();
+    initializeAdvancedFilters();
 });
 
-// Setup event listeners
-function setupEventListeners() {
-    // Search functionality
-    if (searchInput) {
-        searchInput.addEventListener('input', function () {
-            const searchTerm = this.value.toLowerCase();
-            filterEvents(searchTerm);
-        });
+// Load events data from API
+async function loadEventsData() {
+    // Check if server-side filters are active
+    const hasServerFilters = document.querySelector('[data-has-filters]')?.dataset.hasFilters === 'true';
+    
+    if (hasServerFilters) {
+        // If server-side filters are active, don't load from API
+        // The server has already provided the filtered data
+        console.log('Server-side filters active, skipping API load');
+        return;
     }
-    // Newsletter subscription
-    const newsletterForm = document.querySelector('.newsletter-form');
-    if (newsletterForm) {
-        newsletterForm.addEventListener('submit', function (e) {
-            e.preventDefault();
-            handleNewsletterSubscription();
-        });
-    }
-    // Book button clicks
-    document.addEventListener('click', function (e) {
-        if (e.target.classList.contains('book-btn')) {
-            handleBooking(e.target.dataset.eventId);
+    
+    try {
+        const response = await fetch('/api/events');
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
         }
+        eventsData = await response.json();
+        console.log('Loaded events from API:', eventsData.length);
+        
+        // Display events after loading
+        displayEvents(eventsData);
+        displayUpcomingEvents();
+        displayPopularEvents();
+    } catch (error) {
+        console.error('Error loading events:', error);
+        // Show error message to user
+        if (eventsGrid) {
+            eventsGrid.innerHTML = '<p class="error-message">Failed to load events. Please refresh the page.</p>';
+        }
+    }
+}
+
+// Initialize filter pills
+function initializeFilters() {
+    filterPills.forEach(pill => {
+        pill.addEventListener('click', function() {
+            // Remove active class from all pills
+            filterPills.forEach(p => p.classList.remove('active'));
+            
+            // Add active class to clicked pill
+            this.classList.add('active');
+            
+            // Get filter value
+            currentFilter = this.getAttribute('data-filter');
+            
+            // Apply filter
+            applyFilters();
+        });
     });
 }
 
-// Setup filter system
-function setupFilterSystem() {
-    // Quick filter pills
-    const filterPills = document.querySelectorAll('.quick-filters .filter-pill');
-    const urlParams = new URLSearchParams(window.location.search);
-    const activeCategory = urlParams.get('category') || 'all';
+// Initialize search functionality
+function initializeSearch() {
+    // Search functionality is now handled by server-side form submission
+    // No client-side search filtering needed
+}
 
-    filterPills.forEach(pill => {
-        pill.addEventListener('click', function () {
-            // Remove active class from all pills
-            filterPills.forEach(p => p.classList.remove('active'));
-            // Add active class to clicked pill
-            this.classList.add('active');
-
-            const filterValue = this.getAttribute('data-filter');
-            if (filterValue === 'all') {
-                clearAllFilters();
-            } else {
-                applyQuickFilter(filterValue);
+// Initialize advanced filters
+function initializeAdvancedFilters() {
+    if (filterToggleBtn) {
+        filterToggleBtn.addEventListener('click', function() {
+            if (advancedFilters) {
+                advancedFilters.classList.toggle('show');
+                if (filterChevron) {
+                    filterChevron.classList.toggle('rotated');
+                }
             }
         });
-        // Set initial active state based on URL parameter
-        const pillCategory = pill.getAttribute('data-filter');
-        if (pillCategory === activeCategory) {
-            pill.classList.add('active');
-        } else if (activeCategory === 'all' && pillCategory === 'all') {
-            pill.classList.add('active');
-        }
+    }
+
+    // Add event listeners to advanced filter checkboxes
+    const venueCheckboxes = document.querySelectorAll('input[name="venue"]');
+    const dateInputs = document.querySelectorAll('input[name="date"]');
+    const priceCheckboxes = document.querySelectorAll('input[name="priceRange"]');
+
+    venueCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', applyFilters);
     });
-    // Advanced filters toggle
-    if (filterToggleBtn) {
-        filterToggleBtn.addEventListener('click', function () {
-            toggleAdvancedFilters();
-        });
+
+    dateInputs.forEach(input => {
+        input.addEventListener('change', applyFilters);
+    });
+
+    priceCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', applyFilters);
+    });
+}
+
+// Apply all filters
+function applyFilters() {
+    let filteredEvents = eventsData;
+
+    // Apply category filter
+    if (currentFilter !== 'all') {
+        filteredEvents = filteredEvents.filter(event => 
+            event.category.toLowerCase() === currentFilter.toLowerCase()
+        );
     }
-    // Clear all filters
-    if (clearFilters) {
-        clearFilters.addEventListener('click', function () {
-            clearAllFilters();
-        });
+
+    // Apply search filter
+    if (currentSearchTerm) {
+        filteredEvents = filteredEvents.filter(event =>
+            event.title.toLowerCase().includes(currentSearchTerm) ||
+            event.description.toLowerCase().includes(currentSearchTerm) ||
+            event.location.toLowerCase().includes(currentSearchTerm)
+        );
     }
-    // Apply filters
-    if (applyFilters) {
-        applyFilters.addEventListener('click', function () {
-            applyCurrentFilters();
-        });
+
+    // Apply advanced filters
+    const selectedVenues = Array.from(document.querySelectorAll('input[name="venue"]:checked'))
+        .map(cb => cb.value);
+    
+    const selectedDates = Array.from(document.querySelectorAll('input[name="date"]:checked'))
+        .map(cb => cb.value);
+    
+    const selectedPrices = Array.from(document.querySelectorAll('input[name="priceRange"]:checked'))
+        .map(cb => cb.value);
+
+    if (selectedVenues.length > 0) {
+        filteredEvents = filteredEvents.filter(event =>
+            selectedVenues.some(venue => event.venue.toLowerCase().includes(venue.toLowerCase()))
+        );
     }
-    // Auto-apply filters on checkbox change (but don't hide panel)
-    if (advancedFiltersPanel) {
-        const checkboxes = advancedFiltersPanel.querySelectorAll('input[type="checkbox"]');
-        checkboxes.forEach(checkbox => {
-            checkbox.addEventListener('change', function () {
-                setTimeout(() => {
-                    applyCurrentFiltersWithoutHiding();
-                }, 300);
+
+    if (selectedDates.length > 0) {
+        filteredEvents = filteredEvents.filter(event => {
+            const eventDate = new Date(event.date);
+            return selectedDates.some(dateFilter => {
+                const today = new Date();
+                const tomorrow = new Date(today);
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                const nextWeek = new Date(today);
+                nextWeek.setDate(nextWeek.getDate() + 7);
+                const nextMonth = new Date(today);
+                nextMonth.setMonth(nextMonth.getMonth() + 1);
+
+                // Parse the date filter (it's a date string like "2024-12-25")
+                const filterDate = new Date(dateFilter);
+                
+                if (filterDate.toDateString() === today.toDateString()) {
+                    // Today: show events happening today
+                    return eventDate.toDateString() === today.toDateString();
+                } else if (filterDate.toDateString() === tomorrow.toDateString()) {
+                    // Tomorrow: show events happening tomorrow
+                    return eventDate.toDateString() === tomorrow.toDateString();
+                } else if (filterDate.toDateString() === nextWeek.toDateString()) {
+                    // This Week: show events happening within the next 7 days
+                    return eventDate >= today && eventDate <= nextWeek;
+                } else if (filterDate.toDateString() === nextMonth.toDateString()) {
+                    // This Month: show events happening within the next 30 days
+                    return eventDate >= today && eventDate <= nextMonth;
+                } else {
+                    // Exact date match for other cases
+                    return eventDate.toDateString() === filterDate.toDateString();
+                }
             });
         });
     }
-}
 
-// Apply current filters without hiding the panel (for checkbox changes)
-function applyCurrentFiltersWithoutHiding() {
-    if (!advancedFiltersPanel) return;
-
-    const checkedBoxes = advancedFiltersPanel.querySelectorAll('input[type="checkbox"]:checked');
-
-    currentFilters = {
-        category: [],
-        venue: [],
-        date: [],
-        price: []
-    };
-    checkedBoxes.forEach(checkbox => {
-        const filterType = checkbox.dataset.filter;
-        const filterValue = checkbox.value;
-        currentFilters[filterType].push(filterValue);
-    });
-    updateActiveFiltersDisplay();
-    applyFiltersToEvents();
-}
-
-// Apply current filters
-function applyCurrentFilters() {
-    if (!advancedFiltersPanel) return;
-
-    const checkedBoxes = advancedFiltersPanel.querySelectorAll('input[type="checkbox"]:checked');
-
-    currentFilters = {
-        category: [],
-        venue: [],
-        date: [],
-        price: []
-    };
-    checkedBoxes.forEach(checkbox => {
-        const filterType = checkbox.dataset.filter;
-        const filterValue = checkbox.value;
-        currentFilters[filterType].push(filterValue);
-    });
-    updateActiveFiltersDisplay();
-    applyFiltersToEvents();
-    hideAdvancedFilters();
-}
-
-// Toggle advanced filters panel
-function toggleAdvancedFilters() {
-    if (!advancedFiltersPanel) return;
-
-    if (advancedFiltersPanel.classList.contains('show')) {
-        hideAdvancedFilters();
-    } else {
-        showAdvancedFilters();
-    }
-}
-
-// Show advanced filters panel
-function showAdvancedFilters() {
-    if (!advancedFiltersPanel || !filterToggleBtn) return;
-
-    advancedFiltersPanel.classList.remove('hide');
-    advancedFiltersPanel.classList.add('show');
-    filterToggleBtn.classList.add('expanded');
-    filterToggleBtn.innerHTML = '<i class="fas fa-filter"></i> Hide Filters <i class="fas fa-chevron-up"></i>';
-}
-
-// Hide advanced filters panel
-function hideAdvancedFilters() {
-    if (!advancedFiltersPanel || !filterToggleBtn) return;
-
-    advancedFiltersPanel.classList.remove('show');
-    advancedFiltersPanel.classList.add('hide');
-    filterToggleBtn.classList.remove('expanded');
-    filterToggleBtn.innerHTML = '<i class="fas fa-filter"></i> More Filters <i class="fas fa-chevron-down"></i>';
-
-    setTimeout(() => {
-        advancedFiltersPanel.classList.remove('hide');
-    }, 300);
-}
-
-// Apply quick filter (redirect to server)
-function applyQuickFilter(category) {
-    let url = '/Event/Index';
-    if (category !== 'all') {
-        url += `?category=${encodeURIComponent(category)}`;
-    }
-    window.location.href = url; // Redirect to server to apply filter
-}
-
-// Clear all filters
-function clearAllFilters() {
-    if (advancedFiltersPanel) {
-        const checkboxes = advancedFiltersPanel.querySelectorAll('input[type="checkbox"]');
-        checkboxes.forEach(checkbox => {
-            checkbox.checked = false;
+    if (selectedPrices.length > 0) {
+        filteredEvents = filteredEvents.filter(event => {
+            return selectedPrices.some(priceRange => {
+                switch (priceRange) {
+                    case '0-50':
+                        return event.price >= 0 && event.price <= 50;
+                    case '50-100':
+                        return event.price > 50 && event.price <= 100;
+                    case '100-200':
+                        return event.price > 100 && event.price <= 200;
+                    case '200+':
+                        return event.price > 200;
+                    default:
+                        return true;
+                }
+            });
         });
     }
-    currentFilters = {
-        category: [],
-        venue: [],
-        date: [],
-        price: []
-    };
-    const filterPills = document.querySelectorAll('.quick-filters .filter-pill');
-    filterPills.forEach(pill => pill.classList.remove('active'));
-    const allPill = document.querySelector('[data-filter="all"]');
-    if (allPill) allPill.classList.add('active');
-   /* updateActiveFiltersDisplay();*/
-    window.location.href = '/Event/Index'; // Redirect to show all events
+
+    // Display filtered events
+    displayEvents(filteredEvents);
 }
 
-// Update active filters display
-function updateActiveFiltersDisplay() {
-    if (!activeFilters) return;
+// Display events in the grid
+function displayEvents(events) {
+    if (!eventsGrid) return;
+    
+    eventsGrid.innerHTML = ''; // Clear existing events
 
-    activeFilters.innerHTML = '';
-
-    let hasActiveFilters = false;
-
-    Object.entries(currentFilters).forEach(([filterType, values]) => {
-        if (filterType === 'category') return;
-
-        values.forEach(value => {
-            hasActiveFilters = true;
-            const filterTag = createFilterTag(filterType, value);
-            activeFilters.appendChild(filterTag);
-        });
-    });
-
-    if (hasActiveFilters) {
-        activeFilters.classList.add('show');
-    } else {
-        activeFilters.classList.remove('show');
+    if (events.length === 0) {
+        eventsGrid.innerHTML = '<p class="no-events">No events found matching your criteria.</p>';
+        return;
     }
+
+    events.forEach(event => {
+        const eventCard = createEventCard(event);
+        eventsGrid.insertAdjacentHTML('beforeend', eventCard);
+    });
 }
 
-// Create filter tag element
-function createFilterTag(filterType, value) {
-    const tag = document.createElement('div');
-    tag.className = 'filter-tag';
-
-    const label = getFilterLabel(filterType, value);
-    tag.innerHTML = `
-        <span>${label}</span>
-        <button class="remove-filter" data-filter-type="${filterType}" data-filter-value="${value}">
-            <i class="fas fa-times"></i>
-        </button>
+// Create event card HTML
+function createEventCard(event) {
+    return `
+        <div class="event-card">
+            <img src="${event.image}" alt="${event.title}" class="event-image">
+            <div class="event-content">
+                <div class="event-category">${event.category.toUpperCase()}</div>
+                <h3 class="event-title">${event.title}</h3>
+                <div class="event-details">
+                    <span><i class="fas fa-calendar"></i> ${formatDate(event.date)}</span>
+                    <span><i class="fas fa-map-marker-alt"></i> ${event.venue}</span>
+                </div>
+                <div class="event-price">LKR ${event.price}</div>
+                <div class="event-actions">
+                    <a href="/Home/EventDetail/${event.id}" class="btn btn-outline view-details-btn">View Details</a>
+                </div>
+            </div>
+        </div>
     `;
-
-    const removeBtn = tag.querySelector('.remove-filter');
-    removeBtn.addEventListener('click', function () {
-        removeFilter(filterType, value);
-    });
-
-    return tag;
 }
 
-// Get human-readable filter label
+// Display upcoming events
+function displayUpcomingEvents() {
+    if (!upcomingEventsSection) return;
+    
+    const upcomingEvents = eventsData
+        .filter(event => new Date(event.date) >= new Date())
+        .sort((a, b) => new Date(a.date) - new Date(b.date))
+        .slice(0, 6);
+
+    const upcomingGrid = upcomingEventsSection.querySelector('.events-grid');
+    if (upcomingGrid) {
+        upcomingGrid.innerHTML = '';
+        upcomingEvents.forEach(event => {
+            const eventCard = createEventCard(event);
+            upcomingGrid.insertAdjacentHTML('beforeend', eventCard);
+        });
+    }
+}
+
+// Display popular events
+function displayPopularEvents() {
+    if (!popularEventsSection) return;
+    
+    const popularEvents = eventsData
+        .sort((a, b) => b.price - a.price) // Sort by price as popularity indicator
+        .slice(0, 6);
+
+    const popularGrid = popularEventsSection.querySelector('.events-grid');
+    if (popularGrid) {
+        popularGrid.innerHTML = '';
+        popularEvents.forEach(event => {
+            const eventCard = createEventCard(event);
+            popularGrid.insertAdjacentHTML('beforeend', eventCard);
+        });
+    }
+}
+
+// Format date for display
+function formatDate(dateString) {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+    });
+}
+
+// Get filter label for display
 function getFilterLabel(filterType, value) {
     const labels = {
-        category: {
-            'concert': 'Concerts',
-            'theater': 'Theatre',
-            'cultural': 'Cultural Events'
-        },
         venue: {
             'stadium': 'Stadium',
             'theater': 'Theater',
@@ -431,206 +304,54 @@ function getFilterLabel(filterType, value) {
         date: {
             'today': 'Today',
             'tomorrow': 'Tomorrow',
-            'this-week': 'This Week',
-            'this-month': 'This Month'
+            'week': 'This Week',
+            'month': 'This Month'
         },
         price: {
-            '0-50': '$0 - $50',
-            '50-100': '$50 - $100',
-            '100-200': '$100 - $200',
-            '200+': '$200+'
+            '0-50': 'LKR 0 - LKR 50',
+            '50-100': 'LKR 50 - LKR 100',
+            '100-200': 'LKR 100 - LKR 200',
+            '200+': 'LKR 200+'
         }
     };
-
     return labels[filterType][value] || value;
 }
 
-// Remove individual filter
-function removeFilter(filterType, value) {
-    const index = currentFilters[filterType].indexOf(value);
-    if (index > -1) {
-        currentFilters[filterType].splice(index, 1);
 
-        if (advancedFiltersPanel) {
-            const checkbox = advancedFiltersPanel.querySelector(`input[value="${value}"][data-filter="${filterType}"]`);
-            if (checkbox) checkbox.checked = false;
-        }
-
-        updateActiveFiltersDisplay();
-        applyFiltersToEvents();
+// Clear all filters
+function clearAllFilters() {
+    // Reset category filter
+    filterPills.forEach(pill => pill.classList.remove('active'));
+    document.querySelector('.filter-pill[data-filter="all"]').classList.add('active');
+    currentFilter = 'all';
+    
+    // Clear search
+    if (searchInput) {
+        searchInput.value = '';
+        currentSearchTerm = '';
     }
-}
-
-// Apply filters to events (keep for search functionality, but it won’t affect server-rendered data)
-function applyFiltersToEvents() {
-    let filteredEvents = eventsData;
-
-    if (currentFilters.category.length > 0) {
-        filteredEvents = filteredEvents.filter(event =>
-            currentFilters.category.includes(event.category)
-        );
-    }
-
-    if (currentFilters.venue.length > 0) {
-        filteredEvents = filteredEvents.filter(event =>
-            currentFilters.venue.includes(event.venue)
-        );
-    }
-
-    if (currentFilters.date.length > 0) {
-        filteredEvents = filteredEvents.filter(event => {
-            const eventDate = new Date(event.date);
-            const today = new Date();
-
-            return currentFilters.date.some(dateFilter => {
-                switch (dateFilter) {
-                    case 'today':
-                        return eventDate.toDateString() === today.toDateString();
-                    case 'tomorrow':
-                        const tomorrow = new Date(today);
-                        tomorrow.setDate(tomorrow.getDate() + 1);
-                        return eventDate.toDateString() === tomorrow.toDateString();
-                    case 'this-week':
-                        const weekFromNow = new Date(today);
-                        weekFromNow.setDate(weekFromNow.getDate() + 7);
-                        return eventDate >= today && eventDate <= weekFromNow;
-                    case 'this-month':
-                        return eventDate.getMonth() === today.getMonth() &&
-                            eventDate.getFullYear() === today.getFullYear();
-                    default:
-                        return true;
-                }
-            });
-        });
-    }
-
-    if (currentFilters.price.length > 0) {
-        filteredEvents = filteredEvents.filter(event => {
-            return currentFilters.price.some(priceFilter => {
-                const [min, max] = priceFilter.split('-').map(p => p === '+' ? Infinity : parseFloat(p));
-                return event.price >= min && (max === Infinity ? true : event.price <= max);
-            });
-        });
-    }
-
-    renderEvents(filteredEvents.slice(0, 6), upcomingEventsContainer);
-    renderEvents(filteredEvents.slice(6, 12), popularEventsContainer);
-}
-
-// Display upcoming events (keep for initial load, but server will override)
-function displayUpcomingEvents() {
-    const upcomingEvents = eventsData.slice(0, 6);
-    renderEvents(upcomingEvents, upcomingEventsContainer);
-}
-
-// Display popular events (keep for initial load, but server will override)
-function displayPopularEvents() {
-    const popularEvents = eventsData.slice(6, 12);
-    renderEvents(popularEvents, popularEventsContainer);
-}
-
-// Render events in a container
-function renderEvents(events, container) {
-    if (!container) return;
-
-    container.innerHTML = '';
-
-    if (events.length === 0) {
-        container.innerHTML = `
-            <div style="grid-column: 1 / -1; text-align: center; padding: 2rem; color: #666;">
-                <i class="fas fa-search" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.5;"></i>
-                <h3>No events found</h3>
-                <p>Try adjusting your filters or search terms</p>
-            </div>
-        `;
-        return;
-    }
-
-    events.forEach(event => {
-        const eventCard = createEventCard(event);
-        container.appendChild(eventCard);
+    
+    // Clear advanced filters
+    document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+        checkbox.checked = false;
     });
-}
-
-// Create event card element
-function createEventCard(event) {
-    const card = document.createElement('div');
-    card.className = 'event-card';
-    card.innerHTML = `
-        <img src="${event.image}" alt="${event.title}" class="event-image">
-        <div class="event-content">
-            <div class="event-category">${event.category.toUpperCase()}</div>
-            <h3 class="event-title">${event.title}</h3>
-            <div class="event-details">
-                <span><i class="fas fa-calendar"></i> ${formatDate(event.date)}</span>
-                <span><i class="fas fa-clock"></i> ${event.time}</span>
-            </div>
-            <div class="event-details">
-                <span><i class="fas fa-map-marker-alt"></i> ${event.location}</span>
-                <span><i class="fas fa-tag"></i> ${event.venue}</span>
-            </div>
-            <div class="event-price">$${event.price}</div>
-            <div class="event-actions">
-                <a href="/Home/EventDetail/${event.id}" class="btn btn-outline view-details-btn">View Details</a>
-                <button class="book-btn" data-event-id="${event.id}">Book Now</button>
-            </div>
-        </div>
-    `;
-    return card;
-}
-
-// Format date for display
-function formatDate(dateString) {
-    const options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
-    return new Date(dateString).toLocaleDateString('en-US', options);
-}
-
-// Filter events based on search term
-function filterEvents(searchTerm) {
-    const filteredEvents = eventsData.filter(event =>
-        event.title.toLowerCase().includes(searchTerm) ||
-        event.category.toLowerCase().includes(searchTerm) ||
-        event.location.toLowerCase().includes(searchTerm)
-    );
-
-    renderEvents(filteredEvents.slice(0, 6), upcomingEventsContainer);
-    renderEvents(filteredEvents.slice(6, 12), popularEventsContainer);
-}
-
-// Handle booking
-function handleBooking(eventId) {
-    const event = eventsData.find(e => e.id == eventId);
-    if (event) {
-        window.location.href = `/Home/EventDetail/${eventId}`;
+    
+    // Hide advanced filters
+    if (advancedFilters) {
+        advancedFilters.classList.remove('show');
     }
-}
-
-// Handle newsletter subscription
-function handleNewsletterSubscription() {
-    if (!newsletterEmail) return;
-
-    const email = newsletterEmail.value.trim();
-
-    if (!email) {
-        alert('Please enter a valid email address.');
-        return;
+    if (filterChevron) {
+        filterChevron.classList.remove('rotated');
     }
+    
+    // Redirect to home page to clear server-side filters
+    window.location.href = '/Home/Index';
+}
 
-    if (!isValidEmail(email)) {
-        alert('Please enter a valid email address.');
-        return;
+// Add clear filters button functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const clearFiltersBtn = document.getElementById('clearFilters');
+    if (clearFiltersBtn) {
+        clearFiltersBtn.addEventListener('click', clearAllFilters);
     }
-
-    alert(`Thank you for subscribing with: ${email}\n\nYou'll receive updates about new events and exclusive offers!`);
-    newsletterEmail.value = '';
-}
-
-// Validate email format
-function isValidEmail(email) {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return emailRegex.test(email);
-}
-
-// Console log for development
-console.log('ETicketing System Home Page Loaded Successfully!');
-console.log('Available events:', eventsData.length);
+});

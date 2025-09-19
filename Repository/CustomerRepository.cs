@@ -1,4 +1,4 @@
-﻿using EventTicketingWebApp.Data;
+using EventTicketingWebApp.Data;
 using EventTicketingWebApp.Data.Entities;
 
 namespace EventTicketingWebApp.Repository

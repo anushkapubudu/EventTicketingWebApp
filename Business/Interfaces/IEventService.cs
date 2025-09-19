@@ -8,7 +8,7 @@ namespace EventTicketingWebApp.Business.Interfaces
         /// <summary>
         /// Search for events based on various criteria.
         /// </summary>
-        Task<List<Event>> SearchEventsAsync(string? venue, DateTime? date, string? category, List<string>? priceRange);
+        Task<List<Event>> SearchEventsAsync(string? search, string? venue, DateTime? date, string? category, List<string>? priceRange);
 
         /// <summary>
         /// Get a single event by ID for detailed view.
