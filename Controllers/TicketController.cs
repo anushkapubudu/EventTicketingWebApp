@@ -39,6 +39,14 @@ namespace EventTicketingWebApp.Controllers
                 .OrderByDescending(b => b.BookingDate)
                 .ToListAsync();
 
+            // Debug logging
+            _logger.LogInformation("MyTickets: Found {Count} bookings for user {UserId}", bookings.Count, userGuid);
+            foreach (var booking in bookings)
+            {
+                _logger.LogInformation("Booking {BookingId}: PaymentStatus={PaymentStatus}, Status={Status}, Tickets={TicketCount}", 
+                    booking.BookingId, booking.PaymentStatus, booking.Status, booking.Tickets?.Count ?? 0);
+            }
+
 
             // Separate upcoming and past tickets for filtering
             var upcomingBookings = bookings.Where(b => b.Event != null && b.Event.Date > currentDate).ToList();

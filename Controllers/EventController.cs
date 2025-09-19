@@ -3,8 +3,6 @@ using Microsoft.EntityFrameworkCore;
 using EventTicketingWebApp.Data;
 using EventTicketingWebApp.Data.Entities;
 using EventTicketingWebApp.Helpers;
-using EventTicketingWebApp.Data;
-using Microsoft.EntityFrameworkCore;
 using EventTicketingWebApp.Models;
 
 namespace EventTicketingWebApp.Controllers

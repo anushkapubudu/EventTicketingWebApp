@@ -102,6 +102,11 @@ public class HomeController : Controller
             return NotFound();
         }
 
+        // Set ViewBag values for JavaScript
+        ViewBag.EventId = ev.EventId;
+        ViewBag.NormalTicketTypeId = ev.TicketTypes?.OrderBy(t => t.Price).FirstOrDefault()?.TicketTypeId;
+        ViewBag.VipTicketTypeId = ev.TicketTypes?.OrderByDescending(t => t.Price).FirstOrDefault()?.TicketTypeId;
+
         // Map the Event entity to your EventDetailViewModel
         var model = new EventDetailViewModel
         {

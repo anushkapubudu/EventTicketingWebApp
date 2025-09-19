@@ -4,7 +4,6 @@ using EventTicketingWebApp.Data.Entities;
 using EventTicketingWebApp.Helpers;
 using Microsoft.EntityFrameworkCore;
 using EventTicketingWebApp.Business.Interfaces;
-using EventTicketingWebApp.Data.Entities;
 using EventTicketingWebApp.Models;
 
 namespace EventTicketingWebApp.Controllers
@@ -22,37 +21,6 @@ namespace EventTicketingWebApp.Controllers
             _logger = logger;
         }
 
-        // GET: /Customer/MyTickets
-        public async Task<IActionResult> MyTickets()
-        {
-            var userId = HttpContext.Session.GetString("UserId");
-            var userRole = HttpContext.Session.GetString("UserRole");
-
-            if (string.IsNullOrEmpty(userId) || userRole != UserRole.Customer.ToString())
-                return RedirectToAction("Login", "Authentication");
-
-            ViewData["Title"] = "My Tickets - ETicketing System";
-
-            var tickets = await _customerService.GetMyTicketsAsync(Guid.Parse(userId));
-            // Map List<Ticket> to List<TicketViewModel>
-            var ticketViewModels = tickets.Select(t => new EventTicketingWebApp.Models.TicketViewModel
-            {
-                TicketID = (int)(t.TicketId.GetHashCode()), // Convert Guid to int for TicketID property
-                EventName = t.TicketType.Event.Title, // Use 'Title' instead of 'Name'
-                Organizer = t.TicketType.Event.Organizer?.Username ?? "", // Use Organizer.Username
-                EventDate = t.TicketType.Event.Date, // Assuming 'Date' exists
-                Venue = t.TicketType.Event.Venue?.Name ?? "", // Use Venue.Name
-                SeatNumber = "", // 'SeatNumber' not found, set to empty or fetch from elsewhere
-                Status = t.Status.ToString(),
-                Quantity = 1, // Assuming one ticket per entity
-                SpecialNotes = t.TicketType.Event.Description, // Use 'Description' instead of 'SpecialNotes'
-                AttendeeName = t.Booking.User.FirstName + " " + t.Booking.User.LastName, // Use FirstName + LastName
-                BookingID = t.Booking.BookingId.GetHashCode(), // Convert Guid to int using GetHashCode
-                TotalAmount = t.Booking.TotalAmount, // Use 'TotalAmountoriginal'
-            }).ToList();
-
-            return View(ticketViewModels);
-        }
 
 
         // GET: /Customer/MyProfile

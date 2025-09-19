@@ -78,6 +78,8 @@ namespace EventTicketingWebApp.Controllers
                     if (result.Success)
                     {
                         TempData["SuccessMessage"] = "Payment completed successfully! Your tickets have been confirmed.";
+                        // Add a small delay to ensure database transaction is committed
+                        await Task.Delay(1000);
                         return RedirectToAction("MyTickets", "Ticket");
                     }
                     else
@@ -103,6 +105,8 @@ namespace EventTicketingWebApp.Controllers
                     if (result.Success)
                     {
                         TempData["SuccessMessage"] = "Payment completed successfully! Your tickets have been confirmed.";
+                        // Add a small delay to ensure database transaction is committed
+                        await Task.Delay(1000);
                         return RedirectToAction("MyTickets", "Ticket");
                     }
                     else
@@ -167,7 +171,9 @@ namespace EventTicketingWebApp.Controllers
                 {
                     TempData["SuccessMessage"] = "Payment completed successfully! Your tickets have been confirmed.";
                     _logger.LogInformation("Manual payment completion successful for OrderId: {OrderId}", orderId);
-                    return RedirectToAction("MyTickets", "Customer");
+                    // Add a small delay to ensure database transaction is committed
+                    await Task.Delay(1000);
+                    return RedirectToAction("MyTickets", "Ticket");
                 }
                 else
                 {
