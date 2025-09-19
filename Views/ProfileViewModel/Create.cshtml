@@ -1,0 +1,220 @@
+﻿@{
+    ViewData["Title"] = "Create New Profile - ETicketing System";
+}
+@model EventTicketingWebApp.Models.ProfileViewModel
+
+<!-- Main Content -->
+<main class="main-content event-detail-main">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <nav class="breadcrumb">
+            <a asp-controller="Home" asp-action="Index"><i class="fas fa-home"></i> Home</a>
+            <i class="fas fa-chevron-right"></i>
+            <a asp-action="Index">User Profiles</a>
+            <i class="fas fa-chevron-right"></i>
+            <span>Create New Profile</span>
+        </nav>
+
+        <!-- Page Header -->
+        <section class="profile-header-section">
+            <div class="profile-header">
+                <div class="profile-avatar">
+                    <div class="profile-icon">
+                        <i class="fas fa-user-plus"></i>
+                    </div>
+                </div>
+                <div class="profile-info">
+                    <div class="profile-name-section">
+                        <h1>Create New Profile</h1>
+                    </div>
+                    <p>Add a new user profile to the system</p>
+                    <p id="userMemberSince">Fill in the details below to create a new profile</p>
+
+                    <div class="loyalty-points-display">
+                        <div class="points-icon">
+                            <i class="fas fa-plus-circle"></i>
+                        </div>
+                        <div class="points-info">
+                            <span class="points-number">New</span>
+                            <span class="points-label">Profile</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Create Form Content -->
+        <div class="profile-content-grid">
+            <!-- Left Column - Form -->
+            <div class="profile-left-column">
+                <section class="profile-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-edit"></i> Profile Information</h2>
+                    </div>
+                    <div class="profile-card">
+                        <form asp-action="Create" method="post" class="profile-form">
+                            <div asp-validation-summary="ModelOnly" class="text-danger alert alert-danger"></div>
+
+                            <!-- Hidden ID field (if needed) -->
+                            <input asp-for="Id" type="hidden" />
+
+                            <!-- First Name and Last Name Row -->
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label asp-for="FirstName" class="control-label">
+                                        <i class="fas fa-user"></i> First Name
+                                    </label>
+                                    <div class="input-group">
+                                        <i class="fas fa-user"></i>
+                                        <input asp-for="FirstName" class="form-control" placeholder="Enter first name" />
+                                    </div>
+                                    <span asp-validation-for="FirstName" class="text-danger"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label asp-for="LastName" class="control-label">
+                                        <i class="fas fa-user"></i> Last Name
+                                    </label>
+                                    <div class="input-group">
+                                        <i class="fas fa-user"></i>
+                                        <input asp-for="LastName" class="form-control" placeholder="Enter last name" />
+                                    </div>
+                                    <span asp-validation-for="LastName" class="text-danger"></span>
+                                </div>
+                            </div>
+
+                            <!-- Email Row -->
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label asp-for="Email" class="control-label">
+                                        <i class="fas fa-envelope"></i> Email Address
+                                    </label>
+                                    <div class="input-group">
+                                        <i class="fas fa-envelope"></i>
+                                        <input asp-for="Email" type="email" class="form-control" placeholder="Enter email address" />
+                                    </div>
+                                    <span asp-validation-for="Email" class="text-danger"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label asp-for="PhoneNumber" class="control-label">
+                                        <i class="fas fa-phone"></i> Phone Number
+                                    </label>
+                                    <div class="input-group">
+                                        <i class="fas fa-phone"></i>
+                                        <input asp-for="PhoneNumber" type="tel" class="form-control" placeholder="Enter phone number" />
+                                    </div>
+                                    <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                                </div>
+                            </div>
+
+                            <!-- Address Row -->
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label asp-for="Address" class="control-label">
+                                        <i class="fas fa-map-marker-alt"></i> Address
+                                    </label>
+                                    <div class="input-group">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                        <input asp-for="Address" class="form-control" placeholder="Enter address" />
+                                    </div>
+                                    <span asp-validation-for="Address" class="text-danger"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label asp-for="LoyaltyPoints" class="control-label">
+                                        <i class="fas fa-star"></i> Loyalty Points
+                                    </label>
+                                    <div class="input-group">
+                                        <i class="fas fa-star"></i>
+                                        <input asp-for="LoyaltyPoints" type="number" class="form-control" placeholder="0" min="0" />
+                                    </div>
+                                    <span asp-validation-for="LoyaltyPoints" class="text-danger"></span>
+                                </div>
+                            </div>
+
+                            <!-- Form Actions -->
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> Create Profile
+                                </button>
+                                <a asp-action="Index" class="btn btn-outline">
+                                    <i class="fas fa-arrow-left"></i> Back to List
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Right Column - Help & Tips -->
+            <div class="profile-right-column">
+                <section class="profile-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-info-circle"></i> Help & Tips</h2>
+                    </div>
+                    <div class="profile-card">
+                        <div class="help-content">
+                            <div class="help-item">
+                                <div class="help-icon">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <div class="help-text">
+                                    <h4>Name Fields</h4>
+                                    <p>Enter the customer's first and last name. These fields are required.</p>
+                                </div>
+                            </div>
+                            <div class="help-item">
+                                <div class="help-icon">
+                                    <i class="fas fa-envelope"></i>
+                                </div>
+                                <div class="help-text">
+                                    <h4>Email Address</h4>
+                                    <p>Provide a valid email address for account communication.</p>
+                                </div>
+                            </div>
+                            <div class="help-item">
+                                <div class="help-icon">
+                                    <i class="fas fa-phone"></i>
+                                </div>
+                                <div class="help-text">
+                                    <h4>Phone Number</h4>
+                                    <p>Include country code for international numbers.</p>
+                                </div>
+                            </div>
+                            <div class="help-item">
+                                <div class="help-icon">
+                                    <i class="fas fa-star"></i>
+                                </div>
+                                <div class="help-text">
+                                    <h4>Loyalty Points</h4>
+                                    <p>Initial points for new customers. Can be updated later.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="profile-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-lightbulb"></i> Quick Actions</h2>
+                    </div>
+                    <div class="profile-card">
+                        <div class="quick-actions">
+                            <a class="action-btn primary" asp-action="Index">
+                                <i class="fas fa-list"></i>
+                                <span>View All Profiles</span>
+                            </a>
+                            <a class="action-btn secondary" href="#">
+                                <i class="fas fa-upload"></i>
+                                <span>Import Profiles</span>
+                            </a>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+</main>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script src="~/js/customer-profile.js" asp-append-version="true"></script>
+}

@@ -1,4 +1,4 @@
-﻿using EventTicketingWebApp.Business.Interfaces;
+using EventTicketingWebApp.Business.Interfaces;
 using EventTicketingWebApp.Data.Entities;
 using EventTicketingWebApp.Repository;
 using Microsoft.Extensions.Logging;
@@ -8,16 +8,22 @@ namespace EventTicketingWebApp.Business.Services
     public class EventService : IEventService
     {
         private readonly IEventRepository _eventRepository;
-        public EventService(IEventRepository eventRepository) => _eventRepository = eventRepository;
+        private readonly ILogger<EventService> _logger;
 
-        public Task AddEventAsync(Event eventEntity)
+        public EventService(IEventRepository eventRepository, ILogger<EventService> logger)
         {
-            throw new NotImplementedException();
+            _eventRepository = eventRepository;
+            _logger = logger;
         }
 
-        public Task DeleteEventAsync(Guid eventId)
+        public async Task AddEventAsync(Event eventEntity)
         {
-            throw new NotImplementedException();
+            await _eventRepository.AddEventAsync(eventEntity);
+        }
+
+        public async Task DeleteEventAsync(Guid eventId)
+        {
+            await _eventRepository.DeleteEventAsync(eventId);
         }
 
         public async Task<List<Event>> GetAllEventsAsync()
@@ -30,15 +36,15 @@ namespace EventTicketingWebApp.Business.Services
             return await _eventRepository.GetEventByIdAsync(eventId);
         }
 
-        public Task<List<Event>> SearchEventsAsync(string? venue, DateTime? date, string? category, List<string>? priceRange)
+        public async Task<List<Event>> SearchEventsAsync(string? venue, DateTime? date, string? category, List<string>? priceRange)
         {
-            // Add business logic here if needed
-            return _eventRepository.SearchEventsAsync(venue, date, category, priceRange);
+            // The repository handles the search logic based on the provided parameters.
+            return await _eventRepository.SearchEventsAsync(venue, date, category, priceRange);
         }
 
-        public Task UpdateEventAsync(Event eventEntity)
+        public async Task UpdateEventAsync(Event eventEntity)
         {
-            throw new NotImplementedException();
+            await _eventRepository.UpdateEventAsync(eventEntity);
         }
     }
 }

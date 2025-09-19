@@ -4,28 +4,25 @@ using EventTicketingWebApp.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
-using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
 
-namespace EventTicketingWebApp.Data.Migrations
+namespace EventTicketingWebApp.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250905002722_CustomAuthenticationSystem")]
-    partial class CustomAuthenticationSystem
+    partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     {
-        /// <inheritdoc />
-        protected override void BuildTargetModel(ModelBuilder modelBuilder)
+        protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.13")
+                .HasAnnotation("ProductVersion", "8.0.19")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("EventTicketingWebApp.Domain.Entities.Booking", b =>
+            modelBuilder.Entity("EventTicketingWebApp.Data.Entities.Booking", b =>
                 {
                     b.Property<Guid>("BookingId")
                         .ValueGeneratedOnAdd()
@@ -82,7 +79,7 @@ namespace EventTicketingWebApp.Data.Migrations
                     b.ToTable("Bookings");
                 });
 
-            modelBuilder.Entity("EventTicketingWebApp.Domain.Entities.DiscountUsage", b =>
+            modelBuilder.Entity("EventTicketingWebApp.Data.Entities.DiscountUsage", b =>
                 {
                     b.Property<Guid>("UsageId")
                         .ValueGeneratedOnAdd()
@@ -123,7 +120,7 @@ namespace EventTicketingWebApp.Data.Migrations
                     b.ToTable("DiscountUsages");
                 });
 
-            modelBuilder.Entity("EventTicketingWebApp.Domain.Entities.Event", b =>
+            modelBuilder.Entity("EventTicketingWebApp.Data.Entities.Event", b =>
                 {
                     b.Property<Guid>("EventId")
                         .ValueGeneratedOnAdd()
@@ -174,7 +171,7 @@ namespace EventTicketingWebApp.Data.Migrations
                     b.ToTable("Events");
                 });
 
-            modelBuilder.Entity("EventTicketingWebApp.Domain.Entities.EventCategory", b =>
+            modelBuilder.Entity("EventTicketingWebApp.Data.Entities.EventCategory", b =>
                 {
                     b.Property<Guid>("CategoryId")
                         .ValueGeneratedOnAdd()
@@ -201,7 +198,7 @@ namespace EventTicketingWebApp.Data.Migrations
                     b.ToTable("EventCategories");
                 });
 
-            modelBuilder.Entity("EventTicketingWebApp.Domain.Entities.EventVenue", b =>
+            modelBuilder.Entity("EventTicketingWebApp.Data.Entities.EventVenue", b =>
                 {
                     b.Property<Guid>("VenueId")
                         .ValueGeneratedOnAdd()
@@ -238,7 +235,7 @@ namespace EventTicketingWebApp.Data.Migrations
                     b.ToTable("EventVenues");
                 });
 
-            modelBuilder.Entity("EventTicketingWebApp.Domain.Entities.LoyaltyPointsTransaction", b =>
+            modelBuilder.Entity("EventTicketingWebApp.Data.Entities.LoyaltyPointsTransaction", b =>
                 {
                     b.Property<Guid>("TransactionId")
                         .ValueGeneratedOnAdd()
@@ -284,7 +281,7 @@ namespace EventTicketingWebApp.Data.Migrations
                     b.ToTable("LoyaltyPointsTransactions");
                 });
 
-            modelBuilder.Entity("EventTicketingWebApp.Domain.Entities.PromotionalDiscount", b =>
+            modelBuilder.Entity("EventTicketingWebApp.Data.Entities.PromotionalDiscount", b =>
                 {
                     b.Property<Guid>("DiscountId")
                         .ValueGeneratedOnAdd()
@@ -327,7 +324,7 @@ namespace EventTicketingWebApp.Data.Migrations
                     b.ToTable("PromotionalDiscounts");
                 });
 
-            modelBuilder.Entity("EventTicketingWebApp.Domain.Entities.Report", b =>
+            modelBuilder.Entity("EventTicketingWebApp.Data.Entities.Report", b =>
                 {
                     b.Property<Guid>("ReportId")
                         .ValueGeneratedOnAdd()
@@ -361,7 +358,7 @@ namespace EventTicketingWebApp.Data.Migrations
                     b.ToTable("Reports");
                 });
 
-            modelBuilder.Entity("EventTicketingWebApp.Domain.Entities.Ticket", b =>
+            modelBuilder.Entity("EventTicketingWebApp.Data.Entities.Ticket", b =>
                 {
                     b.Property<Guid>("TicketId")
                         .ValueGeneratedOnAdd()
@@ -401,7 +398,7 @@ namespace EventTicketingWebApp.Data.Migrations
                     b.ToTable("Tickets");
                 });
 
-            modelBuilder.Entity("EventTicketingWebApp.Domain.Entities.TicketType", b =>
+            modelBuilder.Entity("EventTicketingWebApp.Data.Entities.TicketType", b =>
                 {
                     b.Property<Guid>("TicketTypeId")
                         .ValueGeneratedOnAdd()
@@ -448,7 +445,7 @@ namespace EventTicketingWebApp.Data.Migrations
                     b.ToTable("TicketTypes");
                 });
 
-            modelBuilder.Entity("EventTicketingWebApp.Domain.Entities.Transaction", b =>
+            modelBuilder.Entity("EventTicketingWebApp.Data.Entities.Transaction", b =>
                 {
                     b.Property<Guid>("TransactionId")
                         .ValueGeneratedOnAdd()
@@ -491,7 +488,7 @@ namespace EventTicketingWebApp.Data.Migrations
                     b.ToTable("Transactions");
                 });
 
-            modelBuilder.Entity("EventTicketingWebApp.Domain.Entities.User", b =>
+            modelBuilder.Entity("EventTicketingWebApp.Data.Entities.User", b =>
                 {
                     b.Property<Guid>("UserId")
                         .ValueGeneratedOnAdd()
@@ -508,16 +505,21 @@ namespace EventTicketingWebApp.Data.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.Property<string>("FullName")
+                    b.Property<string>("FirstName")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
                     b.Property<DateTime?>("LastLoginAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("LastName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<int>("LoyaltyPointsBalance")
                         .ValueGeneratedOnAdd()
@@ -569,13 +571,13 @@ namespace EventTicketingWebApp.Data.Migrations
                     b.ToTable("Users");
                 });
 
-            modelBuilder.Entity("EventTicketingWebApp.Domain.Entities.Booking", b =>
+            modelBuilder.Entity("EventTicketingWebApp.Data.Entities.Booking", b =>
                 {
-                    b.HasOne("EventTicketingWebApp.Domain.Entities.PromotionalDiscount", "PromotionalDiscount")
+                    b.HasOne("EventTicketingWebApp.Data.Entities.PromotionalDiscount", "PromotionalDiscount")
                         .WithMany("Bookings")
                         .HasForeignKey("PromotionalDiscountDiscountId");
 
-                    b.HasOne("EventTicketingWebApp.Domain.Entities.User", "User")
+                    b.HasOne("EventTicketingWebApp.Data.Entities.User", "User")
                         .WithMany("Bookings")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -586,21 +588,21 @@ namespace EventTicketingWebApp.Data.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("EventTicketingWebApp.Domain.Entities.DiscountUsage", b =>
+            modelBuilder.Entity("EventTicketingWebApp.Data.Entities.DiscountUsage", b =>
                 {
-                    b.HasOne("EventTicketingWebApp.Domain.Entities.Booking", "Booking")
+                    b.HasOne("EventTicketingWebApp.Data.Entities.Booking", "Booking")
                         .WithMany("DiscountUsages")
                         .HasForeignKey("BookingId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("EventTicketingWebApp.Domain.Entities.PromotionalDiscount", "PromotionalDiscount")
+                    b.HasOne("EventTicketingWebApp.Data.Entities.PromotionalDiscount", "PromotionalDiscount")
                         .WithMany("DiscountUsages")
                         .HasForeignKey("PromotionalDiscountDiscountId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("EventTicketingWebApp.Domain.Entities.User", "User")
+                    b.HasOne("EventTicketingWebApp.Data.Entities.User", "User")
                         .WithMany("DiscountUsages")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -613,21 +615,21 @@ namespace EventTicketingWebApp.Data.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("EventTicketingWebApp.Domain.Entities.Event", b =>
+            modelBuilder.Entity("EventTicketingWebApp.Data.Entities.Event", b =>
                 {
-                    b.HasOne("EventTicketingWebApp.Domain.Entities.EventCategory", "Category")
+                    b.HasOne("EventTicketingWebApp.Data.Entities.EventCategory", "Category")
                         .WithMany("Events")
                         .HasForeignKey("CategoryId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("EventTicketingWebApp.Domain.Entities.User", "Organizer")
+                    b.HasOne("EventTicketingWebApp.Data.Entities.User", "Organizer")
                         .WithMany("OrganizedEvents")
                         .HasForeignKey("OrganizerId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("EventTicketingWebApp.Domain.Entities.EventVenue", "Venue")
+                    b.HasOne("EventTicketingWebApp.Data.Entities.EventVenue", "Venue")
                         .WithMany("Events")
                         .HasForeignKey("VenueId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -640,13 +642,13 @@ namespace EventTicketingWebApp.Data.Migrations
                     b.Navigation("Venue");
                 });
 
-            modelBuilder.Entity("EventTicketingWebApp.Domain.Entities.LoyaltyPointsTransaction", b =>
+            modelBuilder.Entity("EventTicketingWebApp.Data.Entities.LoyaltyPointsTransaction", b =>
                 {
-                    b.HasOne("EventTicketingWebApp.Domain.Entities.Booking", "Booking")
+                    b.HasOne("EventTicketingWebApp.Data.Entities.Booking", "Booking")
                         .WithMany("LoyaltyPointsTransactions")
                         .HasForeignKey("BookingId");
 
-                    b.HasOne("EventTicketingWebApp.Domain.Entities.User", "User")
+                    b.HasOne("EventTicketingWebApp.Data.Entities.User", "User")
                         .WithMany("LoyaltyPointsTransactions")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -657,9 +659,9 @@ namespace EventTicketingWebApp.Data.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("EventTicketingWebApp.Domain.Entities.Report", b =>
+            modelBuilder.Entity("EventTicketingWebApp.Data.Entities.Report", b =>
                 {
-                    b.HasOne("EventTicketingWebApp.Domain.Entities.User", "GeneratedByUser")
+                    b.HasOne("EventTicketingWebApp.Data.Entities.User", "GeneratedByUser")
                         .WithMany("GeneratedReports")
                         .HasForeignKey("GeneratedBy")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -668,15 +670,15 @@ namespace EventTicketingWebApp.Data.Migrations
                     b.Navigation("GeneratedByUser");
                 });
 
-            modelBuilder.Entity("EventTicketingWebApp.Domain.Entities.Ticket", b =>
+            modelBuilder.Entity("EventTicketingWebApp.Data.Entities.Ticket", b =>
                 {
-                    b.HasOne("EventTicketingWebApp.Domain.Entities.Booking", "Booking")
+                    b.HasOne("EventTicketingWebApp.Data.Entities.Booking", "Booking")
                         .WithMany("Tickets")
                         .HasForeignKey("BookingId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("EventTicketingWebApp.Domain.Entities.TicketType", "TicketType")
+                    b.HasOne("EventTicketingWebApp.Data.Entities.TicketType", "TicketType")
                         .WithMany("Tickets")
                         .HasForeignKey("TicketTypeId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -687,9 +689,9 @@ namespace EventTicketingWebApp.Data.Migrations
                     b.Navigation("TicketType");
                 });
 
-            modelBuilder.Entity("EventTicketingWebApp.Domain.Entities.TicketType", b =>
+            modelBuilder.Entity("EventTicketingWebApp.Data.Entities.TicketType", b =>
                 {
-                    b.HasOne("EventTicketingWebApp.Domain.Entities.Event", "Event")
+                    b.HasOne("EventTicketingWebApp.Data.Entities.Event", "Event")
                         .WithMany("TicketTypes")
                         .HasForeignKey("EventId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -698,9 +700,9 @@ namespace EventTicketingWebApp.Data.Migrations
                     b.Navigation("Event");
                 });
 
-            modelBuilder.Entity("EventTicketingWebApp.Domain.Entities.Transaction", b =>
+            modelBuilder.Entity("EventTicketingWebApp.Data.Entities.Transaction", b =>
                 {
-                    b.HasOne("EventTicketingWebApp.Domain.Entities.Booking", "Booking")
+                    b.HasOne("EventTicketingWebApp.Data.Entities.Booking", "Booking")
                         .WithMany("Transactions")
                         .HasForeignKey("BookingId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -709,7 +711,7 @@ namespace EventTicketingWebApp.Data.Migrations
                     b.Navigation("Booking");
                 });
 
-            modelBuilder.Entity("EventTicketingWebApp.Domain.Entities.Booking", b =>
+            modelBuilder.Entity("EventTicketingWebApp.Data.Entities.Booking", b =>
                 {
                     b.Navigation("DiscountUsages");
 
@@ -720,34 +722,34 @@ namespace EventTicketingWebApp.Data.Migrations
                     b.Navigation("Transactions");
                 });
 
-            modelBuilder.Entity("EventTicketingWebApp.Domain.Entities.Event", b =>
+            modelBuilder.Entity("EventTicketingWebApp.Data.Entities.Event", b =>
                 {
                     b.Navigation("TicketTypes");
                 });
 
-            modelBuilder.Entity("EventTicketingWebApp.Domain.Entities.EventCategory", b =>
+            modelBuilder.Entity("EventTicketingWebApp.Data.Entities.EventCategory", b =>
                 {
                     b.Navigation("Events");
                 });
 
-            modelBuilder.Entity("EventTicketingWebApp.Domain.Entities.EventVenue", b =>
+            modelBuilder.Entity("EventTicketingWebApp.Data.Entities.EventVenue", b =>
                 {
                     b.Navigation("Events");
                 });
 
-            modelBuilder.Entity("EventTicketingWebApp.Domain.Entities.PromotionalDiscount", b =>
+            modelBuilder.Entity("EventTicketingWebApp.Data.Entities.PromotionalDiscount", b =>
                 {
                     b.Navigation("Bookings");
 
                     b.Navigation("DiscountUsages");
                 });
 
-            modelBuilder.Entity("EventTicketingWebApp.Domain.Entities.TicketType", b =>
+            modelBuilder.Entity("EventTicketingWebApp.Data.Entities.TicketType", b =>
                 {
                     b.Navigation("Tickets");
                 });
 
-            modelBuilder.Entity("EventTicketingWebApp.Domain.Entities.User", b =>
+            modelBuilder.Entity("EventTicketingWebApp.Data.Entities.User", b =>
                 {
                     b.Navigation("Bookings");
 

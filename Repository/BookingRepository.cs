@@ -1,0 +1,87 @@
+﻿using EventTicketingWebApp.Data.Entities;
+using EventTicketingWebApp.Data;
+using Microsoft.EntityFrameworkCore;
+
+namespace EventTicketingWebApp.Repository
+{
+    public class BookingRepository:IBookingRepository
+    {
+        private readonly ApplicationDbContext _context;
+
+        public Task AddAsync(Booking booking)
+        {
+            _context.Bookings.Add(booking);
+            return _context.SaveChangesAsync();
+        }
+
+        public Task DeleteAsync(Guid bookingId)
+        {
+            var booking = _context.Bookings.FirstOrDefault(b => b.BookingId == bookingId);
+            if (booking != null)
+            {
+                _context.Bookings.Remove(booking);
+            }
+            return _context.SaveChangesAsync();
+        }
+
+        public Task<bool> ExistsAsync(Guid bookingId)
+        {
+            return _context.Bookings.AnyAsync(b => b.BookingId == bookingId);
+        }
+
+        public Task<List<Booking>> GetAllAsync()
+        {
+            return _context.Bookings
+                .Include(b => b.User)
+                .Include(b => b.PromotionalDiscount)
+                .Include(b => b.Tickets)
+                .Include(b => b.Transactions)
+                .Include(b => b.DiscountUsages)
+                .Include(b => b.LoyaltyPointsTransactions)
+                .OrderByDescending(b => b.BookingDate)
+                .ToListAsync();
+        }
+
+        public Task<Booking?> GetByIdAsync(Guid bookingId)
+        {
+            return _context.Bookings
+                .Include(b => b.User)
+                .Include(b => b.PromotionalDiscount)
+                .Include(b => b.Tickets)
+                .Include(b => b.Transactions)
+                .Include(b => b.DiscountUsages)
+                .Include(b => b.LoyaltyPointsTransactions)
+                .FirstOrDefaultAsync(b => b.BookingId == bookingId);
+        }
+
+        public Task<List<Booking>> GetByUserEmailAsync(string email)
+        {
+            return _context.Bookings
+                .Include(b => b.User)
+                .Include(b => b.PromotionalDiscount)
+                .Include(b => b.Tickets)
+                .Include(b => b.Transactions)
+                .Include(b => b.DiscountUsages)
+                .Include(b => b.LoyaltyPointsTransactions)
+                .Where(b => b.User != null && b.User.Email == email)
+                .OrderByDescending(b => b.BookingDate)
+                .ToListAsync();
+        }
+
+        public Task UpdateAsync(Booking booking)
+        {
+            _context.Bookings.Update(booking);
+            return _context.SaveChangesAsync();
+        }
+
+        Task IBookingRepository.DeleteAsync(Guid bookingId)
+        {
+            throw new NotImplementedException();
+        }
+
+        Task<bool> IBookingRepository.ExistsAsync(Guid bookingId)
+        {
+            throw new NotImplementedException();
+        }
+    }
+}
