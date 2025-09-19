@@ -4,6 +4,7 @@ using EventTicketingWebApp.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
@@ -11,9 +12,11 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace EventTicketingWebApp.Data.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    partial class ApplicationDbContextModelSnapshot : ModelSnapshot
+    [Migration("20250909234842_init")]
+    partial class init
     {
-        protected override void BuildModel(ModelBuilder modelBuilder)
+        /// <inheritdoc />
+        protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
@@ -43,9 +46,6 @@ namespace EventTicketingWebApp.Data.Migrations
                     b.Property<Guid?>("DiscountId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("EventId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<int>("LoyaltyPointsDiscount")
                         .HasColumnType("int");
 
@@ -61,17 +61,11 @@ namespace EventTicketingWebApp.Data.Migrations
                     b.Property<Guid?>("PromotionalDiscountDiscountId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<int>("Quantity")
-                        .HasColumnType("int");
-
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
                     b.Property<decimal>("Subtotal")
                         .HasColumnType("decimal(18,2)");
-
-                    b.Property<Guid>("TicketTypeId")
-                        .HasColumnType("uniqueidentifier");
 
                     b.Property<decimal>("TotalAmount")
                         .HasColumnType("decimal(18,2)");
@@ -81,11 +75,7 @@ namespace EventTicketingWebApp.Data.Migrations
 
                     b.HasKey("BookingId");
 
-                    b.HasIndex("EventId");
-
                     b.HasIndex("PromotionalDiscountDiscountId");
-
-                    b.HasIndex("TicketTypeId");
 
                     b.HasIndex("UserId");
 
@@ -586,21 +576,9 @@ namespace EventTicketingWebApp.Data.Migrations
 
             modelBuilder.Entity("EventTicketingWebApp.Data.Entities.Booking", b =>
                 {
-                    b.HasOne("EventTicketingWebApp.Data.Entities.Event", "Event")
-                        .WithMany()
-                        .HasForeignKey("EventId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
                     b.HasOne("EventTicketingWebApp.Data.Entities.PromotionalDiscount", "PromotionalDiscount")
                         .WithMany("Bookings")
                         .HasForeignKey("PromotionalDiscountDiscountId");
-
-                    b.HasOne("EventTicketingWebApp.Data.Entities.TicketType", "TicketType")
-                        .WithMany()
-                        .HasForeignKey("TicketTypeId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
 
                     b.HasOne("EventTicketingWebApp.Data.Entities.User", "User")
                         .WithMany("Bookings")
@@ -608,11 +586,7 @@ namespace EventTicketingWebApp.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("Event");
-
                     b.Navigation("PromotionalDiscount");
-
-                    b.Navigation("TicketType");
 
                     b.Navigation("User");
                 });

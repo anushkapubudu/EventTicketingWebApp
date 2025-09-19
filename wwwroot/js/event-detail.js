@@ -145,11 +145,11 @@ function closePurchaseModal() {
 // Update total price
 function updateTotalPrice() {
     const quantity = parseInt(document.getElementById('ticketQuantity').value);
-    const basePrice = parseFloat(document.getElementById('basePrice').textContent.replace('$', ''));
+    const basePrice = parseFloat(document.getElementById('basePrice').textContent.replace('LKR ', ''));
     const total = basePrice * quantity;
     
     document.getElementById('quantityDisplay').textContent = quantity;
-    document.getElementById('totalPrice').textContent = `$${total.toFixed(2)}`;
+    document.getElementById('totalPrice').textContent = `LKR ${total.toFixed(2)}`;
 }
 
 // Handle purchase submission

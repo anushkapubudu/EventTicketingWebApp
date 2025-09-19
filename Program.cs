@@ -3,15 +3,18 @@ using EventTicketingWebApp.Data;
 using EventTicketingWebApp.Business.Interfaces;
 using EventTicketingWebApp.Business.Services;
 using EventTicketingWebApp.Helpers;
+using EventTicketingWebApp.Data.Seeders;
 using EventTicketingWebApp.Middleware;
 using EventTicketingWebApp.Models;
+using EventTicketingWebApp.Repository;
+using EventTicketingWebApp.Seeders;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(connectionString));
+    options.UseSqlServer(connectionString));
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 // Add custom services
@@ -29,16 +32,31 @@ builder.Services.AddSingleton<PayHereHelper>(provider =>
     return helper;
 });
 
+
+
+builder.Services.AddScoped<ICustomerService, CustomerService>();
 // Add session support
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
 {
-    options.IdleTimeout = TimeSpan.FromMinutes(30);
-    options.Cookie.HttpOnly = true;
-    options.Cookie.IsEssential = true;
+    options.IdleTimeout = TimeSpan.FromMinutes(30);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
 });
 
 builder.Services.AddControllersWithViews();
+builder.Services.AddControllers();
+
+// Repository and Service registrations
+builder.Services.AddScoped<IEventRepository, EventRepository>();
+builder.Services.AddScoped<IEventService, EventService>();
+builder.Services.AddScoped<IAdminRepository, AdminRepository>();
+builder.Services.AddScoped<IAdminService, AdminService>();
+builder.Services.AddScoped<IVenueService, VenueService>();
+builder.Services.AddScoped<EventSeeder>();
+builder.Services.AddScoped<DataSeeder>();
+
+
 
 var app = builder.Build();
 
@@ -56,7 +74,7 @@ using (var scope = app.Services.CreateScope())
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
-    app.UseMigrationsEndPoint();
+    app.UseMigrationsEndPoint();
 }
 else
 {
@@ -81,29 +99,31 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
+app.MapControllers();
+
 app.Run();
 
 // Method to seed admin user
 static async Task SeedAdminUser(IServiceProvider serviceProvider)
 {
-    var authService = serviceProvider.GetRequiredService<IAuthService>();
-    var context = serviceProvider.GetRequiredService<ApplicationDbContext>();
+    var authService = serviceProvider.GetRequiredService<IAuthService>();
+    var context = serviceProvider.GetRequiredService<ApplicationDbContext>();
 
-    // Create admin user if it doesn't exist
-    var adminEmail = "admin@eventticketing.com";
-    var adminUser = await authService.GetUserByEmailAsync(adminEmail);
-    if (adminUser == null)
-    {
-        var adminModel = new RegisterViewModel
-        {
-            Email = adminEmail,
-            Password = "Admin123!",
-            ConfirmPassword = "Admin123!",
-            FirstName = "System",
-            LastName = "Administrator",
-            Role = EventTicketingWebApp.Helpers.UserRole.Admin
-        };
+    // Create admin user if it doesn't exist
+    var adminEmail = "admin@eventticketing.com";
+    var adminUser = await authService.GetUserByEmailAsync(adminEmail);
+    if (adminUser == null)
+    {
+        var adminModel = new RegisterViewModel
+        {
+            Email = adminEmail,
+            Password = "Admin123!",
+            ConfirmPassword = "Admin123!",
+            FirstName = "System",
+            LastName = "Administrator",
+            Role = EventTicketingWebApp.Helpers.UserRole.Admin
+        };
 
-        await authService.RegisterAsync(adminModel);
-    }
+        await authService.RegisterAsync(adminModel);
+    }
 }

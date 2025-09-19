@@ -1,4 +1,4 @@
-@model EventTicketingWebApp.Controllers.EventDetailViewModel
+@model EventTicketingWebApp.Models.EventDetailViewModel
 @{
     ViewData["Title"] = $"{Model.Title} - ETicketing System";
 }
@@ -58,7 +58,7 @@
                             <div class="ticket-category">
                                 <div class="ticket-header">
                                     <h4>NORMAL</h4>
-                                    <div class="ticket-price">$@Model.NormalPrice.ToString("F0")</div>
+                                    <div class="ticket-price">LKR @Model.NormalPrice.ToString("N2")</div>
                                 </div>
                                 <div class="ticket-info">
                                     <div class="remaining-seats">
@@ -72,7 +72,7 @@
                             <div class="ticket-category">
                                 <div class="ticket-header">
                                     <h4>VIP</h4>
-                                    <div class="ticket-price">$@Model.VipPrice.ToString("F0")</div>
+                                    <div class="ticket-price">LKR @Model.VipPrice.ToString("N2")</div>
                                 </div>
                                 <div class="ticket-info">
                                     <div class="remaining-seats">

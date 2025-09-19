@@ -211,6 +211,11 @@ body {
     font-size: 1.2rem;
 }
 
+.search-box form {
+    display: flex;
+    flex: 1; 
+}
+
 .search-box input {
     flex: 1;
     border: none;
@@ -836,8 +841,13 @@ body {
     transform: rotate(180deg);
 }
 
+#filterChevron.rotated {
+    transform: rotate(180deg);
+    transition: transform 0.3s ease;
+}
+
 /* Advanced Filters Panel */
-.advanced-filters-panel {
+.advanced-filters-container {
     display: none;
     background: #f8f9fa;
     border-radius: 15px;
@@ -846,12 +856,12 @@ body {
     border: 1px solid #e9ecef;
 }
 
-.advanced-filters-panel.show {
+.advanced-filters-container.show {
     display: block;
     animation: slideDown 0.3s ease;
 }
 
-.advanced-filters-panel.hide {
+.advanced-filters-container.hide {
     animation: slideUp 0.3s ease forwards;
 }
 
@@ -948,6 +958,67 @@ body {
     color: white;
     font-size: 0.8rem;
     font-weight: bold;
+}
+
+/* Highlight active filter groups */
+.filter-group:has(input:checked) {
+    background-color: rgba(102, 126, 234, 0.1);
+    border-radius: 8px;
+    padding: 0.5rem;
+    margin: 0.25rem 0;
+    border: 1px solid rgba(102, 126, 234, 0.2);
+}
+
+/* Active filter label styling */
+.filter-checkbox:has(input:checked) {
+    font-weight: 600;
+    color: #667eea;
+}
+
+/* Filter badge for active filters */
+.filter-badge {
+    color: #ff6b6b;
+    font-size: 0.8rem;
+    margin: 0 0.25rem;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.5; }
+    100% { opacity: 1; }
+}
+
+/* No Results Styling */
+.no-results {
+    text-align: center;
+    padding: 4rem 2rem;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-radius: 12px;
+    margin: 2rem 0;
+}
+
+.no-results i {
+    font-size: 3rem;
+    color: #6c757d;
+    margin-bottom: 1rem;
+}
+
+.no-results h3 {
+    color: #495057;
+    margin-bottom: 0.5rem;
+    font-size: 1.5rem;
+}
+
+.no-results p {
+    color: #6c757d;
+    margin-bottom: 2rem;
+    font-size: 1.1rem;
+}
+
+.no-results .btn {
+    padding: 0.75rem 2rem;
+    font-size: 1rem;
 }
 
 .filter-actions {
@@ -1209,6 +1280,8 @@ main[role="main"] {
     text-transform: uppercase;
     display: inline-block;
     margin-bottom: 1rem;
+    width: auto;
+    max-width: fit-content;
 }
 
 .event-title {
@@ -1220,15 +1293,23 @@ main[role="main"] {
 
 .event-details {
     display: flex;
-    gap: 1rem;
+    flex-direction: column;
+    gap: 0.5rem;
     margin-bottom: 1rem;
     font-size: 0.9rem;
     color: #666;
 }
 
+.event-details span {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
 .event-details i {
     color: #667eea;
-    margin-right: 0.5rem;
+    width: 16px;
+    text-align: center;
 }
 
 .event-price {
@@ -1238,22 +1319,6 @@ main[role="main"] {
     margin-bottom: 1rem;
 }
 
-.book-btn {
-    width: 100%;
-    background: linear-gradient(135deg, #667eea, #764ba2);
-    color: white;
-    border: none;
-    padding: 1rem;
-    border-radius: 8px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.3s ease;
-}
-
-.book-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
-}
 
 .event-actions {
     display: flex;
@@ -1267,12 +1332,25 @@ main[role="main"] {
     text-align: center;
     padding: 0.75rem 1rem;
     font-size: 0.9rem;
+    background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-block;
 }
 
-.book-btn {
-    flex: 1;
-    min-width: 120px;
+.view-details-btn:hover {
+    background: linear-gradient(135deg, #ee5a24, #ff6b6b);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+    color: white;
+    text-decoration: none;
 }
+
 
 /* Popular Events */
 .popular-events {
@@ -1576,7 +1654,7 @@ main[role="main"] {
         font-size: 0.8rem;
     }
     
-    .advanced-filters-panel {
+    .advanced-filters-container {
         padding: 1.5rem;
     }
     
@@ -2052,8 +2130,14 @@ main[role="main"] {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
+    margin-top: 2rem;
     margin-bottom: 2rem;
 }
+
+.events-section:first-child .section-header {
+    margin-top: 3rem;
+}
+
 
 .header-content h2 {
     font-size: 2rem;

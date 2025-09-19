@@ -1,110 +1,204 @@
-using System.Diagnostics;
-using Microsoft.AspNetCore.Mvc;
+using EventTicketingWebApp.Business.Interfaces;
 using EventTicketingWebApp.Models;
-using EventTicketingWebApp.Data;
-using EventTicketingWebApp.Helpers;
-using Microsoft.EntityFrameworkCore;
+using EventTicketingWebApp.Seeders;
+using Humanizer.Localisation;
+using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace EventTicketingWebApp.Controllers;
 
 public class HomeController : Controller
 {
     private readonly ILogger<HomeController> _logger;
-    private readonly ApplicationDbContext _context;
+    private readonly IEventService _eventService;
+    private readonly EventSeeder _eventSeeder;
 
-    public HomeController(ILogger<HomeController> logger, ApplicationDbContext context)
+    public HomeController(ILogger<HomeController> logger, IEventService eventService, EventSeeder eventSeeder
+        )
     {
         _logger = logger;
-        _context = context;
+        _eventService = eventService;
+        _eventSeeder = eventSeeder;
     }
 
-    public async Task<IActionResult> Index()
+    //public IActionResult Index()
+    //{
+    //    return View();
+    //}
+
+    public async Task<IActionResult> Index(string? search, string? venue, DateTime? date, string? category, string[]? priceRange)
     {
-        // Get featured events for the home page
-        var featuredEvents = await _context.Events
-            .Include(e => e.Organizer)
-            .Include(e => e.Category)
-            .Include(e => e.Venue)
-            .Include(e => e.TicketTypes)
-            .Where(e => e.Status == EventStatus.Published)
-            .OrderBy(e => e.Date)
-            .Take(3)
-            .ToListAsync();
+        // Get all events for filter options
+        var allEvents = await _eventService.GetAllEventsAsync();
+        
+        // Get unique categories and venues for filters
+        var categories = allEvents
+            .Where(e => e.Category != null)
+            .Select(e => e.Category.Name)
+            .Distinct()
+            .OrderBy(c => c)
+            .ToList();
+            
+        var venues = allEvents
+            .Where(e => e.Venue != null)
+            .Select(e => e.Venue.Name)
+            .Distinct()
+            .OrderBy(v => v)
+            .ToList();
 
-        var eventViewModels = featuredEvents.Select(e => new EventDetailViewModel
+        // Pass filter data to view
+        ViewBag.Categories = categories;
+        ViewBag.Venues = venues;
+        
+        // Pass current filter values to maintain state
+        ViewBag.CurrentSearch = search;
+        ViewBag.CurrentVenue = venue;
+        ViewBag.CurrentDate = date;
+        ViewBag.CurrentCategory = category;
+        ViewBag.CurrentPriceRange = priceRange ?? new string[0];
+        
+        // Determine if any filters are active
+        bool hasFilters = !string.IsNullOrEmpty(search) || 
+                         !string.IsNullOrEmpty(venue) || 
+                         date.HasValue || 
+                         !string.IsNullOrEmpty(category) || 
+                         (priceRange != null && priceRange.Any());
+        ViewBag.HasFilters = hasFilters;
+
+        // If no filters, fetch all published events
+        if (string.IsNullOrEmpty(search) && string.IsNullOrEmpty(venue) && !date.HasValue && string.IsNullOrEmpty(category) && (priceRange == null || !priceRange.Any()))
         {
-            Id = 1, // For compatibility
-            Title = e.Title,
-            Description = e.Description ?? "",
-            ImageUrl = e.EventBanner ?? "https://via.placeholder.com/400x300",
-            Category = e.Category.Name,
-            Date = e.Date,
-            Time = e.Date.ToString("h:mm tt"),
-            Location = e.Venue.Address,
-            Venue = e.Venue.Name,
-            NormalPrice = e.TicketTypes.FirstOrDefault(tt => tt.Name == "Normal")?.Price ?? 0,
-            VipPrice = e.TicketTypes.FirstOrDefault(tt => tt.Name == "VIP")?.Price ?? 0,
-            OrganizerName = e.Organizer.OrganizationName ?? $"{e.Organizer.FirstName} {e.Organizer.LastName}",
-            OrganizerDescription = e.Organizer.OrganizationDescription ?? "",
-            OrganizerEmail = e.Organizer.Email,
-            OrganizerPhone = e.Organizer.PhoneNumber ?? "",
-            OrganizerWebsite = e.Organizer.OrganizationName?.ToLower().Replace(" ", "") + ".com"
-        }).ToList();
+            _logger.LogInformation($"HomeController.Index: Fetched {allEvents.Count} published events (no filters)");
+            return View(allEvents);
+        }
 
-        ViewBag.FeaturedEvents = eventViewModels;
-        return View();
+        // Fetch filtered events
+        var priceRangeList = priceRange?.ToList();
+        var filteredEvents = await _eventService.SearchEventsAsync(search, venue, date, category, priceRangeList);
+        _logger.LogInformation($"HomeController.Index: Fetched {filteredEvents.Count} filtered events for search: {search}, venue: {venue}, date: {date}, category: {category}, priceRange: {string.Join(",", priceRange ?? new string[0])}");
+        return View(filteredEvents);
     }
 
     public IActionResult Privacy()
     {
         return View();
     }
-
-    public async Task<IActionResult> EventDetail(int id)
+    [HttpGet]
+    public async Task<IActionResult> SeedData()
     {
-        // Get the first real event from database for checkout IDs
-        var eventEntity = await _context.Events
-            .Include(e => e.Organizer)
-            .Include(e => e.Category)
-            .Include(e => e.Venue)
-            .Include(e => e.TicketTypes)
-            .FirstOrDefaultAsync(e => e.Status == EventStatus.Published);
-        
-        if (eventEntity == null)
+        await _eventSeeder.SeedDataAsync();
+        return RedirectToAction("Index");
+    }
+
+    public async Task<IActionResult> EventDetail(Guid id)
+    {
+        var ev = await _eventService.GetEventByIdAsync(id);
+        if (ev == null)
         {
             return NotFound();
         }
 
-        // Use mock data for display but pass real IDs for checkout
-        var viewModel = new EventDetailViewModel
+        // Map the Event entity to your EventDetailViewModel
+        var model = new EventDetailViewModel
         {
-            Id = 1,
-            Title = "Rock Concert 2024",
-            Description = "Experience the ultimate rock concert featuring top artists from around the world. This electrifying event promises an unforgettable night of music, energy, and pure entertainment.",
-            ImageUrl = "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80",
-            Category = "Concert",
-            Date = DateTime.Now.AddDays(30),
-            Time = "8:00 PM",
-            Location = "New York, NY",
-            Venue = "Madison Square Garden",
-            NormalPrice = 75.00m,
-            VipPrice = 150.00m,
-            OrganizerName = "Music Events Pro",
-            OrganizerDescription = "Leading concert promoter with 15+ years of experience organizing major music events.",
-            OrganizerEmail = "info@musiceventspro.com",
-            OrganizerPhone = "+1 (555) 234-5678",
-            OrganizerWebsite = "www.musiceventspro.com"
+            Id = ev.EventId,
+            Title = ev.Title,
+            Category = ev.Category?.Name ?? "",
+            ImageUrl = ev.EventBanner ?? "",
+            Date = ev.Date,
+            Time = ev.Date.ToString("hh:mm tt"),
+            Location = ev.Venue?.Address ?? "",
+            Venue = ev.Venue?.Name ?? "",
+            Description = ev.Description ?? "",
+            NormalPrice = ev.TicketTypes?.OrderBy(t => t.Price).FirstOrDefault()?.Price ?? 0,
+            VipPrice = ev.TicketTypes?.OrderByDescending(t => t.Price).FirstOrDefault()?.Price ?? 0,
+            OrganizerName = (ev.Organizer?.OrganizationName ?? $"{ev.Organizer?.FirstName} {ev.Organizer?.LastName}".Trim()) ?? "",
+            OrganizerDescription = ev.Organizer?.OrganizationDescription ?? "",
+            OrganizerEmail = ev.Organizer?.Email ?? "",
+            OrganizerPhone = ev.Organizer?.PhoneNumber ?? "",
+            OrganizerWebsite = "" // Only map if you have this property
         };
+         return View("Event-Detail", model);
+    }
 
-        // Pass real database IDs for checkout functionality
-        ViewBag.EventId = eventEntity.EventId;
-        ViewBag.NormalTicketTypeId = eventEntity.TicketTypes.FirstOrDefault(tt => tt.Name == "Normal")?.TicketTypeId;
-        ViewBag.VipTicketTypeId = eventEntity.TicketTypes.FirstOrDefault(tt => tt.Name == "VIP")?.TicketTypeId;
-        
-        return View("Event-Detail", viewModel);
+
+
+
+    [HttpGet("api/events")]
+    public async Task<IActionResult> GetEventsApi()
+    {
+        try
+        {
+            var events = await _eventService.GetAllEventsAsync();
+            var eventDtos = events.Select(e => new
+            {
+                id = e.EventId,
+                title = e.Title,
+                category = e.Category?.Name?.ToLower() ?? "other",
+                venue = e.Venue?.Name?.ToLower() ?? "unknown",
+                date = e.Date.ToString("yyyy-MM-dd"),
+                time = e.Date.ToString("hh:mm tt"),
+                price = e.TicketTypes?.Min(t => t.Price) ?? 0,
+                image = e.EventBanner ?? "/images/default-event.jpg",
+                location = e.Venue?.Address ?? "TBA",
+                description = e.Description ?? ""
+            }).ToList();
+
+            return Json(eventDtos);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching events for API");
+            return StatusCode(500, "Internal server error");
+        }
+    }
+
+    [HttpGet("api/categories")]
+    public async Task<IActionResult> GetCategoriesApi()
+    {
+        try
+        {
+            var events = await _eventService.GetAllEventsAsync();
+            var categories = events
+                .Where(e => e.Category != null)
+                .Select(e => e.Category.Name)
+                .Distinct()
+                .OrderBy(c => c)
+                .ToList();
+
+            return Json(categories);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching categories for API");
+            return StatusCode(500, "Internal server error");
+        }
+    }
+
+    [HttpGet("api/venues")]
+    public async Task<IActionResult> GetVenuesApi()
+    {
+        try
+        {
+            var events = await _eventService.GetAllEventsAsync();
+            var venues = events
+                .Where(e => e.Venue != null)
+                .Select(e => e.Venue.Name)
+                .Distinct()
+                .OrderBy(v => v)
+                .ToList();
+
+            return Json(venues);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching venues for API");
+            return StatusCode(500, "Internal server error");
+        }
     }
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

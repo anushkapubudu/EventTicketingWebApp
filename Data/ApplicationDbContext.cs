@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using EventTicketingWebApp.Data.Entities;
+using EventTicketingWebApp.Models;
 
 namespace EventTicketingWebApp.Data;
 
@@ -109,4 +110,6 @@ public class ApplicationDbContext : DbContext
             .HasForeignKey(r => r.GeneratedBy)
             .OnDelete(DeleteBehavior.Restrict);
     }
+
+public DbSet<EventTicketingWebApp.Models.ProfileViewModel> ProfileViewModel { get; set; } = default!;
 }
