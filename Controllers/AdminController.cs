@@ -1,6 +1,8 @@
-using Microsoft.AspNetCore.Mvc;
-using EventTicketingWebApp.Helpers;
 using EventTicketingWebApp.Business.Interfaces;
+using EventTicketingWebApp.Data;
+using EventTicketingWebApp.Helpers;
+using EventTicketingWebApp.Models;
+using Microsoft.AspNetCore.Mvc;
 
 namespace EventTicketingWebApp.Controllers
 {
@@ -8,12 +10,16 @@ namespace EventTicketingWebApp.Controllers
     {
         private readonly IEventService _eventService;
         private readonly IVenueService _venueService;
+        private readonly IAdminService _service;
+        private readonly ApplicationDbContext _context;
         private readonly ILogger<AdminController> _logger;
 
-        public AdminController(IEventService eventService, IVenueService venueService, ILogger<AdminController> logger)
+        public AdminController(IEventService eventService, IVenueService venueService, IAdminService service, ApplicationDbContext context, ILogger<AdminController> logger)
         {
             _eventService = eventService;
             _venueService = venueService;
+            _service = service;
+            _context = context;
             _logger = logger;
         }
 
@@ -24,13 +30,24 @@ namespace EventTicketingWebApp.Controllers
             return !(string.IsNullOrEmpty(userId) || userRole != UserRole.Admin.ToString());
         }
 
-        public async Task<IActionResult> Index()
+        public IActionResult Index()
         {
             if (!IsAdmin())
+            {
                 return RedirectToAction("Login", "Authentication");
+            }
 
-            ViewData["Title"] = "Admin Dashboard - ETicketing System";
-            return View();
+            try
+            {
+                var model = _service.GetDashboardSummary();
+                ViewData["Title"] = "Admin Dashboard - ETicketing System";
+                return View(model);
+            }
+            catch (Exception ex)
+            {
+                TempData["Error"] = $"Failed to load dashboard data: {ex.Message}";
+                return View(new DashboardViewModel());
+            }
         }
 
         public async Task<IActionResult> Events()
@@ -87,6 +104,29 @@ namespace EventTicketingWebApp.Controllers
 
             ViewData["Title"] = "Reports - ETicketing System";
             return View();
+        }
+
+        public IActionResult UserReport()
+        {
+            var userId = HttpContext.Session.GetString("UserId");
+            var userRole = HttpContext.Session.GetString("UserRole");
+
+            if (string.IsNullOrEmpty(userId) || userRole != UserRole.Admin.ToString())
+            {
+                return RedirectToAction("Login", "Authentication");
+            }
+
+            try
+            {
+                var model = _service.GetUserReport();
+                ViewData["Title"] = "User Report - ETicketing System";
+                return View(model);
+            }
+            catch (Exception ex)
+            {
+                TempData["Error"] = $"Failed to load user report: {ex.Message}";
+                return View(new UserReportViewModel());
+            }
         }
     }
 }

@@ -1,33 +1,38 @@
-﻿using EventTicketingWebApp.Models;
+using EventTicketingWebApp.Data.Entities;
+using EventTicketingWebApp.Models;
 
 namespace EventTicketingWebApp.Business.Interfaces
 {
     public interface IEventService
     {
         /// <summary>
-        /// Get all events (for admin view)
+        /// Search for events based on various criteria.
         /// </summary>
-        Task<List<AdminEventViewModel>> GetAllEventsAsync();
+        Task<List<Event>> SearchEventsAsync(string? venue, DateTime? date, string? category, List<string>? priceRange);
 
         /// <summary>
-        /// Get a single event by ID
+        /// Get a single event by ID for detailed view.
         /// </summary>
-        Task<AdminEventViewModel> GetEventByIdAsync(Guid eventId);
+        Task<Event?> GetEventByIdAsync(Guid eventId);
 
         /// <summary>
-        /// Create a new event
+        /// Get a list of all events.
         /// </summary>
-        Task<bool> CreateEventAsync(AdminEventViewModel model);
+        Task<List<Event>> GetAllEventsAsync();
 
         /// <summary>
-        /// Update an existing event
+        /// Add a new event to the system.
         /// </summary>
-        Task<bool> UpdateEventAsync(AdminEventViewModel model);
+        Task AddEventAsync(Event eventEntity);
 
         /// <summary>
-        /// Delete an event by ID
+        /// Update an existing event.
+        /// </summary>
+        Task UpdateEventAsync(Event eventEntity);
+
+        /// <summary>
+        /// Delete an event by ID.
         /// </summary>
         Task<bool> DeleteEventAsync(Guid eventId);
-        
     }
 }

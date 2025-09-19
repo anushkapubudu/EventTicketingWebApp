@@ -1,587 +1,281 @@
+@model EventTicketingWebApp.Models.DashboardViewModel
 @{
-    ViewData["Title"] = "Admin Dashboard - EventTicket System";
-    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Admin Dashboard - EventTicket System";
+    Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@ViewData["Title"]</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f5f7fa;
-            color: #333;
-        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+        }
 
-        /* Header */
-        .header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 1rem 2rem;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            z-index: 1000;
-            height: 70px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
 
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 1.5rem;
-            font-weight: bold;
-        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
 
-            .logo i {
-                font-size: 2rem;
-            }
+            .logo i {
+                font-size: 2rem;
+            }
 
-        .user-info {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
 
-        .user-avatar {
-            width: 40px;
-            height: 40px;
-            background: rgba(255,255,255,0.2);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
 
-        /* Layout Container */
-        .container {
-            display: flex;
-            margin-top: 70px;
-            min-height: calc(100vh - 70px);
-        }
+        /* Layout Container */
+        .container {
+            display: flex;
+            margin-top: 70px;
+            min-height: calc(100vh - 70px);
+        }
 
-        /* Sidebar */
-        .sidebar {
-            width: 260px;
-            background: white;
-            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
-            padding: 2rem 0;
-            position: fixed;
-            height: calc(100vh - 70px);
-            overflow-y: auto;
-        }
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: white;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            padding: 2rem 0;
+            position: fixed;
+            height: calc(100vh - 70px);
+            overflow-y: auto;
+        }
 
-        .sidebar-menu {
-            list-style: none;
-        }
+        .sidebar-menu {
+            list-style: none;
+        }
 
-        .menu-item {
-            margin: 0.5rem 0;
-        }
+        .menu-item {
+            margin: 0.5rem 0;
+        }
 
-        .menu-link {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            padding: 1rem 2rem;
-            color: #666;
-            text-decoration: none;
-            transition: all 0.3s ease;
-            border-right: 3px solid transparent;
-        }
+        .menu-link {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 2rem;
+            color: #666;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-right: 3px solid transparent;
+        }
 
-            .menu-link:hover,
-            .menu-link.active {
-                background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
-                color: #667eea;
-                border-right-color: #667eea;
-            }
+            .menu-link:hover,
+            .menu-link.active {
+                background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+                color: #667eea;
+                border-right-color: #667eea;
+            }
 
-            .menu-link i {
-                width: 20px;
-                text-align: center;
-            }
+            .menu-link i {
+                width: 20px;
+                text-align: center;
+            }
 
-        /* Main Content */
-        .main-content {
-            margin-left: 260px;
-            flex: 1;
-            padding: 2rem;
-        }
+        /* Main Content */
+        .main-content {
+            margin-left: 260px;
+            flex: 1;
+            padding: 2rem;
+        }
 
-        .page-title {
-            font-size: 2.5rem;
-            color: #333;
-            margin-bottom: 2rem;
-            font-weight: 300;
-        }
+        .page-title {
+            font-size: 2.5rem;
+            color: #333;
+            margin-bottom: 2rem;
+            font-weight: 300;
+        }
 
-        /* Stats Cards */
-        .stats-row {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 2rem;
-            margin-bottom: 3rem;
-        }
+        /* Stats Cards */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
 
-        .stat-card {
-            background: white;
-            padding: 2rem;
-            border-radius: 15px;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
-            display: flex;
-            align-items: center;
-            gap: 1.5rem;
-            transition: transform 0.3s ease;
-        }
+        .stat-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            transition: transform 0.3s ease;
+        }
 
-            .stat-card:hover {
-                transform: translateY(-5px);
-            }
+            .stat-card:hover {
+                transform: translateY(-5px);
+            }
 
-        .stat-icon {
-            width: 60px;
-            height: 60px;
-            border-radius: 15px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-size: 1.5rem;
-        }
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
 
-            .stat-icon.events {
-                background: linear-gradient(135deg, #667eea, #764ba2);
-            }
+            .stat-icon.events {
+                background: linear-gradient(135deg, #667eea, #764ba2);
+            }
 
-            .stat-icon.venues {
-                background: linear-gradient(135deg, #f093fb, #f5576c);
-            }
+            .stat-icon.venues {
+                background: linear-gradient(135deg, #f093fb, #f5576c);
+            }
 
-            .stat-icon.users {
-                background: linear-gradient(135deg, #4facfe, #00f2fe);
-            }
+            .stat-icon.users {
+                background: linear-gradient(135deg, #4facfe, #00f2fe);
+            }
 
-        .stat-content h3 {
-            font-size: 2rem;
-            color: #333;
-            margin: 0;
-            font-weight: bold;
-        }
+        .stat-content h3 {
+            font-size: 2rem;
+            color: #333;
+            margin: 0;
+            font-weight: bold;
+        }
 
-        .stat-content p {
-            color: #666;
-            margin: 0;
-            font-size: 0.95rem;
-        }
+        .stat-content p {
+            color: #666;
+            margin: 0;
+            font-size: 0.95rem;
+        }
 
-        .badge {
-            background: #e74c3c;
-            color: white;
-            font-size: 0.75rem;
-            padding: 0.25rem 0.5rem;
-            border-radius: 12px;
-            margin-left: 0.5rem;
-        }
+        .badge {
+            background: #e74c3c;
+            color: white;
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            margin-left: 0.5rem;
+        }
 
-        /* Recent Events Table */
-        .table-section {
-            background: white;
-            border-radius: 15px;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
-            margin-bottom: 2rem;
-            overflow: hidden;
-        }
+        /* Recent Events Table */
+        .table-section {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
 
-        .table-header {
-            padding: 1.5rem 2rem;
-            border-bottom: 1px solid #eee;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
+        .table-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
 
-            .table-header h3 {
-                color: #333;
-                font-size: 1.3rem;
-            }
+            .table-header h3 {
+                color: #333;
+                font-size: 1.3rem;
+            }
 
-        .table {
-            width: 100%;
-            border-collapse: collapse;
-        }
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
 
-            .table th,
-            .table td {
-                padding: 1rem 2rem;
-                text-align: left;
-                border-bottom: 1px solid #f0f0f0;
-            }
+            .table th,
+            .table td {
+                padding: 1rem 2rem;
+                text-align: left;
+                border-bottom: 1px solid #f0f0f0;
+            }
 
-            .table th {
-                background: #f8f9fa;
-                font-weight: 600;
-                color: #666;
-                font-size: 0.9rem;
-                text-transform: uppercase;
-                letter-spacing: 0.5px;
-            }
+            .table th {
+                background: #f8f9fa;
+                font-weight: 600;
+                color: #666;
+                font-size: 0.9rem;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+            }
 
-            .table td {
-                color: #333;
-            }
+            .table td {
+                color: #333;
+            }
 
-        .status-badge {
-            padding: 0.25rem 0.75rem;
-            border-radius: 20px;
-            font-size: 0.8rem;
-            font-weight: 500;
-        }
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
 
-        .status-active {
-            background: #d4edda;
-            color: #155724;
-        }
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
 
-        .status-pending {
-            background: #fff3cd;
-            color: #856404;
-        }
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
 
-        .status-completed {
-            background: #d1ecf1;
-            color: #0c5460;
-        }
+        .status-completed {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
 
-        /* Quick Actions */
-        .quick-actions {
-            display: flex;
-            gap: 1rem;
-            margin-top: 2rem;
-        }
+        /* Quick Actions */
+        .quick-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
 
-        .btn {
-            padding: 1rem 2rem;
-            border: none;
-            border-radius: 10px;
-            font-size: 1rem;
-            font-weight: 500;
-            cursor: pointer;
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            transition: all 0.3s ease;
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            color: white;
-        }
-
-            .btn-primary:hover {
-                transform: translateY(-2px);
-                box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
-            }
-
-        .btn-outline {
-            background: white;
-            color: #667eea;
-            border: 2px solid #667eea;
-        }
-
-            .btn-outline:hover {
-                background: #667eea;
-                color: white;
-                transform: translateY(-2px);
-            }
-
-        /* Responsive Design */
-        @@media (max-width: 768px) {
-            .sidebar
-
-        {
-            width: 70px;
-        }
-
-        .main-content {
-            margin-left: 70px;
-        }
-
-        .menu-link span {
-            display: none;
-        }
-
-        .stats-row {
-            grid-template-columns: 1fr;
-        }
-
-        .table-section {
-            overflow-x: auto;
-        }
-
-        .quick-actions {
-            flex-direction: column;
-        }
-
-        }
-    </style>
-</head>
-<body>
-    <!-- Header -->
-    <header class="header">
-        <div class="logo">
-            <i class="fas fa-ticket-alt"></i>
-            EventTicket Admin
-        </div>
-        <div class="user-info">
-            <span>System Administrator</span>
-            <div class="user-avatar">
-                <i class="fas fa-user"></i>
-            </div>
-        </div>
-    </header>
-
-    <!-- Main Container -->
-    <div class="container">
-        <!-- Sidebar -->
-        <aside class="sidebar">
-            <ul class="sidebar-menu">
-                <li class="menu-item">
-                    <a asp-action="Index" class="menu-link active">
-                        <i class="fas fa-tachometer-alt"></i>
-                        <span>Dashboard</span>
-                    </a>
-                </li>
-                <li class="menu-item">
-                    <a asp-action="Events" class="menu-link">
-                        <i class="fas fa-calendar-alt"></i>
-                        <span>Manage Events</span>
-                    </a>
-                </li>
-                <li class="menu-item">
-                    <a asp-action="Venues" class="menu-link">
-                        <i class="fas fa-map-marker-alt"></i>
-                        <span>Manage Venues</span>
-                    </a>
-                </li>
-                <li class="menu-item">
-                    <a asp-action="Users" class="menu-link">
-                        <i class="fas fa-users"></i>
-                        <span>Manage Users</span>
-                    </a>
-                </li>
-                <li class="menu-item">
-                    <a asp-action="Bookings" class="menu-link">
-                        <i class="fas fa-ticket-alt"></i>
-                        <span>Bookings</span>
-                    </a>
-                </li>
-                <li class="menu-item">
-                    <a asp-action="Reports" class="menu-link">
-                        <i class="fas fa-chart-bar"></i>
-                        <span>Reports</span>
-                    </a>
-                </li>
-                <li class="menu-item" style="margin-top: 2rem;">
-                    <a asp-action="Logout" class="menu-link">
-                        <i class="fas fa-sign-out-alt"></i>
-                        <span>Logout</span>
-                    </a>
-                </li>
-            </ul>
-        </aside>
-
-        <!-- Main Content -->
-        <main class="main-content">
-            <h1 class="page-title">Dashboard Overview</h1>
-
-            <!-- Stats Cards Row -->
-            <div class="stats-row">
-                <div class="stat-card">
-                    <div class="stat-icon events">
-                        <i class="fas fa-calendar-alt"></i>
-                    </div>
-                    <div class="stat-content">
-                        <h3>@ViewBag.TotalEvents</h3>
-                        <p>Total Events <span class="badge">@ViewBag.NewEvents new</span></p>
-                    </div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon venues">
-                        <i class="fas fa-map-marker-alt"></i>
-                    </div>
-                    <div class="stat-content">
-                        <h3>@ViewBag.TotalVenues</h3>
-                        <p>Total Venues <span class="badge">@ViewBag.NewVenues new</span></p>
-                    </div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon users">
-                        <i class="fas fa-users"></i>
-                    </div>
-                    <div class="stat-content">
-                        <h3>@ViewBag.TotalUsers</h3>
-                        <p>Total Users <span class="badge">@ViewBag.NewUsers new</span></p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Recent Events Table -->
-            <div class="table-section">
-                <div class="table-header">
-                    <h3>Recent Events</h3>
-                    <i class="fas fa-ellipsis-v" style="color: #ccc; cursor: pointer;"></i>
-                </div>
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th>Event Name</th>
-                            <th>Date</th>
-                            <th>Venue</th>
-                            <th>Status</th>
-                            <th>Tickets Sold</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @if (Model != null && Model.Any())
-                        {
-                            @foreach (var eventItem in Model)
-                            {
-                                <tr>
-                                    <td><strong>@eventItem.EventName</strong></td>
-                                    <td>@eventItem.EventDate.ToString("MMM dd, yyyy")</td>
-                                    <td>@eventItem.VenueName</td>
-                                    <td>
-                                        @if (eventItem.Status == "Active")
-                                        {
-                                            <span class="status-badge status-active">Active</span>
-                                        }
-                                        else if (eventItem.Status == "Pending")
-                                        {
-                                            <span class="status-badge status-pending">Pending</span>
-                                        }
-                                        else if (eventItem.Status == "Completed")
-                                        {
-                                            <span class="status-badge status-completed">Completed</span>
-                                        }
-                                    </td>
-                                    <td>@eventItem.TicketsSold/@eventItem.TotalTickets</td>
-                                </tr>
-                            }
-                        }
-                        else
-                        {
-                            <tr>
-                                <td><strong>Summer Music Festival 2025</strong></td>
-                                <td>July 15, 2025</td>
-                                <td>Central Park Arena</td>
-                                <td><span class="status-badge status-active">Active</span></td>
-                                <td>450/500</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Tech Conference 2025</strong></td>
-                                <td>August 22, 2025</td>
-                                <td>Convention Center</td>
-                                <td><span class="status-badge status-pending">Pending</span></td>
-                                <td>125/300</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Art Exhibition Opening</strong></td>
-                                <td>June 10, 2025</td>
-                                <td>Modern Art Gallery</td>
-                                <td><span class="status-badge status-completed">Completed</span></td>
-                                <td>200/200</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Food & Wine Festival</strong></td>
-                                <td>September 5, 2025</td>
-                                <td>Riverside Park</td>
-                                <td><span class="status-badge status-active">Active</span></td>
-                                <td>75/150</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Business Networking Event</strong></td>
-                                <td>October 12, 2025</td>
-                                <td>Grand Hotel Ballroom</td>
-                                <td><span class="status-badge status-pending">Pending</span></td>
-                                <td>32/100</td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-
-            <!-- Quick Actions Row -->
-            <div class="quick-actions">
-                <a asp-action="CreateEvent" class="btn btn-primary">
-                    <i class="fas fa-plus"></i>
-                    Create Event
-                </a>
-                <a asp-action="Reports" class="btn btn-outline">
-                    <i class="fas fa-chart-line"></i>
-                    View Reports
-                </a>
-                <a asp-action="Settings" class="btn btn-outline">
-                    <i class="fas fa-cog"></i>
-                    Settings
-                </a>
-            </div>
-        </main>
-    </div>
-
-    <script>
-        // Add some interactivity
-        document.addEventListener('DOMContentLoaded', function() {
-            // Sidebar menu interaction
-            const menuLinks = document.querySelectorAll('.menu-link');
-            menuLinks.forEach(link => {
-                link.addEventListener('click', function(e) {
-                    // Don't prevent default for ASP.NET Core routing
-                    menuLinks.forEach(l => l.classList.remove('active'));
-                    this.classList.add('active');
-                });
-            });
-
-            // Stat cards hover effect
-            const statCards = document.querySelectorAll('.stat-card');
-            statCards.forEach(card => {
-                card.addEventListener('mouseenter', function() {
-                    this.style.transform = 'translateY(-5px) scale(1.02)';
-                });
-
-                card.addEventListener('mouseleave', function() {
-                    this.style.transform = 'translateY(0) scale(1)';
-                });
-            });
-
-            // Table row hover effect
-            const tableRows = document.querySelectorAll('.table tbody tr');
-            tableRows.forEach(row => {
-                row.addEventListener('mouseenter', function() {
-                    this.style.backgroundColor = '#f8f9fa';
-                });
-
-                row.addEventListener('mouseleave', function() {
-                    this.style.backgroundColor = '';
-                });
-            });
-        });
-    </script>
-</body>
-</html>
+        .btn {
+            padding: 1rem 2rem;
+            border: none;

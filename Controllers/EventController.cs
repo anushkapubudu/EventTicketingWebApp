@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using EventTicketingWebApp.Data;
 using EventTicketingWebApp.Data.Entities;
 using EventTicketingWebApp.Helpers;
+using EventTicketingWebApp.Models;
 
 namespace EventTicketingWebApp.Controllers
 {
@@ -168,8 +169,3 @@ namespace EventTicketingWebApp.Controllers
         }
     }
 }
-
-
-
-
-

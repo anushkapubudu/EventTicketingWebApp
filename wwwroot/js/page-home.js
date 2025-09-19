@@ -167,7 +167,7 @@ let currentFilters = {
 };
 
 // Initialize the application
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
     displayUpcomingEvents();
     displayPopularEvents();
     setupEventListeners();
@@ -178,23 +178,21 @@ document.addEventListener('DOMContentLoaded', function() {
 function setupEventListeners() {
     // Search functionality
     if (searchInput) {
-        searchInput.addEventListener('input', function() {
+        searchInput.addEventListener('input', function () {
             const searchTerm = this.value.toLowerCase();
             filterEvents(searchTerm);
         });
     }
-
     // Newsletter subscription
     const newsletterForm = document.querySelector('.newsletter-form');
     if (newsletterForm) {
-        newsletterForm.addEventListener('submit', function(e) {
+        newsletterForm.addEventListener('submit', function (e) {
             e.preventDefault();
             handleNewsletterSubscription();
         });
     }
-
     // Book button clicks
-    document.addEventListener('click', function(e) {
+    document.addEventListener('click', function (e) {
         if (e.target.classList.contains('book-btn')) {
             handleBooking(e.target.dataset.eventId);
         }
@@ -204,50 +202,55 @@ function setupEventListeners() {
 // Setup filter system
 function setupFilterSystem() {
     // Quick filter pills
-    const filterPills = document.querySelectorAll('.filter-pill');
+    const filterPills = document.querySelectorAll('.quick-filters .filter-pill');
+    const urlParams = new URLSearchParams(window.location.search);
+    const activeCategory = urlParams.get('category') || 'all';
+
     filterPills.forEach(pill => {
-        pill.addEventListener('click', function() {
+        pill.addEventListener('click', function () {
             // Remove active class from all pills
             filterPills.forEach(p => p.classList.remove('active'));
             // Add active class to clicked pill
             this.classList.add('active');
-            
-            const filterValue = this.dataset.filter;
+
+            const filterValue = this.getAttribute('data-filter');
             if (filterValue === 'all') {
                 clearAllFilters();
             } else {
                 applyQuickFilter(filterValue);
             }
         });
+        // Set initial active state based on URL parameter
+        const pillCategory = pill.getAttribute('data-filter');
+        if (pillCategory === activeCategory) {
+            pill.classList.add('active');
+        } else if (activeCategory === 'all' && pillCategory === 'all') {
+            pill.classList.add('active');
+        }
     });
-
     // Advanced filters toggle
     if (filterToggleBtn) {
-        filterToggleBtn.addEventListener('click', function() {
+        filterToggleBtn.addEventListener('click', function () {
             toggleAdvancedFilters();
         });
     }
-
     // Clear all filters
     if (clearFilters) {
-        clearFilters.addEventListener('click', function() {
+        clearFilters.addEventListener('click', function () {
             clearAllFilters();
         });
     }
-
     // Apply filters
     if (applyFilters) {
-        applyFilters.addEventListener('click', function() {
+        applyFilters.addEventListener('click', function () {
             applyCurrentFilters();
         });
     }
-
     // Auto-apply filters on checkbox change (but don't hide panel)
     if (advancedFiltersPanel) {
         const checkboxes = advancedFiltersPanel.querySelectorAll('input[type="checkbox"]');
         checkboxes.forEach(checkbox => {
-            checkbox.addEventListener('change', function() {
-                // Auto-apply filters after a short delay
+            checkbox.addEventListener('change', function () {
                 setTimeout(() => {
                     applyCurrentFiltersWithoutHiding();
                 }, 300);
@@ -259,73 +262,53 @@ function setupFilterSystem() {
 // Apply current filters without hiding the panel (for checkbox changes)
 function applyCurrentFiltersWithoutHiding() {
     if (!advancedFiltersPanel) return;
-    
-    // Get all checked checkboxes
+
     const checkedBoxes = advancedFiltersPanel.querySelectorAll('input[type="checkbox"]:checked');
-    
-    // Reset current filters
+
     currentFilters = {
         category: [],
         venue: [],
         date: [],
         price: []
     };
-
-    // Collect checked filter values
     checkedBoxes.forEach(checkbox => {
         const filterType = checkbox.dataset.filter;
         const filterValue = checkbox.value;
         currentFilters[filterType].push(filterValue);
     });
-
-    // Update active filters display
     updateActiveFiltersDisplay();
-    
-    // Apply filters to events
     applyFiltersToEvents();
 }
 
 // Apply current filters
 function applyCurrentFilters() {
     if (!advancedFiltersPanel) return;
-    
-    // Get all checked checkboxes
+
     const checkedBoxes = advancedFiltersPanel.querySelectorAll('input[type="checkbox"]:checked');
-    
-    // Reset current filters
+
     currentFilters = {
         category: [],
         venue: [],
         date: [],
         price: []
     };
-
-    // Collect checked filter values
     checkedBoxes.forEach(checkbox => {
         const filterType = checkbox.dataset.filter;
         const filterValue = checkbox.value;
         currentFilters[filterType].push(filterValue);
     });
-
-    // Update active filters display
     updateActiveFiltersDisplay();
-    
-    // Apply filters to events
     applyFiltersToEvents();
-    
-    // Hide the advanced filters panel after applying
     hideAdvancedFilters();
 }
 
 // Toggle advanced filters panel
 function toggleAdvancedFilters() {
     if (!advancedFiltersPanel) return;
-    
+
     if (advancedFiltersPanel.classList.contains('show')) {
-        // Hide the panel with animation
         hideAdvancedFilters();
     } else {
-        // Show the panel with animation
         showAdvancedFilters();
     }
 }
@@ -333,7 +316,7 @@ function toggleAdvancedFilters() {
 // Show advanced filters panel
 function showAdvancedFilters() {
     if (!advancedFiltersPanel || !filterToggleBtn) return;
-    
+
     advancedFiltersPanel.classList.remove('hide');
     advancedFiltersPanel.classList.add('show');
     filterToggleBtn.classList.add('expanded');
@@ -343,92 +326,66 @@ function showAdvancedFilters() {
 // Hide advanced filters panel
 function hideAdvancedFilters() {
     if (!advancedFiltersPanel || !filterToggleBtn) return;
-    
+
     advancedFiltersPanel.classList.remove('show');
     advancedFiltersPanel.classList.add('hide');
     filterToggleBtn.classList.remove('expanded');
     filterToggleBtn.innerHTML = '<i class="fas fa-filter"></i> More Filters <i class="fas fa-chevron-down"></i>';
-    
-    // Remove the hide class after animation completes
+
     setTimeout(() => {
         advancedFiltersPanel.classList.remove('hide');
     }, 300);
 }
 
-// Apply quick filter (category-based)
+// Apply quick filter (redirect to server)
 function applyQuickFilter(category) {
-    // Reset all filters
-    currentFilters = {
-        category: [category],
-        venue: [],
-        date: [],
-        price: []
-    };
-    
-    // Uncheck all advanced filter checkboxes
-    if (advancedFiltersPanel) {
-        const checkboxes = advancedFiltersPanel.querySelectorAll('input[type="checkbox"]');
-        checkboxes.forEach(checkbox => {
-            checkbox.checked = false;
-        });
+    let url = '/Event/Index';
+    if (category !== 'all') {
+        url += `?category=${encodeURIComponent(category)}`;
     }
-    
-    // Apply filters to events
-    applyFiltersToEvents();
+    window.location.href = url; // Redirect to server to apply filter
 }
 
 // Clear all filters
 function clearAllFilters() {
-    // Uncheck all checkboxes
     if (advancedFiltersPanel) {
         const checkboxes = advancedFiltersPanel.querySelectorAll('input[type="checkbox"]');
         checkboxes.forEach(checkbox => {
             checkbox.checked = false;
         });
     }
-
-    // Reset filter state
     currentFilters = {
         category: [],
         venue: [],
         date: [],
         price: []
     };
-
-    // Reset quick filter pills
-    const filterPills = document.querySelectorAll('.filter-pill');
+    const filterPills = document.querySelectorAll('.quick-filters .filter-pill');
     filterPills.forEach(pill => pill.classList.remove('active'));
     const allPill = document.querySelector('[data-filter="all"]');
     if (allPill) allPill.classList.add('active');
-
-    // Update active filters display
-    updateActiveFiltersDisplay();
-    
-    // Reset events display
-    displayUpcomingEvents();
-    displayPopularEvents();
+   /* updateActiveFiltersDisplay();*/
+    window.location.href = '/Event/Index'; // Redirect to show all events
 }
 
 // Update active filters display
 function updateActiveFiltersDisplay() {
     if (!activeFilters) return;
-    
+
     activeFilters.innerHTML = '';
-    
+
     let hasActiveFilters = false;
-    
+
     Object.entries(currentFilters).forEach(([filterType, values]) => {
-        // Skip category filters - don't show chips for them
         if (filterType === 'category') return;
-        
+
         values.forEach(value => {
             hasActiveFilters = true;
             const filterTag = createFilterTag(filterType, value);
             activeFilters.appendChild(filterTag);
         });
     });
-    
-    // Show/hide active filters section
+
     if (hasActiveFilters) {
         activeFilters.classList.add('show');
     } else {
@@ -440,7 +397,7 @@ function updateActiveFiltersDisplay() {
 function createFilterTag(filterType, value) {
     const tag = document.createElement('div');
     tag.className = 'filter-tag';
-    
+
     const label = getFilterLabel(filterType, value);
     tag.innerHTML = `
         <span>${label}</span>
@@ -448,13 +405,12 @@ function createFilterTag(filterType, value) {
             <i class="fas fa-times"></i>
         </button>
     `;
-    
-    // Add remove functionality
+
     const removeBtn = tag.querySelector('.remove-filter');
-    removeBtn.addEventListener('click', function() {
+    removeBtn.addEventListener('click', function () {
         removeFilter(filterType, value);
     });
-    
+
     return tag;
 }
 
@@ -485,7 +441,7 @@ function getFilterLabel(filterType, value) {
             '200+': '$200+'
         }
     };
-    
+
     return labels[filterType][value] || value;
 }
 
@@ -494,47 +450,40 @@ function removeFilter(filterType, value) {
     const index = currentFilters[filterType].indexOf(value);
     if (index > -1) {
         currentFilters[filterType].splice(index, 1);
-        
-        // Uncheck corresponding checkbox
+
         if (advancedFiltersPanel) {
             const checkbox = advancedFiltersPanel.querySelector(`input[value="${value}"][data-filter="${filterType}"]`);
-            if (checkbox) {
-                checkbox.checked = false;
-            }
+            if (checkbox) checkbox.checked = false;
         }
-        
-        // Update display
+
         updateActiveFiltersDisplay();
         applyFiltersToEvents();
     }
 }
 
-// Apply filters to events
+// Apply filters to events (keep for search functionality, but it won’t affect server-rendered data)
 function applyFiltersToEvents() {
     let filteredEvents = eventsData;
-    
-    // Apply category filter
+
     if (currentFilters.category.length > 0) {
-        filteredEvents = filteredEvents.filter(event => 
+        filteredEvents = filteredEvents.filter(event =>
             currentFilters.category.includes(event.category)
         );
     }
-    
-    // Apply venue filter
+
     if (currentFilters.venue.length > 0) {
-        filteredEvents = filteredEvents.filter(event => 
+        filteredEvents = filteredEvents.filter(event =>
             currentFilters.venue.includes(event.venue)
         );
     }
-    
-    // Apply date filter
+
     if (currentFilters.date.length > 0) {
         filteredEvents = filteredEvents.filter(event => {
             const eventDate = new Date(event.date);
             const today = new Date();
-            
+
             return currentFilters.date.some(dateFilter => {
-                switch(dateFilter) {
+                switch (dateFilter) {
                     case 'today':
                         return eventDate.toDateString() === today.toDateString();
                     case 'tomorrow':
@@ -546,16 +495,15 @@ function applyFiltersToEvents() {
                         weekFromNow.setDate(weekFromNow.getDate() + 7);
                         return eventDate >= today && eventDate <= weekFromNow;
                     case 'this-month':
-                        return eventDate.getMonth() === today.getMonth() && 
-                               eventDate.getFullYear() === today.getFullYear();
+                        return eventDate.getMonth() === today.getMonth() &&
+                            eventDate.getFullYear() === today.getFullYear();
                     default:
                         return true;
                 }
             });
         });
     }
-    
-    // Apply price filter
+
     if (currentFilters.price.length > 0) {
         filteredEvents = filteredEvents.filter(event => {
             return currentFilters.price.some(priceFilter => {
@@ -564,19 +512,18 @@ function applyFiltersToEvents() {
             });
         });
     }
-    
-    // Update displays
+
     renderEvents(filteredEvents.slice(0, 6), upcomingEventsContainer);
     renderEvents(filteredEvents.slice(6, 12), popularEventsContainer);
 }
 
-// Display upcoming events
+// Display upcoming events (keep for initial load, but server will override)
 function displayUpcomingEvents() {
     const upcomingEvents = eventsData.slice(0, 6);
     renderEvents(upcomingEvents, upcomingEventsContainer);
 }
 
-// Display popular events
+// Display popular events (keep for initial load, but server will override)
 function displayPopularEvents() {
     const popularEvents = eventsData.slice(6, 12);
     renderEvents(popularEvents, popularEventsContainer);
@@ -585,9 +532,9 @@ function displayPopularEvents() {
 // Render events in a container
 function renderEvents(events, container) {
     if (!container) return;
-    
+
     container.innerHTML = '';
-    
+
     if (events.length === 0) {
         container.innerHTML = `
             <div style="grid-column: 1 / -1; text-align: center; padding: 2rem; color: #666;">
@@ -598,7 +545,7 @@ function renderEvents(events, container) {
         `;
         return;
     }
-    
+
     events.forEach(event => {
         const eventCard = createEventCard(event);
         container.appendChild(eventCard);
@@ -634,23 +581,18 @@ function createEventCard(event) {
 
 // Format date for display
 function formatDate(dateString) {
-    const options = { 
-        weekday: 'short', 
-        year: 'numeric', 
-        month: 'short', 
-        day: 'numeric' 
-    };
+    const options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
     return new Date(dateString).toLocaleDateString('en-US', options);
 }
 
 // Filter events based on search term
 function filterEvents(searchTerm) {
-    const filteredEvents = eventsData.filter(event => 
+    const filteredEvents = eventsData.filter(event =>
         event.title.toLowerCase().includes(searchTerm) ||
         event.category.toLowerCase().includes(searchTerm) ||
         event.location.toLowerCase().includes(searchTerm)
     );
-    
+
     renderEvents(filteredEvents.slice(0, 6), upcomingEventsContainer);
     renderEvents(filteredEvents.slice(6, 12), popularEventsContainer);
 }
@@ -659,7 +601,6 @@ function filterEvents(searchTerm) {
 function handleBooking(eventId) {
     const event = eventsData.find(e => e.id == eventId);
     if (event) {
-        // Redirect to event detail page using Home controller
         window.location.href = `/Home/EventDetail/${eventId}`;
     }
 }
@@ -667,20 +608,19 @@ function handleBooking(eventId) {
 // Handle newsletter subscription
 function handleNewsletterSubscription() {
     if (!newsletterEmail) return;
-    
+
     const email = newsletterEmail.value.trim();
-    
+
     if (!email) {
         alert('Please enter a valid email address.');
         return;
     }
-    
+
     if (!isValidEmail(email)) {
         alert('Please enter a valid email address.');
         return;
     }
-    
-    // Simulate subscription
+
     alert(`Thank you for subscribing with: ${email}\n\nYou'll receive updates about new events and exclusive offers!`);
     newsletterEmail.value = '';
 }
