@@ -11,3 +11,4 @@ namespace EventTicketingWebApp.Business.Interfaces
         Task<bool> GenerateTicketsAsync(Guid bookingId);
     }
 }
+

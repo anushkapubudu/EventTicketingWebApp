@@ -31,3 +31,4 @@ namespace EventTicketingWebApp.Repository.Interface
         Task<int> SaveChangesAsync();
     }
 }
+
