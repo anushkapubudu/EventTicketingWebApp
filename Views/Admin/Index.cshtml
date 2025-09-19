@@ -1,8 +1,9 @@
+@model EventTicketingWebApp.Models.DashboardViewModel
 @{
     ViewData["Title"] = "Admin Dashboard - ETicketing System";
 }
 
-<div class="container">
+<div class="container  page-container">
     <div class="dashboard-header">
         <h1>Admin Dashboard</h1>
         <p>Manage the entire ETicketing platform</p>
@@ -14,7 +15,7 @@
                 <i class="fas fa-users"></i>
             </div>
             <div class="stat-content">
-                <h3>0</h3>
+                <h3>@Model.TotalUsers</h3>
                 <p>Total Users</p>
             </div>
         </div>
@@ -23,7 +24,7 @@
                 <i class="fas fa-calendar-alt"></i>
             </div>
             <div class="stat-content">
-                <h3>0</h3>
+                <h3>@Model.TotalEvents</h3>
                 <p>Total Events</p>
             </div>
         </div>
@@ -32,7 +33,7 @@
                 <i class="fas fa-ticket-alt"></i>
             </div>
             <div class="stat-content">
-                <h3>0</h3>
+                <h3>@Model.TotalTickets</h3>
                 <p>Total Tickets</p>
             </div>
         </div>
@@ -41,7 +42,7 @@
                 <i class="fas fa-dollar-sign"></i>
             </div>
             <div class="stat-content">
-                <h3>$0</h3>
+                <h3>$@Model.PlatformRevenue.ToString("0.00")</h3>
                 <p>Platform Revenue</p>
             </div>
         </div>
@@ -62,6 +63,11 @@
             <h3>Reports</h3>
             <p>Generate platform analytics and reports</p>
             <a asp-action="Reports" class="btn btn-outline">View Reports</a>
+        </div>
+        <div class="action-card">
+            <h3>User Report</h3>
+            <p>View user analytics and statistics</p>
+            <a asp-action="UserReport" asp-controller="Admin" class="btn btn-primary">View User Report</a>
         </div>
     </div>
 
@@ -118,6 +124,9 @@
 </div>
 
 <style>
+.page-container {
+    margin-top: 100px; /* adjust until title is fully visible */
+}
 .dashboard-header {
     text-align: center;
     margin-bottom: 3rem;
