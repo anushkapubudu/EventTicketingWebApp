@@ -63,6 +63,7 @@ builder.Services.AddScoped<ITicketService, TicketService>();
 builder.Services.AddScoped<IVenueService, VenueService>();
 builder.Services.AddScoped<IPromoCodeService, PromoCodeService>();
 builder.Services.AddScoped<IPaymentRepository, PaymentRepository>();
+builder.Services.AddScoped<IOrganizerService, OrganizerService>();
 builder.Services.AddScoped<EventSeeder>();
 builder.Services.AddScoped<DataSeeder>();
 

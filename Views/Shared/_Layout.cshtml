@@ -24,10 +24,11 @@
                 var userRole = Context.Session.GetString("UserRole");
                 var isCustomer = !string.IsNullOrEmpty(userId) && userRole == "Customer";
                 var isAdmin = !string.IsNullOrEmpty(userId) && userRole == "Admin";
+                var isOrganizer = !string.IsNullOrEmpty(userId) && userRole == "Organizer";
                 var isAdminPage = Context.Request.Path.StartsWithSegments("/Admin");
             }
             
-            @if (!isAdminPage)
+            @if (!isAdminPage && !isOrganizer)
             {
                 <div class="nav-menu">
                     <a asp-area="" asp-controller="Home" asp-action="Index" class="nav-link active">Home</a>
@@ -62,8 +63,8 @@
         @RenderBody()
     </main>
 
-    <!-- Footer - Hidden on profile page and admin pages -->
-    @if (!Context.Request.Path.Value.Contains("/Customer/MyProfile") && !Context.Request.Path.StartsWithSegments("/Admin"))
+    <!-- Footer - Hidden on profile page, admin pages, event detail pages, and organizer pages -->
+    @if (!Context.Request.Path.Value.Contains("/Customer/MyProfile") && !Context.Request.Path.StartsWithSegments("/Admin") && !Context.Request.Path.Value.Contains("/EventDetail/") && !Context.Request.Path.StartsWithSegments("/Organizer"))
     {
     <footer class="footer">
         <div class="container">

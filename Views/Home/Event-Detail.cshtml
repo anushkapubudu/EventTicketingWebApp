@@ -55,33 +55,44 @@
                     <div class="ticket-categories">
                         <h3>Ticket Options</h3>
                         <div class="ticket-grid">
-                            <div class="ticket-category">
-                                <div class="ticket-title">
-                                    <h4>NORMAL</h4>
-                                </div>
-                                <div class="ticket-price">LKR @Model.NormalPrice.ToString("N2")</div>
-                                <div class="ticket-info">
-                                    <div class="remaining-seats">
-                                        <i class="fas fa-chair"></i>
-                                        <span>45 seats remaining</span>
+                            @if (Model.TicketTypes.Any())
+                            {
+                                @foreach (var ticketType in Model.TicketTypes)
+                                {
+                                    <div class="ticket-category">
+                                        <div class="ticket-title">
+                                            <h4>@ticketType.Name.ToUpper()</h4>
+                                        </div>
+                                        <div class="ticket-price">LKR @ticketType.Price.ToString("N2")</div>
+                                        <div class="ticket-info">
+                                            <div class="remaining-seats">
+                                                <i class="fas fa-chair"></i>
+                                                <span>@ticketType.AvailableQuantity seats remaining</span>
+                                            </div>
+                                        </div>
+                                        <button class="btn btn-primary buy-ticket-btn" 
+                                                data-category="@ticketType.Name.ToLower()" 
+                                                data-price="@ticketType.Price"
+                                                data-ticket-type-id="@ticketType.TicketTypeId">Buy Now</button>
                                     </div>
-                                </div>
-                                <button class="btn btn-primary buy-ticket-btn" data-category="normal" data-price="@Model.NormalPrice">Buy Now</button>
-                            </div>
-                            
-                            <div class="ticket-category">
-                                <div class="ticket-title">
-                                    <h4>VIP</h4>
-                                </div>
-                                <div class="ticket-price">LKR @Model.VipPrice.ToString("N2")</div>
-                                <div class="ticket-info">
-                                    <div class="remaining-seats">
-                                        <i class="fas fa-chair"></i>
-                                        <span>12 seats remaining</span>
+                                }
+                            }
+                            else
+                            {
+                                <div class="ticket-category">
+                                    <div class="ticket-title">
+                                        <h4>NO TICKETS AVAILABLE</h4>
                                     </div>
+                                    <div class="ticket-price">Contact Organizer</div>
+                                    <div class="ticket-info">
+                                        <div class="remaining-seats">
+                                            <i class="fas fa-info-circle"></i>
+                                            <span>No ticket types configured</span>
+                                        </div>
+                                    </div>
+                                    <button class="btn btn-secondary" disabled>Not Available</button>
                                 </div>
-                                <button class="btn btn-primary buy-ticket-btn" data-category="vip" data-price="@Model.VipPrice">Buy Now</button>
-                            </div>
+                            }
                         </div>
                     </div>
                 </div>
@@ -102,63 +113,42 @@
                         <h3>@Model.OrganizerName</h3>
                         <p>@Model.OrganizerDescription</p>
                         <div class="organizer-contact">
-                            <div class="contact-item">
-                                <i class="fas fa-envelope"></i>
-                                <span>@Model.OrganizerEmail</span>
-                            </div>
-                            <div class="contact-item">
-                                <i class="fas fa-phone"></i>
-                                <span>@Model.OrganizerPhone</span>
-                            </div>
-                            <div class="contact-item">
-                                <i class="fas fa-globe"></i>
-                                <span>@Model.OrganizerWebsite</span>
-                            </div>
+                            @if (!string.IsNullOrEmpty(Model.OrganizerEmail) && Model.OrganizerEmail != "Contact information not available")
+                            {
+                                <div class="contact-item">
+                                    <i class="fas fa-envelope"></i>
+                                    <span>@Model.OrganizerEmail</span>
+                                </div>
+                            }
+                            @if (!string.IsNullOrEmpty(Model.OrganizerPhone) && Model.OrganizerPhone != "Phone number not available")
+                            {
+                                <div class="contact-item">
+                                    <i class="fas fa-phone"></i>
+                                    <span>@Model.OrganizerPhone</span>
+                                </div>
+                            }
+                            @if (!string.IsNullOrEmpty(Model.OrganizerWebsite))
+                            {
+                                <div class="contact-item">
+                                    <i class="fas fa-globe"></i>
+                                    <span>@Model.OrganizerWebsite</span>
+                                </div>
+                            }
+                            @if ((string.IsNullOrEmpty(Model.OrganizerEmail) || Model.OrganizerEmail == "Contact information not available") && 
+                                 (string.IsNullOrEmpty(Model.OrganizerPhone) || Model.OrganizerPhone == "Phone number not available") && 
+                                 string.IsNullOrEmpty(Model.OrganizerWebsite))
+                            {
+                                <div class="contact-item">
+                                    <i class="fas fa-info-circle"></i>
+                                    <span>Contact information will be provided after booking</span>
+                                </div>
+                            }
                         </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Event Highlights -->
-        <section class="highlights-section">
-            <div class="section-header">
-                <h2>Event Highlights</h2>
-            </div>
-            <div class="highlights-grid">
-                <div class="highlight-item">
-                    <i class="fas fa-star"></i>
-                    <h4>Premium Experience</h4>
-                    <p>Enjoy a world-class event with top-notch production quality</p>
-                </div>
-                <div class="highlight-item">
-                    <i class="fas fa-users"></i>
-                    <h4>Social Gathering</h4>
-                    <p>Connect with like-minded people and share amazing moments</p>
-                </div>
-                <div class="highlight-item">
-                    <i class="fas fa-camera"></i>
-                    <h4>Photo Opportunities</h4>
-                    <p>Capture memories with professional photo setups</p>
-                </div>
-                <div class="highlight-item">
-                    <i class="fas fa-utensils"></i>
-                    <h4>Refreshments</h4>
-                    <p>Complimentary drinks and snacks for VIP ticket holders</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- Similar Events -->
-        <section class="similar-events-section">
-            <div class="section-header">
-                <h2>Similar Events</h2>
-                <a asp-controller="Event" asp-action="Index" class="view-all">View All Events <i class="fas fa-arrow-right"></i></a>
-            </div>
-            <div class="events-grid" id="similarEvents">
-                <!-- Similar events will be populated by JavaScript -->
-            </div>
-        </section>
     </div>
 </main>
 
