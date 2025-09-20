@@ -1,0 +1,342 @@
+@model EventTicketingWebApp.Data.Entities.PromotionalDiscount
+
+@{
+    ViewData["Title"] = "Promo Code Details";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <style>
+        .promo-details {
+            padding-top: 100px;
+            padding-bottom: 4rem;
+            background: linear-gradient(135deg, #f8f9ff 0%, #ffffff 100%);
+            min-height: calc(100vh - 100px);
+        }
+
+        .back-navigation {
+            margin-bottom: 1.5rem;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: #6366f1;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            background: white;
+            border: 2px solid rgba(99, 102, 241, 0.1);
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .back-btn:hover {
+            background: #6366f1;
+            color: white;
+            text-decoration: none;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.3);
+            border-color: #6366f1;
+        }
+
+        .back-btn i {
+            font-size: 1.1rem;
+        }
+
+        .details-container {
+            background: white;
+            border-radius: 24px;
+            padding: 3rem;
+            box-shadow: 0 12px 40px rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.08);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .details-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: linear-gradient(90deg, #6366f1, #8b5cf6, #ec4899);
+        }
+
+        .details-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .details-title {
+            font-size: 2.5rem;
+            color: #1e293b;
+            margin-bottom: 1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .details-title i {
+            color: #6366f1;
+            font-size: 2rem;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            border-radius: 16px;
+            font-weight: 600;
+            font-size: 1rem;
+            margin-top: 1rem;
+        }
+
+        .status-active {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+
+        .status-expired {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+        }
+
+        .status-upcoming {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .detail-card {
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 2rem;
+            border: 1px solid #e5e7eb;
+        }
+
+        .detail-label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        .detail-value {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .detail-description {
+            grid-column: 1 / -1;
+        }
+
+        .detail-description .detail-value {
+            font-size: 1.1rem;
+            font-weight: 500;
+            line-height: 1.6;
+        }
+
+        .value-highlight {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .actions-section {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            padding-top: 2rem;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .btn-action {
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1rem;
+        }
+
+        .btn-edit {
+            background: linear-gradient(135deg, #f97316, #f59e0b);
+            color: white;
+        }
+
+        .btn-delete {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+        }
+
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            color: white;
+            text-decoration: none;
+        }
+
+        @@media (max-width: 768px) {
+            .promo-details {
+                padding-top: 100px;
+            }
+
+            .details-container {
+                padding: 2rem;
+            }
+
+            .details-title {
+                font-size: 2rem;
+                gap: 0.75rem;
+            }
+
+            .details-title i {
+                font-size: 1.5rem;
+            }
+
+            .details-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            .actions-section {
+                flex-direction: column;
+            }
+
+            .btn-action {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+}
+
+<div class="promo-details">
+    <div class="container">
+        <!-- Back Navigation -->
+        <div class="back-navigation">
+            <a asp-action="PromoCodes" class="back-btn">
+                <i class="fas fa-arrow-left"></i>
+                Back to Promo Codes
+            </a>
+        </div>
+
+        <!-- Details Container -->
+        <div class="details-container">
+            <div class="details-header">
+                <h1 class="details-title">
+                    <i class="fas fa-tag"></i>
+                    @Model.PromoCode
+                </h1>
+                @{
+                    var isActive = DateTime.Now >= Model.ValidFrom && DateTime.Now <= Model.ValidTo;
+                    var isExpired = DateTime.Now > Model.ValidTo;
+                    var isUpcoming = DateTime.Now < Model.ValidFrom;
+                }
+                @if (isActive)
+                {
+                    <span class="status-badge status-active">
+                        <i class="fas fa-check-circle"></i>
+                        Active
+                    </span>
+                }
+                else if (isExpired)
+                {
+                    <span class="status-badge status-expired">
+                        <i class="fas fa-times-circle"></i>
+                        Expired
+                    </span>
+                }
+                else if (isUpcoming)
+                {
+                    <span class="status-badge status-upcoming">
+                        <i class="fas fa-clock"></i>
+                        Upcoming
+                    </span>
+                }
+            </div>
+
+            <div class="details-grid">
+                <div class="detail-card">
+                    <div class="detail-label">Discount Value</div>
+                    <div class="detail-value">
+                        <span class="value-highlight">
+                            <i class="fas fa-percentage"></i>
+                            LKR @Model.Value.ToString("N2")
+                        </span>
+                    </div>
+                </div>
+
+                <div class="detail-card">
+                    <div class="detail-label">Total Usage Limit</div>
+                    <div class="detail-value">@Model.TotalUsageLimit uses</div>
+                </div>
+
+                <div class="detail-card">
+                    <div class="detail-label">Per User Limit</div>
+                    <div class="detail-value">@Model.PerUserLimit uses per user</div>
+                </div>
+
+                <div class="detail-card">
+                    <div class="detail-label">Valid From</div>
+                    <div class="detail-value">@Model.ValidFrom.ToString("MMMM dd, yyyy 'at' h:mm tt")</div>
+                </div>
+
+                <div class="detail-card">
+                    <div class="detail-label">Valid To</div>
+                    <div class="detail-value">@Model.ValidTo.ToString("MMMM dd, yyyy 'at' h:mm tt")</div>
+                </div>
+
+                <div class="detail-card">
+                    <div class="detail-label">Created Date</div>
+                    <div class="detail-value">@Model.CreatedAt.ToString("MMMM dd, yyyy 'at' h:mm tt")</div>
+                </div>
+
+                <div class="detail-card">
+                    <div class="detail-label">Last Modified</div>
+                    <div class="detail-value">@(Model.ModifiedAt?.ToString("MMMM dd, yyyy 'at' h:mm tt") ?? "Never modified")</div>
+                </div>
+
+                <div class="detail-card detail-description">
+                    <div class="detail-label">Description</div>
+                    <div class="detail-value">@Model.Description</div>
+                </div>
+            </div>
+
+            <div class="actions-section">
+                <a asp-action="EditPromoCode" asp-route-id="@Model.DiscountId" class="btn-action btn-edit">
+                    <i class="fas fa-edit"></i>
+                    Edit Promo Code
+                </a>
+                <a asp-action="DeletePromoCode" asp-route-id="@Model.DiscountId" class="btn-action btn-delete">
+                    <i class="fas fa-trash"></i>
+                    Delete Promo Code
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

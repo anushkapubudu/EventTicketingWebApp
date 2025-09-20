@@ -1,282 +1,614 @@
 @model EventTicketingWebApp.Models.DashboardViewModel
 @{
-    ViewData["Title"] = "Admin Dashboard - EventTicket System";
+    ViewData["Title"] = "Admin Dashboard - ETicketing System";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@ViewData["Title"]</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-</head>
+@section Styles {
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
+        /* Enhanced Admin Dashboard Styles */
+        .admin-dashboard * {
             box-sizing: border-box;
         }
 
-        body {
+        .admin-dashboard {
+            padding-top: 120px;
+            padding-bottom: 4rem;
+            background: linear-gradient(135deg, #f0f2ff 0%, #e8ecff 50%, #ffffff 100%);
+            min-height: calc(100vh - 120px);
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f5f7fa;
-            color: #333;
-        }
+        }
 
-        /* Header */
-        .header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 1rem 2rem;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-            position: fixed;
+        .admin-header {
+            background: linear-gradient(135deg, #ffffff 0%, #f8faff 100%);
+            border-radius: 24px;
+            padding: 3rem;
+            margin-bottom: 3rem;
+            box-shadow: 0 20px 60px rgba(99, 102, 241, 0.08);
+            border: 1px solid rgba(99, 102, 241, 0.12);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .admin-header::before {
+            content: '';
+            position: absolute;
             top: 0;
             left: 0;
             right: 0;
-            z-index: 1000;
-            height: 70px;
+            height: 4px;
+            background: linear-gradient(90deg, #6366f1, #8b5cf6, #ec4899);
+        }
+
+        .admin-welcome h1 {
+            font-size: 2.8rem;
+            color: #1e293b;
+            margin-bottom: 0.75rem;
+            font-weight: 600;
             display: flex;
             align-items: center;
-            justify-content: space-between;
-        }
+            gap: 1.2rem;
+            letter-spacing: -0.02em;
+        }
 
-        .logo {
+        .admin-welcome h1 i {
+            color: #6366f1;
+            font-size: 2.4rem;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .admin-subtitle {
+            color: #64748b;
+            font-size: 1.2rem;
+            margin-bottom: 0;
+            font-weight: 500;
+            line-height: 1.6;
+        }
+
+        .admin-actions {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .btn-admin {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 16px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             display: flex;
             align-items: center;
-            gap: 0.5rem;
-            font-size: 1.5rem;
-            font-weight: bold;
-        }
+            gap: 0.75rem;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.3);
+        }
 
-            .logo i {
-                font-size: 2rem;
-            }
+        .btn-admin:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(99, 102, 241, 0.4);
+            color: white;
+            text-decoration: none;
+        }
 
-        .user-info {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-        }
+        .btn-admin i {
+            font-size: 1.2rem;
+            color: white;
+            text-decoration: none;
+        }
 
-        .user-avatar {
-            width: 40px;
-            height: 40px;
-            background: rgba(255,255,255,0.2);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
+        /* Enhanced Stats Grid */
+        .stats-grid {
+            display: grid !important;
+            grid-template-columns: repeat(4, 1fr) !important;
+            gap: 2rem !important;
+            margin-bottom: 4rem !important;
+        }
 
-        /* Layout Container */
-        .container {
-            display: flex;
-            margin-top: 70px;
-            min-height: calc(100vh - 70px);
-        }
+        .stat-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8faff 100%);
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: 0 10px 40px rgba(99, 102, 241, 0.08);
+            border: 1px solid rgba(99, 102, 241, 0.12);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
 
-        /* Sidebar */
-        .sidebar {
-            width: 260px;
-            background: white;
-            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
-            padding: 2rem 0;
-            position: fixed;
-            height: calc(100vh - 70px);
-            overflow-y: auto;
-        }
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #6366f1, #8b5cf6);
+        }
 
-        .sidebar-menu {
-            list-style: none;
-        }
+        .stat-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 60px rgba(99, 102, 241, 0.15);
+        }
 
-        .menu-item {
-            margin: 0.5rem 0;
-        }
+        .stat-card.primary::before {
+            background: linear-gradient(90deg, #3b82f6, #1d4ed8);
+        }
 
-        .menu-link {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            padding: 1rem 2rem;
-            color: #666;
-            text-decoration: none;
-            transition: all 0.3s ease;
-            border-right: 3px solid transparent;
-        }
+        .stat-card.success::before {
+            background: linear-gradient(90deg, #10b981, #059669);
+        }
 
-            .menu-link:hover,
-            .menu-link.active {
-                background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
-                color: #667eea;
-                border-right-color: #667eea;
-            }
+        .stat-card.info::before {
+            background: linear-gradient(90deg, #06b6d4, #0891b2);
+        }
 
-            .menu-link i {
-                width: 20px;
-                text-align: center;
-            }
+        .stat-card.warning::before {
+            background: linear-gradient(90deg, #f59e0b, #d97706);
+        }
 
-        /* Main Content */
-        .main-content {
-            margin-left: 260px;
-            flex: 1;
-            padding: 2rem;
-        }
-
-        .page-title {
-            font-size: 2.5rem;
-            color: #333;
-            margin-bottom: 2rem;
-            font-weight: 300;
-        }
-
-        /* Stats Cards */
-        .stats-row {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 2rem;
-            margin-bottom: 3rem;
-        }
-
-        .stat-card {
-            background: white;
-            padding: 2rem;
-            border-radius: 15px;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
-            display: flex;
-            align-items: center;
-            gap: 1.5rem;
-            transition: transform 0.3s ease;
-        }
-
-            .stat-card:hover {
-                transform: translateY(-5px);
-            }
-
-        .stat-icon {
-            width: 60px;
-            height: 60px;
-            border-radius: 15px;
+        .stat-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 20px;
             display: flex;
             align-items: center;
             justify-content: center;
+            margin-bottom: 1.5rem;
+            font-size: 2rem;
+            color: white;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        }
+
+        .stat-card.primary .stat-icon {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+        }
+
+        .stat-card.success .stat-icon {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+
+        .stat-card.info .stat-icon {
+            background: linear-gradient(135deg, #06b6d4, #0891b2);
+        }
+
+        .stat-card.warning .stat-icon {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+        }
+
+        .stat-content h3 {
+            font-size: 1rem;
+            color: #64748b;
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-value {
+            font-size: 2.8rem;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 0;
+            display: block;
+            line-height: 1;
+        }
+
+        .stat-value.revenue-value {
+            font-size: 2.2rem !important;
+        }
+
+        /* Enhanced Reports Section */
+        .reports-section {
+            margin-bottom: 4rem;
+        }
+
+        .reports-grid {
+            display: grid !important;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)) !important;
+            gap: 2rem !important;
+        }
+
+        .report-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8faff 100%);
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: 0 10px 40px rgba(99, 102, 241, 0.08);
+            border: 1px solid rgba(99, 102, 241, 0.12);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .report-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #6366f1, #8b5cf6);
+        }
+
+        .report-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 60px rgba(99, 102, 241, 0.15);
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .report-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 2rem;
+            font-size: 2rem;
             color: white;
-            font-size: 1.5rem;
-        }
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        }
 
-            .stat-icon.events {
-                background: linear-gradient(135deg, #667eea, #764ba2);
-            }
+        .report-title {
+            font-size: 1.4rem;
+            color: #1e293b;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
 
-            .stat-icon.venues {
-                background: linear-gradient(135deg, #f093fb, #f5576c);
-            }
+        .report-description {
+            color: #64748b;
+            font-size: 1rem;
+            line-height: 1.6;
+            font-weight: 500;
+        }
 
-            .stat-icon.users {
-                background: linear-gradient(135deg, #4facfe, #00f2fe);
-            }
+        /* Enhanced Quick Actions */
+        .quick-actions-section {
+            margin-bottom: 4rem;
+        }
 
-        .stat-content h3 {
-            font-size: 2rem;
-            color: #333;
-            margin: 0;
-            font-weight: bold;
-        }
+        .quick-actions-grid {
+            display: grid !important;
+            grid-template-columns: repeat(4, 1fr) !important;
+            gap: 1.5rem !important;
+        }
 
-        .stat-content p {
-            color: #666;
-            margin: 0;
-            font-size: 0.95rem;
-        }
+        .action-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8faff 100%);
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: 0 10px 40px rgba(99, 102, 241, 0.08);
+            border: 1px solid rgba(99, 102, 241, 0.12);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
 
-        .badge {
-            background: #e74c3c;
+        .action-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #6366f1, #8b5cf6);
+        }
+
+        .action-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 60px rgba(99, 102, 241, 0.15);
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .action-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 2rem;
+            font-size: 2rem;
             color: white;
-            font-size: 0.75rem;
-            padding: 0.25rem 0.5rem;
-            border-radius: 12px;
-            margin-left: 0.5rem;
-        }
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        }
 
-        /* Recent Events Table */
-        .table-section {
-            background: white;
-            border-radius: 15px;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
-            margin-bottom: 2rem;
-            overflow: hidden;
-        }
+        .action-title {
+            font-size: 1.4rem;
+            color: #1e293b;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
 
-        .table-header {
-            padding: 1.5rem 2rem;
-            border-bottom: 1px solid #eee;
+        .action-description {
+            color: #64748b;
+            font-size: 1rem;
+            line-height: 1.6;
+            font-weight: 500;
+        }
+
+        /* Section Headers */
+        .section-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-        }
+            margin-bottom: 2.5rem;
+        }
 
-            .table-header h3 {
-                color: #333;
-                font-size: 1.3rem;
-            }
+        .section-header h2 {
+            font-size: 2.2rem;
+            color: #1e293b;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            letter-spacing: -0.02em;
+        }
 
-        .table {
-            width: 100%;
-            border-collapse: collapse;
-        }
+        .section-header h2 i {
+            color: #6366f1;
+            font-size: 2rem;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
 
-            .table th,
-            .table td {
-                padding: 1rem 2rem;
-                text-align: left;
-                border-bottom: 1px solid #f0f0f0;
-            }
+        /* Responsive Design */
+        @@media (max-width: 1200px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr) !important;
+            }
+        }
 
-            .table th {
-                background: #f8f9fa;
-                font-weight: 600;
-                color: #666;
-                font-size: 0.9rem;
-                text-transform: uppercase;
-                letter-spacing: 0.5px;
-            }
+        @@media (max-width: 768px) {
+            .admin-dashboard {
+                padding-top: 100px;
+            }
 
-            .table td {
-                color: #333;
-            }
+            .admin-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 2rem;
+                padding: 2rem;
+            }
 
-        .status-badge {
-            padding: 0.25rem 0.75rem;
-            border-radius: 20px;
-            font-size: 0.8rem;
-            font-weight: 500;
-        }
+            .admin-welcome h1 {
+                font-size: 2.2rem;
+            }
 
-        .status-active {
-            background: #d4edda;
-            color: #155724;
-        }
+            .admin-actions {
+                flex-direction: row;
+                justify-content: center;
+            }
 
-        .status-pending {
-            background: #fff3cd;
-            color: #856404;
-        }
+            .stats-grid {
+                grid-template-columns: 1fr !important;
+                gap: 1.5rem !important;
+            }
 
-        .status-completed {
-            background: #d1ecf1;
-            color: #0c5460;
-        }
+            .stat-card {
+                padding: 2rem;
+            }
 
-        /* Quick Actions */
-        .quick-actions {
-            display: flex;
-            gap: 1rem;
-            margin-top: 2rem;
-        }
+            .stat-value {
+                font-size: 2.4rem;
+            }
 
-        .btn {
-            padding: 1rem 2rem;
-            border: none;
+            .stat-value.revenue-value {
+                font-size: 2rem !important;
+            }
+
+            .quick-actions-grid {
+                grid-template-columns: repeat(2, 1fr) !important;
+            }
+            
+            .reports-grid {
+                grid-template-columns: 1fr !important;
+            }
+
+            .section-header h2 {
+                font-size: 1.8rem;
+            }
+        }
+
+        @@media (max-width: 480px) {
+            .admin-header {
+                padding: 1.5rem;
+            }
+
+            .admin-welcome h1 {
+                font-size: 1.8rem;
+            }
+
+            .stat-card,
+            .action-card,
+            .report-card {
+                padding: 1.5rem;
+            }
+
+            .stat-value {
+                font-size: 2rem;
+            }
+
+            .stat-value.revenue-value {
+                font-size: 1.8rem !important;
+            }
+            
+            .quick-actions-grid {
+                grid-template-columns: 1fr !important;
+            }
+        }
+    </style>
+}
+
+<div class="admin-dashboard">
+    <div class="container">
+        <!-- Admin Header -->
+        <div class="admin-header">
+            <div class="admin-welcome">
+                <h1>
+                    <i class="fas fa-tachometer-alt"></i>
+                    Admin Dashboard
+                </h1>
+                <p class="admin-subtitle">Welcome to the ETicketing administration panel.</p>
+            </div>
+            <div class="admin-actions">
+                <a asp-action="Events" class="btn-admin">
+                    <i class="fas fa-calendar-plus"></i>
+                    Manage Events
+                </a>
+            </div>
+        </div>
+
+        <!-- Statistics Grid -->
+        <div class="stats-grid">
+            <div class="stat-card primary">
+                <div class="stat-icon">
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>Total Events</h3>
+                    <span class="stat-value">@Model.TotalEvents</span>
+                </div>
+            </div>
+
+            <div class="stat-card success">
+                <div class="stat-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>Total Users</h3>
+                    <span class="stat-value">@Model.TotalUsers</span>
+                </div>
+            </div>
+
+            <div class="stat-card info">
+                <div class="stat-icon">
+                    <i class="fas fa-ticket-alt"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>Total Tickets</h3>
+                    <span class="stat-value">@Model.TotalTickets</span>
+                </div>
+            </div>
+
+            <div class="stat-card warning">
+                <div class="stat-icon">
+                    <i class="fas fa-dollar-sign"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>Platform Revenue</h3>
+                    <span class="stat-value revenue-value">LKR @Model.PlatformRevenue.ToString("N0")</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions-section">
+            <div class="section-header">
+                <h2>
+                    <i class="fas fa-bolt"></i>
+                    Quick Actions
+                </h2>
+            </div>
+            <div class="quick-actions-grid">
+                <a asp-action="Events" class="action-card">
+                    <div class="action-icon">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <div class="action-title">Manage Events</div>
+                    <div class="action-description">Create, edit, and manage all events on the platform</div>
+                </a>
+
+                <a asp-action="Users" class="action-card">
+                    <div class="action-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="action-title">Manage Users</div>
+                    <div class="action-description">View and manage user accounts and permissions</div>
+                </a>
+
+                <a asp-action="Venues" class="action-card">
+                    <div class="action-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <div class="action-title">Venue Management</div>
+                    <div class="action-description">Manage event venues, locations, and capacity settings</div>
+                </a>
+
+                <a asp-action="PromoCodes" class="action-card">
+                    <div class="action-icon">
+                        <i class="fas fa-tags"></i>
+                    </div>
+                    <div class="action-title">Manage Promo Codes</div>
+                    <div class="action-description">Create and manage promotional discount codes for events</div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Reports Section -->
+        <div class="reports-section">
+            <div class="section-header">
+                <h2>
+                    <i class="fas fa-chart-line"></i>
+                    Reports & Analytics
+                </h2>
+            </div>
+            <div class="reports-grid">
+                <a asp-action="SalesReport" class="report-card">
+                    <div class="report-icon">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <div class="report-title">Sales Reports</div>
+                    <div class="report-description">View detailed ticket sales and revenue analytics</div>
+                </a>
+
+                <a asp-action="UserReport" class="report-card">
+                    <div class="report-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="report-title">User Reports</div>
+                    <div class="report-description">Generate detailed reports on user activity</div>
+                </a>
+
+                <a asp-action="EventReport" class="report-card">
+                    <div class="report-icon">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <div class="report-title">Event Report</div>
+                    <div class="report-description">View comprehensive event analytics and performance metrics</div>
+                </a>
+            </div>
+        </div>
+
+    </div>
+</div>

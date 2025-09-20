@@ -4172,3 +4172,27 @@ main[role="main"] {
     }
 }
 
+/* Admin Navigation Styles */
+.admin-nav-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+/* Admin page specific header adjustments */
+.admin-page .header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.admin-page .nav-brand {
+    color: white;
+}
+
+.admin-page .nav-brand i {
+    color: white;
+}
+
+.admin-page .nav-brand span {
+    color: white;
+}
+
