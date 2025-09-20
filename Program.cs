@@ -4,6 +4,10 @@ using EventTicketingWebApp.Business.Interfaces;
 using EventTicketingWebApp.Business.Services;
 using EventTicketingWebApp.Middleware;
 using EventTicketingWebApp.Models;
+using EventTicketingWebApp.Repository;
+using EventTicketingWebApp.Services;
+using EventTicketingWebApp.Services.Interfaces;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,6 +20,8 @@ builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 // Add custom authentication service
 builder.Services.AddScoped<IAuthService, AuthService>();
 
+builder.Services.AddScoped<IOrganizerRepository, OrganizerRepository>();
+builder.Services.AddScoped<IOrganizerService, OrganizerService>();
 // Add session support
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
