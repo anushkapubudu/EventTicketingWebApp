@@ -8,7 +8,7 @@ namespace EventTicketingWebApp.Business.Interfaces
         Task<IEnumerable<Booking>> GetAllBookingsAsync();
 
         // Get a single booking by Guid
-        Task<Booking> GetBookingByIdAsync(Guid id);
+        Task<Booking?> GetBookingByIdAsync(Guid id);
 
         // Create a new booking
         Task<Booking> CreateBookingAsync(Booking booking);

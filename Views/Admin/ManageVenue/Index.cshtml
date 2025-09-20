@@ -1,0 +1,808 @@
+@model IEnumerable<EventTicketingWebApp.Data.Entities.EventVenue>
+
+@{
+    ViewData["Title"] = "Manage Venues";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <style>
+        .venue-management {
+            padding-top: 100px;
+            padding-bottom: 4rem;
+            background: linear-gradient(135deg, #f8f9ff 0%, #ffffff 100%);
+            min-height: calc(100vh - 100px);
+        }
+
+        /* Unified Header Card */
+        .unified-header-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9ff 100%);
+            border-radius: 24px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 12px 40px rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.08);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .unified-header-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: linear-gradient(90deg, #6366f1, #8b5cf6, #ec4899);
+        }
+
+        /* Header Rows */
+        .header-top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            gap: 2rem;
+        }
+
+        .header-middle-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            gap: 2rem;
+        }
+
+        .header-bottom-row {
+            margin-bottom: 0;
+        }
+
+        /* Back Navigation */
+        .back-navigation {
+            flex-shrink: 0;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: #6366f1;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            background: white;
+            border: 2px solid rgba(99, 102, 241, 0.1);
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .back-btn:hover {
+            background: #6366f1;
+            color: white;
+            text-decoration: none;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.3);
+            border-color: #6366f1;
+        }
+
+        .back-btn i {
+            font-size: 1.1rem;
+        }
+
+        /* Breadcrumb Navigation */
+        .breadcrumb-nav {
+            flex: 1;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .breadcrumb {
+            background: white;
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            margin: 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border: 1px solid rgba(99, 102, 241, 0.05);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .breadcrumb-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .breadcrumb-item a {
+            color: #6366f1;
+            text-decoration: none;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: color 0.3s ease;
+        }
+
+        .breadcrumb-item a:hover {
+            color: #4f46e5;
+            text-decoration: none;
+        }
+
+        .breadcrumb-item.active {
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        .breadcrumb-item:not(:last-child)::after {
+            content: '/';
+            color: #d1d5db;
+            margin-left: 0.5rem;
+        }
+
+        /* Title Section */
+        .title-section {
+            flex: 1;
+        }
+
+        .page-title {
+            font-size: 2.8rem;
+            color: #1e293b;
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+            letter-spacing: -0.02em;
+        }
+
+        .page-title i {
+            color: #6366f1;
+            font-size: 2.4rem;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .page-description {
+            color: #64748b;
+            font-size: 1.15rem;
+            margin-bottom: 0;
+            line-height: 1.6;
+        }
+
+        /* Add Button Section */
+        .add-button-section {
+            flex-shrink: 0;
+        }
+
+        .btn-create-venue {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 16px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.3);
+            white-space: nowrap;
+        }
+
+        .btn-create-venue:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(99, 102, 241, 0.4);
+            color: white;
+            text-decoration: none;
+        }
+
+        /* Search Section */
+        .search-section {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.05);
+            border: 1px solid rgba(99, 102, 241, 0.05);
+        }
+
+        .search-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .search-input-group {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            color: #6366f1;
+            font-size: 1.1rem;
+            z-index: 2;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 1rem 1rem 1rem 3rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 16px;
+            font-size: 1rem;
+            background: #f8fafc;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: #6366f1;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .clear-search-btn {
+            position: absolute;
+            right: 1rem;
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 2;
+        }
+
+        .clear-search-btn:hover {
+            background: #dc2626;
+            transform: scale(1.1);
+        }
+
+        .search-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #64748b;
+            font-size: 0.95rem;
+        }
+
+        .search-stats span {
+            font-weight: 500;
+        }
+
+        .venues-table-container {
+            background: white;
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            border: 1px solid rgba(99, 102, 241, 0.05);
+            margin-bottom: 3rem;
+            overflow-x: auto;
+        }
+
+        .venues-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 1rem;
+        }
+
+        .venues-table thead {
+            background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+            border-radius: 16px 16px 0 0;
+        }
+
+        .venues-table th {
+            padding: 1.5rem 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: #374151;
+            border-bottom: 2px solid #e5e7eb;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .venues-table td {
+            padding: 1.5rem 1rem;
+            border-bottom: 1px solid #f3f4f6;
+            vertical-align: middle;
+        }
+
+        .venues-table tbody tr {
+            transition: all 0.2s ease;
+        }
+
+        .venues-table tbody tr:hover {
+            background-color: #f8fafc;
+            box-shadow: 0 2px 8px rgba(99, 102, 241, 0.1);
+        }
+
+        .venue-name-cell {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .venue-name-cell i {
+            color: #6366f1;
+            font-size: 1.1rem;
+        }
+
+        .venue-name-cell strong {
+            color: #1e293b;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .capacity-badge {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 12px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .contact-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #64748b;
+        }
+
+        .contact-info i {
+            color: #10b981;
+        }
+
+        .no-contact {
+            color: #9ca3af;
+            font-style: italic;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .venue-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            padding: 0.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            min-width: 36px;
+        }
+
+        .btn-view {
+            background: linear-gradient(135deg, #06b6d4, #3b82f6);
+            color: white;
+        }
+
+        .btn-edit {
+            background: linear-gradient(135deg, #f97316, #f59e0b);
+            color: white;
+        }
+
+        .btn-delete {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+        }
+
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            color: white;
+            text-decoration: none;
+        }
+
+        .no-venues {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            border: 1px solid rgba(99, 102, 241, 0.05);
+        }
+
+        .no-venues i {
+            font-size: 4rem;
+            color: #6366f1;
+            margin-bottom: 1.5rem;
+        }
+
+        .no-venues h3 {
+            font-size: 1.5rem;
+            color: #1e293b;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .no-venues p {
+            color: #64748b;
+            font-size: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        @@media (max-width: 768px) {
+            .venue-management {
+                padding-top: 100px;
+            }
+
+            .unified-header-card {
+                padding: 2rem;
+            }
+
+            .header-top-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .header-middle-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1.5rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .breadcrumb-nav {
+                justify-content: flex-start;
+                width: 100%;
+            }
+
+            .back-btn {
+                padding: 0.625rem 1.25rem;
+                font-size: 0.95rem;
+            }
+
+            .page-title {
+                font-size: 2.2rem;
+                gap: 0.8rem;
+            }
+
+            .page-title i {
+                font-size: 1.8rem;
+            }
+
+            .page-description {
+                font-size: 1rem;
+            }
+
+            .btn-create-venue {
+                width: 100%;
+                justify-content: center;
+                padding: 1rem 1.5rem;
+            }
+
+            .search-section {
+                padding: 1.5rem;
+            }
+
+            .search-input {
+                padding: 0.875rem 0.875rem 0.875rem 2.5rem;
+                font-size: 0.95rem;
+            }
+
+            .search-stats {
+                font-size: 0.9rem;
+            }
+
+            .venues-table-container {
+                padding: 1rem;
+                overflow-x: auto;
+            }
+
+            .venues-table {
+                min-width: 600px;
+            }
+
+            .venues-table th,
+            .venues-table td {
+                padding: 1rem 0.5rem;
+                font-size: 0.9rem;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+                gap: 0.25rem;
+            }
+
+            .btn-action {
+                width: 32px;
+                height: 32px;
+                min-width: 32px;
+            }
+        }
+    </style>
+}
+
+<div class="venue-management">
+    <div class="container">
+        <!-- Success/Error Messages -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle"></i>
+                @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="fas fa-exclamation-circle"></i>
+                @TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <!-- Unified Header Card -->
+        <div class="unified-header-card">
+            <!-- Top Row: Back Button and Breadcrumb -->
+            <div class="header-top-row">
+                <div class="back-navigation">
+                    <a asp-controller="Admin" asp-action="Index" class="back-btn">
+                        <i class="fas fa-arrow-left"></i>
+                        Back to Dashboard
+                    </a>
+                </div>
+                <nav class="breadcrumb-nav" aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item">
+                            <a asp-controller="Admin" asp-action="Index">
+                                <i class="fas fa-home"></i>
+                                Dashboard
+                            </a>
+                        </li>
+                        <li class="breadcrumb-item active" aria-current="page">
+                            <i class="fas fa-map-marker-alt"></i>
+                            Venue Management
+                        </li>
+                    </ol>
+                </nav>
+            </div>
+
+            <!-- Middle Row: Title and Add Button -->
+            <div class="header-middle-row">
+                <div class="title-section">
+                    <h1 class="page-title">
+                        <i class="fas fa-map-marker-alt"></i>
+                        Venue Management
+                    </h1>
+                    <p class="page-description">Create, edit, and manage event venues and locations for your events</p>
+                </div>
+                <div class="add-button-section">
+                    <a asp-action="CreateVenue" class="btn-create-venue">
+                        <i class="fas fa-plus"></i>
+                        Add New Venue
+                    </a>
+                </div>
+            </div>
+
+            <!-- Bottom Row: Search Bar -->
+            <div class="header-bottom-row">
+                <div class="search-section">
+                    <div class="search-container">
+                        <div class="search-input-group">
+                            <i class="fas fa-search search-icon"></i>
+                            <input type="text" id="venueSearch" class="search-input" placeholder="Search venues by name, address, or contact info..." />
+                            <button type="button" id="clearSearch" class="clear-search-btn" style="display: none;">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        <div class="search-stats">
+                            <span id="searchResults">Showing all venues</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Venues Table -->
+        @if (Model != null && Model.Any())
+        {
+            <div class="venues-table-container">
+                <table class="venues-table">
+                    <thead>
+                        <tr>
+                            <th>Venue Name</th>
+                            <th>Address</th>
+                            <th>Capacity</th>
+                            <th>Contact Info</th>
+                            <th>Created Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var venue in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="venue-name-cell">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                        <strong>@venue.Name</strong>
+                                    </div>
+                                </td>
+                                <td>@venue.Address</td>
+                                <td>
+                                    <span class="capacity-badge">
+                                        <i class="fas fa-users"></i>
+                                        @venue.Capacity
+                                    </span>
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(venue.ContactInfo))
+                                    {
+                                        <span class="contact-info">
+                                            <i class="fas fa-phone"></i>
+                                            @venue.ContactInfo
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="no-contact">No contact info</span>
+                                    }
+                                </td>
+                                <td>@venue.CreatedAt.ToString("MMM dd, yyyy")</td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <a asp-action="Details" asp-route-id="@venue.VenueId" class="btn-action btn-view" title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a asp-action="Edit" asp-route-id="@venue.VenueId" class="btn-action btn-edit" title="Edit Venue">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a asp-action="Delete" asp-route-id="@venue.VenueId" class="btn-action btn-delete" title="Delete Venue">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                        <!-- No results row (hidden by default) -->
+                        <tr id="noResultsRow" style="display: none;">
+                            <td colspan="6" style="text-align: center; padding: 3rem 1rem; color: #64748b;">
+                                <div style="display: flex; flex-direction: column; align-items: center; gap: 1rem;">
+                                    <i class="fas fa-search" style="font-size: 2rem; color: #d1d5db;"></i>
+                                    <div>
+                                        <h4 style="margin: 0; color: #374151;">No venues found</h4>
+                                        <p style="margin: 0.5rem 0 0 0; font-size: 0.95rem;">Try adjusting your search terms</p>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="no-venues">
+                <i class="fas fa-map-marker-alt"></i>
+                <h3>No Venues Found</h3>
+                <p>Get started by creating your first event venue.</p>
+            </div>
+        }
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('venueSearch');
+    const clearSearchBtn = document.getElementById('clearSearch');
+    const searchResults = document.getElementById('searchResults');
+    const tableRows = document.querySelectorAll('.venues-table tbody tr:not(#noResultsRow)');
+    const noResultsRow = document.getElementById('noResultsRow');
+    const totalVenues = tableRows.length;
+
+    // Search functionality
+    function performSearch() {
+        const searchTerm = searchInput.value.toLowerCase().trim();
+        let visibleCount = 0;
+
+        tableRows.forEach(row => {
+            const venueName = row.querySelector('.venue-name-cell strong').textContent.toLowerCase();
+            const address = row.cells[1].textContent.toLowerCase();
+            const contactInfo = row.cells[3].textContent.toLowerCase();
+            
+            const isMatch = venueName.includes(searchTerm) || 
+                           address.includes(searchTerm) || 
+                           contactInfo.includes(searchTerm);
+
+            if (isMatch) {
+                row.style.display = '';
+                visibleCount++;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+
+        // Show/hide no results row
+        if (searchTerm !== '' && visibleCount === 0) {
+            noResultsRow.style.display = '';
+        } else {
+            noResultsRow.style.display = 'none';
+        }
+
+        // Update search results text
+        if (searchTerm === '') {
+            searchResults.textContent = `Showing all ${totalVenues} venues`;
+            searchResults.style.color = '#64748b';
+        } else if (visibleCount === 0) {
+            searchResults.textContent = `No venues found matching "${searchTerm}"`;
+            searchResults.style.color = '#ef4444';
+        } else {
+            searchResults.textContent = `Showing ${visibleCount} of ${totalVenues} venues`;
+            searchResults.style.color = '#64748b';
+        }
+
+        // Show/hide clear button
+        if (searchTerm !== '') {
+            clearSearchBtn.style.display = 'flex';
+        } else {
+            clearSearchBtn.style.display = 'none';
+        }
+    }
+
+    // Event listeners
+    searchInput.addEventListener('input', performSearch);
+    searchInput.addEventListener('keyup', function(e) {
+        if (e.key === 'Escape') {
+            clearSearch();
+        }
+    });
+
+    clearSearchBtn.addEventListener('click', clearSearch);
+
+    function clearSearch() {
+        searchInput.value = '';
+        performSearch();
+        searchInput.focus();
+    }
+
+    // Initialize search results text
+    searchResults.textContent = `Showing all ${totalVenues} venues`;
+
+    // Add keyboard shortcuts
+    document.addEventListener('keydown', function(e) {
+        // Ctrl/Cmd + K to focus search
+        if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+            e.preventDefault();
+            searchInput.focus();
+        }
+    });
+});
+</script>

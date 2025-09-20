@@ -1,0 +1,973 @@
+@model EventTicketingWebApp.Models.CheckoutViewModel
+@{
+    ViewData["Title"] = "Checkout";
+}
+
+<!-- Main Content -->
+<main class="main-content event-detail-main">
+    <div class="container">
+
+        <div class="checkout-layout">
+            <!-- Left Column - Order Details -->
+            <div class="checkout-left">
+                <!-- Event Summary Card -->
+                <div class="checkout-card">
+                <div class="card-header">
+                        <h3><i class="fas fa-ticket-alt"></i> Event Details</h3>
+                    </div>
+                    <div class="card-content">
+                        <div class="event-summary">
+                            <div class="event-image">
+                                <i class="fas fa-calendar-alt"></i>
+                            </div>
+                            <div class="event-info">
+                                <h4>@Model.EventTitle</h4>
+                                <div class="event-details">
+                                    <div class="detail-item">
+                                        <i class="fas fa-calendar"></i>
+                                        <span>@Model.EventDate</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                        <span>@Model.EventVenue</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <i class="fas fa-ticket-alt"></i>
+                                        <span>@Model.TicketTypeName x @Model.Quantity</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <i class="fas fa-tag"></i>
+                                        <span>LKR @Model.BasePrice.ToString("F2") each</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <i class="fas fa-ticket-alt"></i>
+                                        <span>Available: @Model.AvailableQuantity tickets</span>
+                                    </div>
+                                </div>
+                </div>
+                        </div>
+
+                        <!-- Quantity Selector -->
+                        <div class="quantity-section">
+                            <label for="quantity">Quantity</label>
+                            <div class="quantity-selector">
+                                <button type="button" class="qty-btn" id="qty-minus">-</button>
+                                <input type="number" id="quantity" value="@Model.Quantity" min="1" max="@Model.AvailableQuantity">
+                                <button type="button" class="qty-btn" id="qty-plus">+</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+                <!-- Customer Information Card -->
+                <div class="checkout-card">
+                <div class="card-header">
+                        <h3><i class="fas fa-user"></i> Customer Information</h3>
+                    </div>
+                    <div class="card-content">
+                        <div class="customer-info">
+                            <div class="info-row">
+                                <div class="info-item">
+                                    <label>Name</label>
+                                    <span>@Model.CustomerFirstName @Model.CustomerLastName</span>
+                                </div>
+                                <div class="info-item">
+                                    <label>Email</label>
+                                    <span>@Model.CustomerEmail</span>
+                                </div>
+                            </div>
+                            <div class="info-row">
+                                <div class="info-item">
+                                    <label>Phone</label>
+                                    <span>@(string.IsNullOrEmpty(Model.CustomerPhone) ? "Not provided" : Model.CustomerPhone)</span>
+                                </div>
+                                <div class="info-item">
+                                    <label>Member Since</label>
+                                    <span>January 2024</span>
+                                </div>
+                </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right Column - Order Summary -->
+            <div class="checkout-right">
+                <div class="order-summary-card">
+                <div class="card-header">
+                        <h3><i class="fas fa-receipt"></i> Order Summary</h3>
+                    </div>
+                    <div class="card-content">
+                        <!-- Discounts & Promotions Section -->
+                        <div class="discounts-section">
+                            <h4><i class="fas fa-percentage"></i> Apply Discounts</h4>
+                            
+                            <!-- Loyalty Points Section -->
+                            <div class="discount-input-group">
+                                <label for="loyaltyPointsInput">Loyalty Points (Available: @Model.LoyaltyPointsBalance) - 2 points = 1 LKR</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" id="loyaltyPointsInput" 
+                                           placeholder="Enter points to use" min="0" max="@Model.LoyaltyPointsBalance" value="0">
+                                    <button class="btn btn-outline-primary" type="button" id="applyLoyaltyPoints">
+                                        Apply
+                                    </button>
+                </div>
+                                <div id="loyaltyMessage" class="discount-message"></div>
+            </div>
+
+                            <!-- Promo Code Section -->
+                            <div class="discount-input-group">
+                                <label for="promoCode">Promo Code</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="promoCode" placeholder="PROMO CODE" value="">
+                                    <button class="btn btn-outline-primary" type="button" id="applyPromo">
+                                        Apply
+                                    </button>
+                </div>
+                                <div id="promoMessage" class="discount-message"></div>
+                            </div>
+                        </div>
+
+                        <div class="summary-divider"></div>
+
+                        <div class="summary-details">
+                            <div class="summary-row">
+                                <span>Subtotal</span>
+                                <span id="subtotal">LKR @Model.Subtotal.ToString("F2")</span>
+                            </div>
+                            <div class="summary-row discount">
+                                <span>Loyalty Discount</span>
+                                <span id="loyaltyDiscount">-LKR 0.00</span>
+                        </div>
+                            <div class="summary-row discount">
+                                <span>Promo Discount</span>
+                                <span id="promoDiscount">-LKR 0.00</span>
+                    </div>
+                            <div class="summary-divider"></div>
+                            <div class="summary-row total">
+                                <span>Total Amount</span>
+                                <span id="totalAmount">LKR @Model.TotalAmount.ToString("F2")</span>
+                            </div>
+                        </div>
+                        
+                        <button class="btn btn-primary btn-lg w-100 mt-4" id="proceedToPay" disabled>
+                            Proceed to Payment
+                        </button>
+                        
+                        <div class="payment-security">
+                            <i class="fas fa-shield-alt"></i>
+                            <span>Your payments are secured</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<style>
+/* Ensure proper spacing for Checkout page */
+.event-detail-main {
+    padding-bottom: 2rem !important;
+    margin-bottom: 0.5rem !important;
+    min-height: calc(100vh - 100px) !important;
+}
+
+.container {
+    padding-bottom: 1rem !important;
+    margin-bottom: 0.5rem !important;
+}
+
+/* Force footer to stay at bottom */
+body {
+    padding-bottom: 0 !important;
+    margin-bottom: 0 !important;
+    min-height: 100vh !important;
+}
+
+/* Ensure main content pushes footer down */
+main[role="main"] {
+    padding-bottom: 2.5rem !important;
+    margin-bottom: 0.5rem !important;
+    min-height: calc(100vh - 200px) !important;
+}
+
+/* Force footer positioning */
+.footer {
+    margin-top: 1.5rem !important;
+    position: relative !important;
+    z-index: 1 !important;
+}
+
+/* Checkout Page Styling */
+
+.checkout-layout {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 2rem;
+    align-items: start;
+}
+
+.checkout-left {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.checkout-right {
+    position: sticky;
+    top: 2rem;
+}
+
+.checkout-card {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    border: 1px solid #f0f0f0;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.checkout-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+}
+
+.checkout-card .card-header {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    padding: 1.5rem;
+    border-bottom: none;
+}
+
+.checkout-card .card-header h3 {
+    margin: 0;
+    font-size: 1.3rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.checkout-card .card-content {
+    padding: 2rem;
+}
+
+/* Event Summary Styling */
+.event-summary {
+    display: flex;
+    gap: 1.5rem;
+    align-items: flex-start;
+}
+
+/* Quantity Selector Styling */
+.quantity-section {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #e9ecef;
+}
+
+.quantity-section label {
+    display: block;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 0.75rem;
+    font-size: 1rem;
+}
+
+.quantity-selector {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: 200px;
+}
+
+.qty-btn {
+    width: 40px;
+    height: 40px;
+    border: 2px solid #e9ecef;
+    background: white;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #667eea;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.qty-btn:hover {
+    border-color: #667eea;
+    background: #f8f9ff;
+}
+
+.qty-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.quantity-selector input {
+    flex: 1;
+    height: 40px;
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    text-align: center;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #333;
+    background: white;
+    transition: border-color 0.3s ease;
+}
+
+.quantity-selector input:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.event-image {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 2rem;
+    flex-shrink: 0;
+}
+
+.event-info h4 {
+    font-size: 1.4rem;
+    color: #333;
+    margin-bottom: 1rem;
+    font-weight: 600;
+}
+
+.event-details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.detail-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: #666;
+    font-size: 0.95rem;
+}
+
+.detail-item i {
+    color: #667eea;
+    width: 16px;
+    text-align: center;
+}
+
+/* Customer Info Styling */
+.customer-info {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.info-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+}
+
+.info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.info-item label {
+    font-weight: 600;
+    color: #333;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.info-item span {
+    color: #666;
+    font-size: 1rem;
+}
+
+/* Discounts Section in Order Summary */
+.discounts-section {
+    margin-bottom: 1.5rem;
+    padding: 1.5rem 2rem 1.5rem 2rem;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.discounts-section h4 {
+    margin: 0 0 1rem 0;
+    font-size: 1.1rem;
+    color: #333;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.discount-input-group {
+    margin-bottom: 0.75rem;
+}
+
+.discount-input-group:last-child {
+    margin-bottom: 0;
+}
+
+.discount-input-group label {
+    display: block;
+    font-weight: 500;
+    color: #333;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.input-group {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.input-group .form-control {
+    flex: 1;
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    padding: 0.75rem 0.75rem;
+    font-size: 0.95rem;
+    transition: border-color 0.3s ease;
+    text-indent: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.input-group .form-control:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+/* Ensure promo code input is clean */
+#promoCode {
+    text-indent: 0 !important;
+    padding-left: 0.75rem !important;
+    padding-right: 0.75rem !important;
+    margin: 0 !important;
+    border: 2px solid #e9ecef !important;
+    background: white !important;
+}
+
+.input-group .btn {
+    flex: 1;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border: none;
+    color: white;
+    transition: all 0.3s ease;
+}
+
+.input-group .btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 10px rgba(102, 126, 234, 0.3);
+}
+
+.discount-message {
+    min-height: 1.5rem;
+    font-size: 0.85rem;
+    margin-top: 0.5rem;
+    padding: 0.25rem 0;
+}
+
+.discount-message.success {
+    color: #28a745;
+    font-weight: 500;
+}
+
+.discount-message.error {
+    color: #dc3545;
+    font-weight: 500;
+}
+
+.discount-message.info {
+    color: #17a2b8;
+    font-weight: 500;
+}
+
+/* Order Summary Styling */
+.order-summary-card {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    border: 1px solid #f0f0f0;
+    position: sticky;
+    top: 2rem;
+    margin: 0 1rem;
+}
+
+.order-summary-card .card-header {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: white;
+    padding: 1.5rem;
+    border-bottom: none;
+}
+
+.order-summary-card .card-header h3 {
+    margin: 0;
+    font-size: 1.3rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.summary-details {
+    padding: 1.5rem 2rem 2rem 2rem;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+    font-size: 1rem;
+}
+
+.summary-row.discount {
+    color: #28a745;
+    font-weight: 500;
+}
+
+.summary-row.total {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #333;
+}
+
+.summary-divider {
+    height: 1px;
+    background: #e9ecef;
+    margin: 0.75rem 0;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border: none;
+    padding: 1rem 2rem;
+    margin: 1rem 0;
+    font-weight: 600;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    transition: all 0.3s ease;
+    font-size: 1rem;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+}
+
+.btn-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.payment-security {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    padding: 1rem;
+    background: #f8f9fa;
+    border-radius: 8px;
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.payment-security i {
+    color: #28a745;
+}
+
+/* Responsive Design */
+@@media (max-width: 768px) {
+    .checkout-layout {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+    
+    .checkout-right {
+        position: static;
+    }
+    
+    .info-row {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    
+    .event-summary {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .input-group {
+        flex-direction: column;
+    }
+    
+    .input-group .form-control {
+        flex: 1;
+    }
+    
+    .input-group .btn {
+        flex: 1;
+    }
+}
+
+@@media (max-width: 480px) {
+    .checkout-card .card-content {
+        padding: 1.5rem;
+    }
+    
+    .summary-details {
+        padding: 1.5rem;
+    }
+    
+}
+</style>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            let currentPromoDiscount = 0;
+            let currentPromoId = null;
+
+        // Loyalty points input
+        document.getElementById('applyLoyaltyPoints').addEventListener('click', function() {
+            const points = parseInt(document.getElementById('loyaltyPointsInput').value) || 0;
+            const maxPoints = parseInt(document.getElementById('loyaltyPointsInput').max);
+            
+            if (points < 0) {
+                showLoyaltyMessage('Points cannot be negative', 'error');
+                return;
+            }
+            
+            if (points > maxPoints) {
+                showLoyaltyMessage(`You can only use up to ${maxPoints} points`, 'error');
+                return;
+            }
+            
+            if (points > 0) {
+                showLoyaltyMessage(`${points} loyalty points applied successfully!`, 'success');
+            } else {
+                showLoyaltyMessage('Loyalty points removed', 'info');
+            }
+            
+            calculateTotals();
+        });
+
+        // Allow Enter key to apply loyalty points
+        document.getElementById('loyaltyPointsInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('applyLoyaltyPoints').click();
+            }
+        });
+
+        function showLoyaltyMessage(message, type) {
+            const messageDiv = document.getElementById('loyaltyMessage');
+            messageDiv.textContent = message;
+            messageDiv.className = `discount-message ${type}`;
+            
+            // Auto-hide success messages after 3 seconds
+            if (type === 'success') {
+                setTimeout(() => {
+                    messageDiv.textContent = '';
+                    messageDiv.className = 'discount-message';
+                }, 3000);
+            }
+        }
+
+        // Quantity selector functionality
+        const quantityInput = document.getElementById('quantity');
+        const qtyMinusBtn = document.getElementById('qty-minus');
+        const qtyPlusBtn = document.getElementById('qty-plus');
+        const maxQuantity = parseInt(quantityInput.max);
+
+        // Quantity minus button
+        qtyMinusBtn.addEventListener('click', function() {
+            let currentQty = parseInt(quantityInput.value);
+            if (currentQty > 1) {
+                quantityInput.value = currentQty - 1;
+                calculateTotals();
+            }
+        });
+
+        // Quantity plus button
+        qtyPlusBtn.addEventListener('click', function() {
+            let currentQty = parseInt(quantityInput.value);
+            if (currentQty < maxQuantity) {
+                quantityInput.value = currentQty + 1;
+                calculateTotals();
+            }
+        });
+
+        // Quantity input change
+        quantityInput.addEventListener('change', function() {
+            let quantity = parseInt(this.value);
+            
+            if (quantity < 1) {
+                this.value = 1;
+                quantity = 1;
+            } else if (quantity > maxQuantity) {
+                this.value = maxQuantity;
+                quantity = maxQuantity;
+            }
+            
+            calculateTotals();
+        });
+
+        // Update button states based on quantity
+        function updateQuantityButtons() {
+            const currentQty = parseInt(quantityInput.value);
+            qtyMinusBtn.disabled = currentQty <= 1;
+            qtyPlusBtn.disabled = currentQty >= maxQuantity;
+        }
+
+        // Initial button state
+        updateQuantityButtons();
+
+        // Promo code validation
+        document.getElementById('applyPromo').addEventListener('click', function() {
+            const promoCode = document.getElementById('promoCode').value.trim();
+            if (!promoCode) {
+                showPromoMessage('Please enter a promo code', 'error');
+                return;
+            }
+
+            validatePromoCode(promoCode);
+        });
+
+        // Calculate totals
+        function calculateTotals() {
+            const loyaltyPoints = parseInt(document.getElementById('loyaltyPointsInput').value) || 0;
+            const promoCode = document.getElementById('promoCode').value.trim();
+            const quantity = parseInt(document.getElementById('quantity').value) || 1;
+            
+            const request = {
+                eventId: '@Model.EventId',
+                ticketTypeId: '@Model.TicketTypeId',
+                quantity: quantity,
+                loyaltyPointsToUse: loyaltyPoints,
+                promoCode: promoCode || null,
+                userId: '@ViewBag.UserId'
+            };
+
+            
+            fetch('/Checkout/Calculate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(request)
+            })
+            .then(response => {
+                return response.json();
+            })
+            .then(data => {
+                if (data.isValid) {
+                    document.getElementById('subtotal').textContent = 'LKR ' + data.subtotal.toFixed(2);
+                    document.getElementById('loyaltyDiscount').textContent = '-LKR ' + data.loyaltyDiscount.toFixed(2);
+                    document.getElementById('promoDiscount').textContent = '-LKR ' + data.promoDiscount.toFixed(2);
+                    document.getElementById('totalAmount').textContent = 'LKR ' + data.totalAmount.toFixed(2);
+                    
+                    // Enable/disable proceed button
+                    const proceedBtn = document.getElementById('proceedToPay');
+                    if (data.totalAmount > 0) {
+                        proceedBtn.disabled = false;
+                        proceedBtn.textContent = 'Proceed to Pay';
+                    } else {
+                        proceedBtn.disabled = true;
+                        proceedBtn.textContent = 'Amount must be greater than 0';
+                    }
+                } else {
+                    showPromoMessage(data.message, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Network or parsing error:', error);
+                console.error('Error details:', {
+                    message: error.message,
+                    stack: error.stack,
+                    name: error.name
+                });
+                showPromoMessage('Error calculating totals: ' + error.message, 'error');
+            });
+        }
+
+        // Validate promo code
+        function validatePromoCode(promoCode) {
+            const request = {
+                promoCode: promoCode,
+                eventId: '@Model.EventId',
+                userId: '@ViewBag.UserId',
+                subtotal: @Model.Subtotal
+            };
+
+            fetch('/Checkout/ValidatePromo', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(request)
+            })
+            .then(response => {
+                return response.json();
+            })
+            .then(data => {
+                if (data.isValid) {
+                    currentPromoDiscount = data.discountAmount;
+                    currentPromoId = data.discountId;
+                    showPromoMessage(data.message, 'success');
+                    calculateTotals();
+                } else {
+                    currentPromoDiscount = 0;
+                    currentPromoId = null;
+                    showPromoMessage(data.message, 'error');
+                    calculateTotals();
+                }
+            })
+            .catch(error => {
+                console.error('ValidatePromo Error:', error);
+                showPromoMessage('Error validating promo code', 'error');
+            });
+        }
+
+        // Show promo message
+        function showPromoMessage(message, type) {
+            const messageDiv = document.getElementById('promoMessage');
+            messageDiv.className = `alert alert-${type === 'success' ? 'success' : 'danger'} mt-2`;
+            messageDiv.textContent = message;
+        }
+
+        // Process payment
+        document.getElementById('proceedToPay').addEventListener('click', function() {
+            // Get the current calculated total from the UI
+            const totalAmountText = document.getElementById('totalAmount').textContent;
+            const totalAmount = parseFloat(totalAmountText.replace('LKR ', '').replace(',', ''));
+            
+            const quantity = parseInt(document.getElementById('quantity').value) || 1;
+            const basePrice = @Model.BasePrice;
+            const calculatedSubtotal = basePrice * quantity;
+            
+            const paymentData = {
+                eventId: '@Model.EventId',
+                eventTitle: '@Model.EventTitle',
+                ticketTypeId: '@Model.TicketTypeId',
+                quantity: quantity,
+                subtotal: calculatedSubtotal,
+                loyaltyPointsToUse: parseInt(document.getElementById('loyaltyPointsInput').value) || 0,
+                loyaltyDiscount: 0, // Will be calculated
+                promoCode: document.getElementById('promoCode').value.trim() || null,
+                promoDiscount: currentPromoDiscount,
+                totalAmount: totalAmount, // Use calculated total from UI
+                customerFirstName: '@Model.CustomerFirstName',
+                customerLastName: '@Model.CustomerLastName',
+                customerEmail: '@Model.CustomerEmail',
+                customerPhone: '@Model.CustomerPhone',
+                customerAddress: '',
+                customerCity: ''
+            };
+
+            // Show loading state
+            const proceedBtn = document.getElementById('proceedToPay');
+            proceedBtn.disabled = true;
+            proceedBtn.textContent = 'Processing...';
+
+            fetch('/Checkout/ProcessPayment', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(paymentData)
+            })
+            .then(response => {
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    // Create and submit PayHere form
+                    createAndSubmitPayHereForm(data.paymentUrl, data.formData);
+                } else {
+                    showPromoMessage(data.message, 'error');
+                    proceedBtn.disabled = false;
+                    proceedBtn.textContent = 'Proceed to Pay';
+                }
+            })
+            .catch(error => {
+                console.error('ProcessPayment Error:', error);
+                showPromoMessage('Error processing payment', 'error');
+                proceedBtn.disabled = false;
+                proceedBtn.textContent = 'Proceed to Pay';
+            });
+        });
+
+        // Function to create and submit PayHere form
+        function createAndSubmitPayHereForm(paymentUrl, formData) {
+            
+            // Create a form element
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = paymentUrl;
+            form.style.display = 'none';
+
+            // Add all form fields
+            const fields = [
+                'merchantId', 'returnUrl', 'cancelUrl', 'notifyUrl',
+                'firstName', 'lastName', 'email', 'phone', 'address', 'city', 'country',
+                'orderId', 'items', 'currency', 'amount', 'hash'
+            ];
+
+            fields.forEach(field => {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = field === 'merchantId' ? 'merchant_id' : 
+                           field === 'returnUrl' ? 'return_url' :
+                           field === 'cancelUrl' ? 'cancel_url' :
+                           field === 'notifyUrl' ? 'notify_url' :
+                           field === 'firstName' ? 'first_name' :
+                           field === 'lastName' ? 'last_name' :
+                           field === 'orderId' ? 'order_id' :
+                           field;
+                input.value = formData[field] || '';
+                form.appendChild(input);
+            });
+
+            // Add form to page and submit
+            document.body.appendChild(form);
+            form.submit();
+        }
+
+        // Initial calculation
+        calculateTotals();
+        }); // End of DOMContentLoaded
+    </script>
+}

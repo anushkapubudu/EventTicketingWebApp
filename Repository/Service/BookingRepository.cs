@@ -1,12 +1,18 @@
 using EventTicketingWebApp.Data.Entities;
 using EventTicketingWebApp.Data;
+using EventTicketingWebApp.Repository.Interface;
 using Microsoft.EntityFrameworkCore;
 
-namespace EventTicketingWebApp.Repository
+namespace EventTicketingWebApp.Repository.Service
 {
-    public class BookingRepository:IBookingRepository
+    public class BookingRepository : IBookingRepository
     {
         private readonly ApplicationDbContext _context;
+
+        public BookingRepository(ApplicationDbContext context)
+        {
+            _context = context ?? throw new ArgumentNullException(nameof(context));
+        }
 
         public Task AddAsync(Booking booking)
         {
@@ -58,6 +64,9 @@ namespace EventTicketingWebApp.Repository
         {
             return _context.Bookings
                 .Include(b => b.User)
+                .Include(b => b.Event)
+                    .ThenInclude(e => e.Venue)
+                .Include(b => b.TicketType)
                 .Include(b => b.PromotionalDiscount)
                 .Include(b => b.Tickets)
                 .Include(b => b.Transactions)
@@ -74,14 +83,5 @@ namespace EventTicketingWebApp.Repository
             return _context.SaveChangesAsync();
         }
 
-        Task IBookingRepository.DeleteAsync(Guid bookingId)
-        {
-            throw new NotImplementedException();
-        }
-
-        Task<bool> IBookingRepository.ExistsAsync(Guid bookingId)
-        {
-            throw new NotImplementedException();
-        }
     }
 }

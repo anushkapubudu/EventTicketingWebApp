@@ -26,7 +26,7 @@
                         <h1 id="userName">@Model.FullName</h1>
                     </div>
                     <p id="userEmail">@Model.Email</p>
-                    <p id="userMemberSince">Member since @DateTime.Now.Year</p>
+                    <p id="userMemberSince">Member since @Model.MemberSinceYear</p>
 
                     <div class="loyalty-points-display">
                         <div class="points-icon">
@@ -41,6 +41,25 @@
             </div>
         </section>
 
+        <!-- Success/Error Messages -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle"></i>
+                @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="fas fa-exclamation-circle"></i>
+                @TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
         <!-- Profile Content -->
         <div class="profile-content-grid">
             <!-- Left Column - Personal Information & Loyalty -->
@@ -51,35 +70,37 @@
                     </div>
                     <div class="profile-card">
                         <form asp-action="EditProfile" method="post" class="profile-form" id="personalForm">
+                            
                             <div class="form-row">
                                 <div class="form-group">
-                                    <label for="firstName">First Name</label>
-                                    <input type="text" id="firstName" name="FirstName" value="@Model.FirstName" disabled>
+                                    <label for="firstName">First Name <span class="text-danger">*</span></label>
+                                    <input type="text" id="firstName" name="FirstName" value="@Model.FirstName" required maxlength="50">
+                                    <span class="text-danger" id="firstName-error"></span>
                                 </div>
                                 <div class="form-group">
-                                    <label for="lastName">Last Name</label>
-                                    <input type="text" id="lastName" name="LastName" value="@Model.LastName" disabled>
+                                    <label for="lastName">Last Name <span class="text-danger">*</span></label>
+                                    <input type="text" id="lastName" name="LastName" value="@Model.LastName" required maxlength="50">
+                                    <span class="text-danger" id="lastName-error"></span>
                                 </div>
                             </div>
                             <div class="form-group">
-                                <label for="email">Email Address</label>
-                                <input type="email" id="email" name="Email" value="@Model.Email" disabled>
+                                <label for="email">Email Address <span class="text-danger">*</span></label>
+                                <input type="email" id="email" name="Email" value="@Model.Email" required maxlength="100">
+                                <span class="text-danger" id="email-error"></span>
                             </div>
                             <div class="form-group">
                                 <label for="phone">Phone Number</label>
-                                <input type="tel" id="phone" name="PhoneNumber" value="@Model.PhoneNumber" disabled>
+                                <input type="tel" id="phone" name="PhoneNumber" value="@Model.PhoneNumber" maxlength="20" pattern="[0-9+\-\s()]+">
+                                <span class="text-danger" id="phone-error"></span>
                             </div>
                             <div class="form-group">
                                 <label for="address">Address</label>
-                                <textarea id="address" name="Address" rows="3" disabled>@(Model.Address ?? "Add your address")</textarea>
+                                <textarea id="address" name="Address" rows="3" maxlength="500">@Model.Address</textarea>
+                                <span class="text-danger" id="address-error"></span>
                             </div>
 
-                            <div class="form-actions" id="personalFormActions" style="display: none;">
-                                <button type="submit" class="btn btn-primary save-btn">Save Changes</button>
-                                <button type="button" class="btn btn-outline cancel-btn">Cancel</button>
-                            </div>
                             <div class="update-details-section">
-                                <button type="button" class="btn btn-primary edit-btn" id="editPersonalBtn">
+                                <button type="submit" class="btn btn-primary edit-btn" id="editPersonalBtn">
                                     <i class="fas fa-edit"></i> Update Details
                                 </button>
                             </div>
@@ -98,20 +119,60 @@
                                 <span class="points-label">Current Balance</span>
                                 <span class="points-value" id="currentPoints">@Model.LoyaltyPoints</span>
                             </div>
-                            <!-- Placeholder data: You can replace with a real list later -->
                             <div class="points-breakdown">
+                                @{
+                                    var totalEarned = Model.LoyaltyPointsHistory.Where(t => t.TransactionType == "Earned").Sum(t => t.Points);
+                                    var totalRedeemed = Model.LoyaltyPointsHistory.Where(t => t.TransactionType == "Redeemed").Sum(t => t.Points);
+                                }
                                 <div class="points-earned">
                                     <i class="fas fa-plus-circle"></i>
-                                    <span>Total Earned: @Model.LoyaltyPoints</span>
+                                    <span>Total Earned: @totalEarned</span>
                                 </div>
                                 <div class="points-redeemed">
                                     <i class="fas fa-minus-circle"></i>
-                                    <span>Total Redeemed: 0</span>
+                                    <span>Total Redeemed: @totalRedeemed</span>
                                 </div>
                             </div>
                         </div>
                         <div class="loyalty-history">
-                            <p>No recent transactions available.</p>
+                            @if (Model.LoyaltyPointsHistory.Any())
+                            {
+                                <div class="loyalty-transactions">
+                                    @foreach (var transaction in Model.LoyaltyPointsHistory.Take(5))
+                                    {
+                                        <div class="transaction-item">
+                                            <div class="transaction-icon">
+                                                @if (transaction.TransactionType == "Earned")
+                                                {
+                                                    <i class="fas fa-plus-circle text-success"></i>
+                                                }
+                                                else
+                                                {
+                                                    <i class="fas fa-minus-circle text-danger"></i>
+                                                }
+                                            </div>
+                                            <div class="transaction-details">
+                                                <span class="transaction-description">@transaction.Description</span>
+                                                <span class="transaction-date">@transaction.CreatedAt.ToString("MMM dd, yyyy")</span>
+                                            </div>
+                                            <div class="transaction-points">
+                                                @if (transaction.TransactionType == "Earned")
+                                                {
+                                                    <span class="text-success">+@transaction.Points</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-danger">-@transaction.Points</span>
+                                                }
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <p>No recent transactions available.</p>
+                            }
                         </div>
                     </div>
                 </section>
@@ -134,12 +195,100 @@
                             </button>
                         </div>
 
-                        <!-- Placeholder content -->
+                        <!-- Upcoming Events Tab -->
                         <div class="tab-content active" id="upcoming-tab">
-                            <p>No upcoming events booked.</p>
+                            @if (Model.UpcomingBookings.Any())
+                            {
+                                <div class="events-list">
+                                    @foreach (var booking in Model.UpcomingBookings.Take(5))
+                                    {
+                                        <div class="event-item">
+                                            <div class="event-image">
+                                                @if (!string.IsNullOrEmpty(booking.EventBanner))
+                                                {
+                                                    <img src="@booking.EventBanner" alt="@booking.EventTitle" />
+                                                }
+                                                else
+                                                {
+                                                    <div class="event-placeholder">
+                                                        <i class="fas fa-calendar-alt"></i>
+                                                    </div>
+                                                }
+                                            </div>
+                                            <div class="event-details">
+                                                <h4 class="event-title">@booking.EventTitle</h4>
+                                                <p class="event-date">
+                                                    <i class="fas fa-calendar"></i>
+                                                    @booking.EventDate.ToString("MMM dd, yyyy 'at' h:mm tt")
+                                                </p>
+                                                <p class="event-venue">
+                                                    <i class="fas fa-map-marker-alt"></i>
+                                                    @booking.VenueName
+                                                </p>
+                                                <p class="booking-details">
+                                                    <i class="fas fa-ticket-alt"></i>
+                                                    @booking.Quantity x @booking.TicketTypeName - $@booking.TotalAmount.ToString("F2")
+                                                </p>
+                                            </div>
+                                            <div class="event-status">
+                                                <span class="status-badge status-confirmed">Confirmed</span>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <p>No upcoming events booked.</p>
+                            }
                         </div>
+
+                        <!-- Past Events Tab -->
                         <div class="tab-content" id="past-tab">
-                            <p>No past events found.</p>
+                            @if (Model.PastBookings.Any())
+                            {
+                                <div class="events-list">
+                                    @foreach (var booking in Model.PastBookings.Take(5))
+                                    {
+                                        <div class="event-item">
+                                            <div class="event-image">
+                                                @if (!string.IsNullOrEmpty(booking.EventBanner))
+                                                {
+                                                    <img src="@booking.EventBanner" alt="@booking.EventTitle" />
+                                                }
+                                                else
+                                                {
+                                                    <div class="event-placeholder">
+                                                        <i class="fas fa-calendar-alt"></i>
+                                                    </div>
+                                                }
+                                            </div>
+                                            <div class="event-details">
+                                                <h4 class="event-title">@booking.EventTitle</h4>
+                                                <p class="event-date">
+                                                    <i class="fas fa-calendar"></i>
+                                                    @booking.EventDate.ToString("MMM dd, yyyy 'at' h:mm tt")
+                                                </p>
+                                                <p class="event-venue">
+                                                    <i class="fas fa-map-marker-alt"></i>
+                                                    @booking.VenueName
+                                                </p>
+                                                <p class="booking-details">
+                                                    <i class="fas fa-ticket-alt"></i>
+                                                    @booking.Quantity x @booking.TicketTypeName - $@booking.TotalAmount.ToString("F2")
+                                                </p>
+                                            </div>
+                                            <div class="event-status">
+                                                <span class="status-badge status-completed">Completed</span>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <p>No past events found.</p>
+                            }
                         </div>
                     </div>
                 </section>
@@ -149,5 +298,72 @@
 </main>
 
 @section Scripts {
-    <script src="~/js/customer-profile.js" asp-append-version="true"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+    <script>
+        // Tab functionality for events section
+        document.addEventListener('DOMContentLoaded', function() {
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            tabButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const targetTab = this.getAttribute('data-tab');
+                    
+                    // Remove active class from all buttons and contents
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    tabContents.forEach(content => content.classList.remove('active'));
+                    
+                    // Add active class to clicked button and corresponding content
+                    this.classList.add('active');
+                    const targetContent = document.getElementById(targetTab + '-tab');
+                    if (targetContent) {
+                        targetContent.classList.add('active');
+                    }
+                });
+            });
+
+            // Personal information functionality - fields are always editable
+            const personalForm = document.getElementById('personalForm');
+            const personalInputs = personalForm.querySelectorAll('input, textarea');
+
+            // Keep all inputs enabled (editable by default)
+            personalInputs.forEach(input => {
+                input.disabled = false;
+            });
+
+            // Basic form validation
+            $('#personalForm').on('submit', function(e) {
+                // Clear previous validation messages
+                $('.text-danger').text('');
+                
+                let isValid = true;
+                
+                // Validate required fields
+                const firstName = $('#firstName');
+                const lastName = $('#lastName');
+                const email = $('#email');
+                
+                if (!firstName.val() || firstName.val().trim() === '') {
+                    $('#firstName-error').text('First Name is required.');
+                    isValid = false;
+                }
+                
+                if (!lastName.val() || lastName.val().trim() === '') {
+                    $('#lastName-error').text('Last Name is required.');
+                    isValid = false;
+                }
+                
+                if (!email.val() || email.val().trim() === '') {
+                    $('#email-error').text('Email is required.');
+                    isValid = false;
+                }
+                
+                if (!isValid) {
+                    e.preventDefault();
+                    return false;
+                }
+            });
+        });
+    </script>
 }

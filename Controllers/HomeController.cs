@@ -11,6 +11,8 @@ using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace EventTicketingWebApp.Controllers;
 
+[Route("")]
+[Route("Home")]
 public class HomeController : Controller
 {
     private readonly ILogger<HomeController> _logger;
@@ -30,6 +32,9 @@ public class HomeController : Controller
     //    return View();
     //}
 
+    [HttpGet]
+    [Route("")]
+    [Route("Index")]
     public async Task<IActionResult> Index(string? search, string? venue, DateTime? date, string? category, string[]? priceRange)
     {
         // Get all events for filter options
@@ -72,28 +77,30 @@ public class HomeController : Controller
         // If no filters, fetch all published events
         if (string.IsNullOrEmpty(search) && string.IsNullOrEmpty(venue) && !date.HasValue && string.IsNullOrEmpty(category) && (priceRange == null || !priceRange.Any()))
         {
-            _logger.LogInformation($"HomeController.Index: Fetched {allEvents.Count} published events (no filters)");
             return View(allEvents);
         }
 
         // Fetch filtered events
         var priceRangeList = priceRange?.ToList();
         var filteredEvents = await _eventService.SearchEventsAsync(search, venue, date, category, priceRangeList);
-        _logger.LogInformation($"HomeController.Index: Fetched {filteredEvents.Count} filtered events for search: {search}, venue: {venue}, date: {date}, category: {category}, priceRange: {string.Join(",", priceRange ?? new string[0])}");
         return View(filteredEvents);
     }
 
+    [Route("Privacy")]
     public IActionResult Privacy()
     {
         return View();
     }
     [HttpGet]
+    [Route("SeedData")]
     public async Task<IActionResult> SeedData()
     {
         await _eventSeeder.SeedDataAsync();
         return RedirectToAction("Index");
     }
 
+    [HttpGet]
+    [Route("EventDetail/{id}")]
     public async Task<IActionResult> EventDetail(Guid id)
     {
         var ev = await _eventService.GetEventByIdAsync(id);
@@ -101,6 +108,11 @@ public class HomeController : Controller
         {
             return NotFound();
         }
+
+        // Set ViewBag values for JavaScript
+        ViewBag.EventId = ev.EventId;
+        ViewBag.NormalTicketTypeId = ev.TicketTypes?.OrderBy(t => t.Price).FirstOrDefault()?.TicketTypeId;
+        ViewBag.VipTicketTypeId = ev.TicketTypes?.OrderByDescending(t => t.Price).FirstOrDefault()?.TicketTypeId;
 
         // Map the Event entity to your EventDetailViewModel
         var model = new EventDetailViewModel
@@ -202,6 +214,7 @@ public class HomeController : Controller
     }
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+    [Route("Error")]
     public IActionResult Error()
     {
         return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });

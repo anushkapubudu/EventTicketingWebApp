@@ -71,8 +71,8 @@ function initializeFilters() {
             
             // Apply filter
             applyFilters();
+            });
         });
-    });
 }
 
 // Initialize search functionality
@@ -115,7 +115,7 @@ function initializeAdvancedFilters() {
 // Apply all filters
 function applyFilters() {
     let filteredEvents = eventsData;
-
+    
     // Apply category filter
     if (currentFilter !== 'all') {
         filteredEvents = filteredEvents.filter(event => 
@@ -125,7 +125,7 @@ function applyFilters() {
 
     // Apply search filter
     if (currentSearchTerm) {
-        filteredEvents = filteredEvents.filter(event =>
+        filteredEvents = filteredEvents.filter(event => 
             event.title.toLowerCase().includes(currentSearchTerm) ||
             event.description.toLowerCase().includes(currentSearchTerm) ||
             event.location.toLowerCase().includes(currentSearchTerm)
@@ -143,18 +143,18 @@ function applyFilters() {
         .map(cb => cb.value);
 
     if (selectedVenues.length > 0) {
-        filteredEvents = filteredEvents.filter(event =>
+        filteredEvents = filteredEvents.filter(event => 
             selectedVenues.some(venue => event.venue.toLowerCase().includes(venue.toLowerCase()))
         );
     }
-
+    
     if (selectedDates.length > 0) {
         filteredEvents = filteredEvents.filter(event => {
             const eventDate = new Date(event.date);
             return selectedDates.some(dateFilter => {
-                const today = new Date();
-                const tomorrow = new Date(today);
-                tomorrow.setDate(tomorrow.getDate() + 1);
+            const today = new Date();
+                        const tomorrow = new Date(today);
+                        tomorrow.setDate(tomorrow.getDate() + 1);
                 const nextWeek = new Date(today);
                 nextWeek.setDate(nextWeek.getDate() + 7);
                 const nextMonth = new Date(today);
@@ -168,7 +168,7 @@ function applyFilters() {
                     return eventDate.toDateString() === today.toDateString();
                 } else if (filterDate.toDateString() === tomorrow.toDateString()) {
                     // Tomorrow: show events happening tomorrow
-                    return eventDate.toDateString() === tomorrow.toDateString();
+                        return eventDate.toDateString() === tomorrow.toDateString();
                 } else if (filterDate.toDateString() === nextWeek.toDateString()) {
                     // This Week: show events happening within the next 7 days
                     return eventDate >= today && eventDate <= nextWeek;
@@ -201,7 +201,7 @@ function applyFilters() {
             });
         });
     }
-
+    
     // Display filtered events
     displayEvents(filteredEvents);
 }
@@ -211,12 +211,12 @@ function displayEvents(events) {
     if (!eventsGrid) return;
     
     eventsGrid.innerHTML = ''; // Clear existing events
-
+    
     if (events.length === 0) {
         eventsGrid.innerHTML = '<p class="no-events">No events found matching your criteria.</p>';
         return;
     }
-
+    
     events.forEach(event => {
         const eventCard = createEventCard(event);
         eventsGrid.insertAdjacentHTML('beforeend', eventCard);
@@ -227,17 +227,17 @@ function displayEvents(events) {
 function createEventCard(event) {
     return `
         <div class="event-card">
-            <img src="${event.image}" alt="${event.title}" class="event-image">
-            <div class="event-content">
-                <div class="event-category">${event.category.toUpperCase()}</div>
-                <h3 class="event-title">${event.title}</h3>
-                <div class="event-details">
-                    <span><i class="fas fa-calendar"></i> ${formatDate(event.date)}</span>
+        <img src="${event.image}" alt="${event.title}" class="event-image">
+        <div class="event-content">
+            <div class="event-category">${event.category.toUpperCase()}</div>
+            <h3 class="event-title">${event.title}</h3>
+            <div class="event-details">
+                <span><i class="fas fa-calendar"></i> ${formatDate(event.date)}</span>
                     <span><i class="fas fa-map-marker-alt"></i> ${event.venue}</span>
-                </div>
+            </div>
                 <div class="event-price">LKR ${event.price}</div>
-                <div class="event-actions">
-                    <a href="/Home/EventDetail/${event.id}" class="btn btn-outline view-details-btn">View Details</a>
+            <div class="event-actions">
+                <a href="/Home/EventDetail/${event.id}" class="btn btn-outline view-details-btn">View Details</a>
                 </div>
             </div>
         </div>
@@ -285,8 +285,8 @@ function displayPopularEvents() {
 function formatDate(dateString) {
     const date = new Date(dateString);
     return date.toLocaleDateString('en-US', {
-        weekday: 'short',
-        month: 'short',
+        weekday: 'short', 
+        month: 'short', 
         day: 'numeric',
         year: 'numeric'
     });

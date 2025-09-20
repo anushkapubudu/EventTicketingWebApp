@@ -1,10 +1,11 @@
 using EventTicketingWebApp.Data;
 using EventTicketingWebApp.Data.Entities;
 using EventTicketingWebApp.Helpers;
+using EventTicketingWebApp.Repository.Interface;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 
-namespace EventTicketingWebApp.Repository
+namespace EventTicketingWebApp.Repository.Service
 {
     public class EventRepository : IEventRepository
     {

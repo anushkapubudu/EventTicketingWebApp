@@ -11,7 +11,7 @@ function setupEventListeners() {
         if (e.target.classList.contains('buy-ticket-btn')) {
             const category = e.target.dataset.category;
             const price = parseFloat(e.target.dataset.price);
-            openPurchaseModal(category, price);
+            redirectToCheckout(category, price);
         }
     });
     
@@ -116,25 +116,19 @@ function createSimilarEventCard(event) {
     return card;
 }
 
-// Open purchase modal
-function openPurchaseModal(category, price) {
-    const modal = document.getElementById('purchaseModal');
+// Redirect to checkout page
+function redirectToCheckout(category, price) {
     const eventData = window.eventData;
     
     if (!eventData) return;
     
-    // Set modal content
-    document.getElementById('modalEventTitle').textContent = eventData.title;
-    document.getElementById('modalTicketType').textContent = category.toUpperCase();
-    document.getElementById('modalTicketPrice').textContent = `LKR ${price}`;
-    document.getElementById('basePrice').textContent = `LKR ${price}`;
+    // Use real event and ticket type IDs from the database
+    const eventId = eventData.id;
+    const ticketTypeId = category === 'normal' ? eventData.normalTicketTypeId : eventData.vipTicketTypeId;
     
-    // Update total
-    updateTotalPrice();
-    
-    // Show modal
-    modal.classList.add('show');
-    document.body.style.overflow = 'hidden';
+    // Redirect to checkout page
+    const checkoutUrl = `/checkout?eventId=${eventId}&ticketTypeId=${ticketTypeId}&quantity=1`;
+    window.location.href = checkoutUrl;
 }
 
 // Close purchase modal
@@ -279,4 +273,3 @@ window.addEventListener('scroll', function() {
     }
 });
 
-console.log('Event Detail Page Loaded Successfully!');

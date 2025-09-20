@@ -1,0 +1,321 @@
+@model EventTicketingWebApp.Data.Entities.EventVenue
+
+@{
+    ViewData["Title"] = "Create Venue";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <style>
+        .venue-create {
+            padding-top: 100px;
+            padding-bottom: 4rem;
+            background: linear-gradient(135deg, #f8f9ff 0%, #ffffff 100%);
+            min-height: calc(100vh - 100px);
+        }
+
+        .back-navigation {
+            margin-bottom: 1.5rem;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: #6366f1;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            background: white;
+            border: 2px solid rgba(99, 102, 241, 0.1);
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .back-btn:hover {
+            background: #6366f1;
+            color: white;
+            text-decoration: none;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.3);
+            border-color: #6366f1;
+        }
+
+        .back-btn i {
+            font-size: 1.1rem;
+        }
+
+        .create-header {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9ff 100%);
+            border-radius: 24px;
+            padding: 3rem;
+            margin-bottom: 2.5rem;
+            box-shadow: 0 12px 40px rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.08);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .create-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: linear-gradient(90deg, #6366f1, #8b5cf6, #ec4899);
+        }
+
+        .create-title {
+            font-size: 2.8rem;
+            color: #1e293b;
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+            letter-spacing: -0.02em;
+        }
+
+        .create-title i {
+            color: #6366f1;
+            font-size: 2.4rem;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .create-subtitle {
+            color: #64748b;
+            font-size: 1.15rem;
+            margin-bottom: 0;
+            line-height: 1.6;
+        }
+
+        .form-container {
+            background: white;
+            border-radius: 24px;
+            padding: 3rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            border: 1px solid rgba(99, 102, 241, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .form-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #6366f1, #8b5cf6);
+        }
+
+        .form-group {
+            margin-bottom: 2rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 1.1rem;
+            color: #1e293b;
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #6366f1;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .form-control.textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: flex-end;
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 16px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(99, 102, 241, 0.4);
+            color: white;
+            text-decoration: none;
+        }
+
+        .btn-cancel {
+            background: #f1f5f9;
+            color: #64748b;
+            padding: 1rem 2rem;
+            border-radius: 16px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            border: 2px solid #e2e8f0;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .btn-cancel:hover {
+            background: #e2e8f0;
+            color: #475569;
+            text-decoration: none;
+        }
+
+        .text-danger {
+            color: #ef4444;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        @@media (max-width: 768px) {
+            .venue-create {
+                padding-top: 100px;
+            }
+
+            .create-header {
+                padding: 2rem;
+            }
+
+            .create-title {
+                font-size: 2.2rem;
+                gap: 0.8rem;
+            }
+
+            .create-title i {
+                font-size: 1.8rem;
+            }
+
+            .create-subtitle {
+                font-size: 1rem;
+            }
+
+            .form-container {
+                padding: 2rem;
+            }
+
+            .form-actions {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .btn-submit,
+            .btn-cancel {
+                justify-content: center;
+            }
+        }
+    </style>
+}
+
+<div class="venue-create">
+    <div class="container">
+        <!-- Back Navigation -->
+        <div class="back-navigation">
+            <a asp-action="Index" class="back-btn">
+                <i class="fas fa-arrow-left"></i>
+                Back to Venues
+            </a>
+        </div>
+
+        <!-- Create Header -->
+        <div class="create-header">
+            <h1 class="create-title">
+                <i class="fas fa-plus"></i>
+                Create New Venue
+            </h1>
+            <p class="create-subtitle">Add a new event venue to your platform</p>
+        </div>
+
+        <!-- Create Form -->
+        <div class="form-container">
+            <form asp-action="CreateVenue" method="post">
+                <div class="form-group">
+                    <label asp-for="Name" class="form-label">Venue Name</label>
+                    <input asp-for="Name" class="form-control" placeholder="Enter venue name" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Address" class="form-label">Address</label>
+                    <input asp-for="Address" class="form-control" placeholder="Enter venue address" />
+                    <span asp-validation-for="Address" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Capacity" class="form-label">Capacity</label>
+                    <input asp-for="Capacity" type="number" class="form-control" placeholder="Enter venue capacity" min="1" />
+                    <span asp-validation-for="Capacity" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="ContactInfo" class="form-label">Contact Information</label>
+                    <input asp-for="ContactInfo" class="form-control" placeholder="Enter contact information (optional)" />
+                    <span asp-validation-for="ContactInfo" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="MapUrl" class="form-label">Map URL</label>
+                    <input asp-for="MapUrl" class="form-control" placeholder="Enter Google Maps URL (optional)" />
+                    <span asp-validation-for="MapUrl" class="text-danger"></span>
+                </div>
+
+                <div class="form-actions">
+                    <a asp-action="Index" class="btn-cancel">
+                        <i class="fas fa-arrow-left"></i>
+                        Cancel
+                    </a>
+                    <button type="submit" class="btn-submit">
+                        <i class="fas fa-save"></i>
+                        Create Venue
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

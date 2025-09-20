@@ -1,6 +1,6 @@
 using EventTicketingWebApp.Data.Entities;
 
-namespace EventTicketingWebApp.Repository
+namespace EventTicketingWebApp.Repository.Interface
 {
     public interface IEventRepository
     {

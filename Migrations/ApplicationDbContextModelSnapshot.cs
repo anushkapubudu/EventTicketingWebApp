@@ -43,6 +43,9 @@ namespace EventTicketingWebApp.Migrations
                     b.Property<Guid?>("DiscountId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<Guid>("EventId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<int>("LoyaltyPointsDiscount")
                         .HasColumnType("int");
 
@@ -58,11 +61,17 @@ namespace EventTicketingWebApp.Migrations
                     b.Property<Guid?>("PromotionalDiscountDiscountId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
                     b.Property<decimal>("Subtotal")
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid>("TicketTypeId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<decimal>("TotalAmount")
                         .HasColumnType("decimal(18,2)");
@@ -72,7 +81,11 @@ namespace EventTicketingWebApp.Migrations
 
                     b.HasKey("BookingId");
 
+                    b.HasIndex("EventId");
+
                     b.HasIndex("PromotionalDiscountDiscountId");
+
+                    b.HasIndex("TicketTypeId");
 
                     b.HasIndex("UserId");
 
@@ -573,9 +586,21 @@ namespace EventTicketingWebApp.Migrations
 
             modelBuilder.Entity("EventTicketingWebApp.Data.Entities.Booking", b =>
                 {
+                    b.HasOne("EventTicketingWebApp.Data.Entities.Event", "Event")
+                        .WithMany()
+                        .HasForeignKey("EventId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("EventTicketingWebApp.Data.Entities.PromotionalDiscount", "PromotionalDiscount")
                         .WithMany("Bookings")
                         .HasForeignKey("PromotionalDiscountDiscountId");
+
+                    b.HasOne("EventTicketingWebApp.Data.Entities.TicketType", "TicketType")
+                        .WithMany()
+                        .HasForeignKey("TicketTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.HasOne("EventTicketingWebApp.Data.Entities.User", "User")
                         .WithMany("Bookings")
@@ -583,7 +608,11 @@ namespace EventTicketingWebApp.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.Navigation("Event");
+
                     b.Navigation("PromotionalDiscount");
+
+                    b.Navigation("TicketType");
 
                     b.Navigation("User");
                 });

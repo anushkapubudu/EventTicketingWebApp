@@ -1,6 +1,7 @@
 using EventTicketingWebApp.Models;
+using EventTicketingWebApp.Models.ViewModels;
 
-namespace EventTicketingWebApp.Repository
+namespace EventTicketingWebApp.Repository.Interface
 {
     public interface IAdminRepository
     {
@@ -10,5 +11,7 @@ namespace EventTicketingWebApp.Repository
         decimal GetPlatformRevenue();
         List<UserDetails> GetUserReport();
         UserReportViewModel GetUserReportWithTotals();
+        Task<SalesReportViewModel> GetSalesReportAsync(DateTime startDate, DateTime endDate);
+        Task<EventReportViewModel> GetEventReportAsync(DateTime startDate, DateTime endDate);
     }
 }

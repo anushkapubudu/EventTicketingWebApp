@@ -1,9 +1,11 @@
-﻿using EventTicketingWebApp.Models;
-using EventTicketingWebApp.Repository;
+﻿using EventTicketingWebApp.Business.Interfaces;
+using EventTicketingWebApp.Models;
+using EventTicketingWebApp.Models.ViewModels;
+using EventTicketingWebApp.Repository.Interface;
 
 namespace EventTicketingWebApp.Business.Services
 {
-    public class AdminService: Interfaces.IAdminService
+    public class AdminService: IAdminService
     {
         private readonly IAdminRepository _repo;
 
@@ -25,6 +27,16 @@ namespace EventTicketingWebApp.Business.Services
         public UserReportViewModel GetUserReport()
         {
             return _repo.GetUserReportWithTotals();
+        }
+
+        public async Task<SalesReportViewModel> GetSalesReportAsync(DateTime startDate, DateTime endDate)
+        {
+            return await _repo.GetSalesReportAsync(startDate, endDate);
+        }
+
+        public async Task<EventReportViewModel> GetEventReportAsync(DateTime startDate, DateTime endDate)
+        {
+            return await _repo.GetEventReportAsync(startDate, endDate);
         }
     }
 }

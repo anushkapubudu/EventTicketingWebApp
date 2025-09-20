@@ -9,8 +9,9 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/EventTicketingWebApp.styles.css" asp-append-version="true" />
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    @await RenderSectionAsync("Styles", required: false)
 </head>
-<body>
+<body class="@(Context.Request.Path.StartsWithSegments("/Admin") ? "admin-page" : "")">
     <!-- Header -->
     <header class="header">
         <nav class="navbar">
@@ -18,23 +19,41 @@
                 <i class="fas fa-ticket-alt"></i>
                 <span>ETicketing</span>
             </div>
-            <div class="nav-menu">
-                <a asp-area="" asp-controller="Home" asp-action="Index" class="nav-link active">Home</a>
-                <a href="#" class="nav-link">Events</a>
-                @{
-                    var userId = Context.Session.GetString("UserId");
-                    var userRole = Context.Session.GetString("UserRole");
-                    var isCustomer = !string.IsNullOrEmpty(userId) && userRole == "Customer";
-                }
-                @if (isCustomer)
-                {
-                    <a asp-controller="Customer" asp-action="MyTickets" class="nav-link">My Tickets</a>
-                    <a asp-controller="Customer" asp-action="MyProfile" class="nav-link">My Profile</a>
-                }
-                <a href="#" class="nav-link">Contact</a>
-            </div>
+            @{
+                var userId = Context.Session.GetString("UserId");
+                var userRole = Context.Session.GetString("UserRole");
+                var isCustomer = !string.IsNullOrEmpty(userId) && userRole == "Customer";
+                var isAdmin = !string.IsNullOrEmpty(userId) && userRole == "Admin";
+                var isAdminPage = Context.Request.Path.StartsWithSegments("/Admin");
+            }
+            
+            @if (!isAdminPage)
+            {
+                <div class="nav-menu">
+                    <a asp-area="" asp-controller="Home" asp-action="Index" class="nav-link active">Home</a>
+                    <a href="#" class="nav-link">Events</a>
+                    @if (isCustomer)
+                    {
+                        <a asp-controller="Ticket" asp-action="MyTickets" class="nav-link">My Tickets</a>
+                        <a asp-controller="Customer" asp-action="MyProfile" class="nav-link">My Profile</a>
+                    }
+                    <a href="#" class="nav-link">Contact</a>
+                </div>
+            }
             <div class="nav-actions">
-                @await Html.PartialAsync("_LoginPartial")
+                @if (isAdminPage)
+                {
+                    <!-- Admin-specific navigation -->
+                    <div class="admin-nav-info">
+                        <form class="logout-form" asp-controller="Authentication" asp-action="Logout" method="post">
+                            <button type="submit" class="btn btn-outline btn-sm">Sign Out</button>
+                        </form>
+                    </div>
+                }
+                else
+                {
+                    @await Html.PartialAsync("_LoginPartial")
+                }
             </div>
         </nav>
     </header>
@@ -43,8 +62,9 @@
         @RenderBody()
     </main>
 
-    <!-- Footer -->
-
+    <!-- Footer - Hidden on profile page and admin pages -->
+    @if (!Context.Request.Path.Value.Contains("/Customer/MyProfile") && !Context.Request.Path.StartsWithSegments("/Admin"))
+    {
     <footer class="footer">
         <div class="container">
             <div class="footer-content">
@@ -88,6 +108,7 @@
             </div>
         </div>
     </footer>
+    }
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>

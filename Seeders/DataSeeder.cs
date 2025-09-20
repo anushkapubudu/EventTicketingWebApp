@@ -106,8 +106,84 @@ namespace EventTicketingWebApp.Data.Seeders
                 };
                 _context.Tickets.Add(ticket2);
 
+                // Add a booking for a past event (Summer Music Festival - August 15, 2024)
+                var pastEvent = _context.Events.FirstOrDefault(e => e.Title == "Summer Music Festival");
+                if (pastEvent != null)
+                {
+                    var pastTicketType = _context.TicketTypes.FirstOrDefault(t => t.EventId == pastEvent.EventId);
+                    if (pastTicketType != null)
+                    {
+                        var pastBookingId = Guid.NewGuid();
+                        var pastBooking = new Booking
+                        {
+                            BookingId = pastBookingId,
+                            UserId = customerId,
+                            EventId = pastEvent.EventId,
+                            TicketTypeId = pastTicketType.TicketTypeId,
+                            Quantity = 2,
+                            BookingDate = DateTime.Parse("2024-08-10"), // Booked before the event
+                            Subtotal = 150.00m, // 2 x 75.00
+                            DiscountAmount = 0,
+                            LoyaltyPointsUsed = 0,
+                            LoyaltyPointsDiscount = 0,
+                            TotalAmount = 150.00m,
+                            PaymentStatus = PaymentStatus.Completed,
+                            Status = BookingStatus.Confirmed,
+                            CreatedAt = DateTime.Parse("2024-08-10")
+                        };
+                        _context.Bookings.Add(pastBooking);
+
+                        // Add ticket for past event
+                        var pastTicket = new Ticket
+                        {
+                            TicketId = Guid.NewGuid(),
+                            TicketTypeId = pastTicketType.TicketTypeId,
+                            BookingId = pastBookingId,
+                            TicketNumber = "TKT003",
+                            QrCode = "QR11111",
+                            Status = TicketStatus.Confirmed,
+                            CreatedAt = DateTime.Parse("2024-08-10")
+                        };
+                        _context.Tickets.Add(pastTicket);
+                    }
+                }
+
+                // Seed some loyalty points transactions for the test user
+                var loyaltyTransaction1 = new LoyaltyPointsTransaction
+                {
+                    TransactionId = Guid.NewGuid(),
+                    UserId = customerId,
+                    BookingId = bookingId,
+                    Points = 50,
+                    TransactionType = LoyaltyTransactionType.Earned,
+                    Description = "Earned points for Rock Concert booking",
+                    TransactionDate = DateTime.UtcNow,
+                    CreatedAt = DateTime.UtcNow
+                };
+                _context.LoyaltyPointsTransactions.Add(loyaltyTransaction1);
+
+                var loyaltyTransaction2 = new LoyaltyPointsTransaction
+                {
+                    TransactionId = Guid.NewGuid(),
+                    UserId = customerId,
+                    BookingId = bookingId2,
+                    Points = 35,
+                    TransactionType = LoyaltyTransactionType.Earned,
+                    Description = "Earned points for Jazz Festival booking",
+                    TransactionDate = DateTime.UtcNow,
+                    CreatedAt = DateTime.UtcNow
+                };
+                _context.LoyaltyPointsTransactions.Add(loyaltyTransaction2);
+
+                // Update user's loyalty points balance
+                var testUser = await _context.Users.FindAsync(customerId);
+                if (testUser != null)
+                {
+                    testUser.LoyaltyPointsBalance = 85; // 50 + 35
+                }
+
                 await _context.SaveChangesAsync();
-                Console.WriteLine("Bookings and Tickets seeded successfully!");
+                Console.WriteLine("Bookings, Tickets, and Loyalty Points seeded successfully!");
             }
         }
     }
