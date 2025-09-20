@@ -1,0 +1,229 @@
+@model EventTicketingWebApp.Models.ViewModels.OrganizerProfileViewModel
+@{
+    ViewData["Title"] = "Organizer Profile - ETicketing System";
+}
+
+<!-- Main Content -->
+<main class="main-content">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <nav class="breadcrumb">
+            <a asp-controller="Home" asp-action="Index"><i class="fas fa-home"></i> Home</a>
+            <i class="fas fa-chevron-right"></i>
+            <a asp-controller="Organizer" asp-action="Index">Dashboard</a>
+            <i class="fas fa-chevron-right"></i>
+            <span>Profile</span>
+        </nav>
+
+        <!-- Page Header -->
+        <section class="page-header">
+            <div class="header-content">
+                <h1><i class="fas fa-user-circle"></i> Organizer Profile</h1>
+                <p>Manage your personal and organization information</p>
+            </div>
+        </section>
+
+        <!-- Success/Error Messages -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success">
+                <i class="fas fa-check-circle"></i>
+                @TempData["SuccessMessage"]
+            </div>
+        }
+
+        <!-- Profile Form -->
+        <section class="form-section">
+            <form asp-action="Profile" method="post" class="profile-form">
+                <input asp-for="UserId" type="hidden" />
+                <input asp-for="Role" type="hidden" />
+                <input asp-for="IsActive" type="hidden" />
+                <div asp-validation-summary="ModelOnly" class="alert alert-error"></div>
+                
+                <div class="form-grid">
+                    <!-- Personal Information -->
+                    <div class="form-card">
+                        <div class="form-header">
+                            <h3><i class="fas fa-user"></i> Personal Information</h3>
+                        </div>
+                        <div class="form-body">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label asp-for="FirstName" class="form-label">First Name *</label>
+                                    <input asp-for="FirstName" class="form-control" placeholder="Enter your first name" />
+                                    <span asp-validation-for="FirstName" class="text-danger"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label asp-for="LastName" class="form-label">Last Name *</label>
+                                    <input asp-for="LastName" class="form-control" placeholder="Enter your last name" />
+                                    <span asp-validation-for="LastName" class="text-danger"></span>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label asp-for="Username" class="form-label">Username *</label>
+                                <input asp-for="Username" class="form-control" placeholder="Enter your username" />
+                                <span asp-validation-for="Username" class="text-danger"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label asp-for="Email" class="form-label">Email Address *</label>
+                                <input asp-for="Email" type="email" class="form-control" placeholder="Enter your email address" />
+                                <span asp-validation-for="Email" class="text-danger"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label asp-for="PhoneNumber" class="form-label">Phone Number</label>
+                                <input asp-for="PhoneNumber" type="tel" class="form-control" placeholder="Enter your phone number" />
+                                <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Organization Information -->
+                    <div class="form-card">
+                        <div class="form-header">
+                            <h3><i class="fas fa-building"></i> Organization Information</h3>
+                        </div>
+                        <div class="form-body">
+                            <div class="form-group">
+                                <label asp-for="OrganizationName" class="form-label">Organization Name</label>
+                                <input asp-for="OrganizationName" class="form-control" placeholder="Enter your organization name" />
+                                <span asp-validation-for="OrganizationName" class="text-danger"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label asp-for="OrganizationTelephone" class="form-label">Organization Telephone</label>
+                                <input asp-for="OrganizationTelephone" type="tel" class="form-control" placeholder="Enter organization phone number" />
+                                <span asp-validation-for="OrganizationTelephone" class="text-danger"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label asp-for="OrganizationAddress" class="form-label">Organization Address</label>
+                                <textarea asp-for="OrganizationAddress" class="form-control" rows="3" placeholder="Enter your organization address"></textarea>
+                                <span asp-validation-for="OrganizationAddress" class="text-danger"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label asp-for="OrganizationDescription" class="form-label">Organization Description</label>
+                                <textarea asp-for="OrganizationDescription" class="form-control" rows="4" placeholder="Describe your organization"></textarea>
+                                <span asp-validation-for="OrganizationDescription" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Account Status -->
+                <div class="form-card">
+                    <div class="form-header">
+                        <h3><i class="fas fa-info-circle"></i> Account Information</h3>
+                    </div>
+                    <div class="form-body">
+                        <div class="account-info">
+                            <div class="info-item">
+                                <label>Account Status:</label>
+                                <span class="status-badge @(Model.IsActive ? "active" : "inactive")">
+                                    @(Model.IsActive ? "Active" : "Inactive")
+                                </span>
+                            </div>
+                            <div class="info-item">
+                                <label>User Role:</label>
+                                <span class="role-badge">@Model.Role</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="form-actions">
+                    <a asp-action="Index" class="btn btn-outline">Back to Dashboard</a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Update Profile
+                    </button>
+                </div>
+            </form>
+        </section>
+    </div>
+</main>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+        // Basic form validation
+        const form = document.querySelector('.profile-form');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                const requiredFields = form.querySelectorAll('input[required], textarea[required]');
+                let isValid = true;
+                
+                requiredFields.forEach(field => {
+                    if (!field.value.trim()) {
+                        isValid = false;
+                        field.classList.add('is-invalid');
+                    } else {
+                        field.classList.remove('is-invalid');
+                    }
+                });
+                
+                if (!isValid) {
+                    e.preventDefault();
+                    showNotification('Please fill in all required fields.', 'error');
+                }
+            });
+        }
+        });
+
+        function showNotification(message, type = 'info') {
+            // Remove existing notifications
+            const existingNotifications = document.querySelectorAll('.notification');
+            existingNotifications.forEach(notification => notification.remove());
+            
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            
+            const iconClass = type === 'success' ? 'fas fa-check-circle' : 
+                             type === 'error' ? 'fas fa-exclamation-circle' : 
+                             'fas fa-info-circle';
+            
+            notification.innerHTML = `
+                <div class="notification-content">
+                    <i class="${iconClass}"></i>
+                    <span>${message}</span>
+                </div>
+                <button class="notification-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            
+            // Add to page
+            document.body.appendChild(notification);
+            
+            // Show notification
+            setTimeout(() => {
+                notification.classList.add('show');
+            }, 100);
+            
+            // Auto-hide after 5 seconds
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 5000);
+            
+            // Close button functionality
+            const closeBtn = notification.querySelector('.notification-close');
+            closeBtn.addEventListener('click', () => {
+                notification.classList.remove('show');
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            });
+        }
+    </script>
+}

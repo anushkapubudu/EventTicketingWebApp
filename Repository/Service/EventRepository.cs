@@ -12,9 +12,10 @@ namespace EventTicketingWebApp.Repository.Service
         private readonly ApplicationDbContext _context;
         public EventRepository(ApplicationDbContext context) => _context = context;
 
-        public Task AddEventAsync(Event eventEntity)
+        public async Task AddEventAsync(Event eventEntity)
         {
-            throw new NotImplementedException();
+            _context.Events.Add(eventEntity);
+            await _context.SaveChangesAsync();
         }
 
         public async Task<bool> DeleteEventAsync(Guid eventId)
@@ -46,6 +47,7 @@ namespace EventTicketingWebApp.Repository.Service
                 .Include(e => e.Venue)
                 .Include(e => e.Category)
                 .Include(e => e.TicketTypes)
+                .Include(e => e.Organizer)
                 .FirstOrDefaultAsync(e => e.EventId == eventId);
         }
         
@@ -122,9 +124,45 @@ namespace EventTicketingWebApp.Repository.Service
             return results;
         }
 
-        public Task UpdateEventAsync(Event eventEntity)
+        public async Task UpdateEventAsync(Event eventEntity)
         {
-            throw new NotImplementedException();
+            _context.Events.Update(eventEntity);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<List<Event>> GetOrganizerEventsAsync(Guid organizerId)
+        {
+            return await _context.Events
+                .Include(e => e.Venue)
+                .Include(e => e.Category)
+                .Include(e => e.TicketTypes)
+                .Include(e => e.Organizer)
+                .Where(e => e.OrganizerId == organizerId)
+                .OrderByDescending(e => e.CreatedAt)
+                .ToListAsync();
+        }
+
+        public async Task AddTicketTypeAsync(TicketType ticketType)
+        {
+            _context.TicketTypes.Add(ticketType);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task UpdateTicketTypeAsync(TicketType ticketType)
+        {
+            _context.TicketTypes.Update(ticketType);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<bool> DeleteTicketTypeAsync(Guid ticketTypeId)
+        {
+            var ticketType = await _context.TicketTypes.FindAsync(ticketTypeId);
+            if (ticketType == null)
+                return false;
+            
+            _context.TicketTypes.Remove(ticketType);
+            await _context.SaveChangesAsync();
+            return true;
         }
     }
 }

@@ -1,4 +1,5 @@
 using EventTicketingWebApp.Business.Interfaces;
+using EventTicketingWebApp.Data.Entities;
 using EventTicketingWebApp.Models;
 using EventTicketingWebApp.Seeders;
 using Humanizer.Localisation;
@@ -126,12 +127,23 @@ public class HomeController : Controller
             Location = ev.Venue?.Address ?? "",
             Venue = ev.Venue?.Name ?? "",
             Description = ev.Description ?? "",
+            TicketTypes = ev.TicketTypes?.ToList() ?? new List<TicketType>(),
             NormalPrice = ev.TicketTypes?.OrderBy(t => t.Price).FirstOrDefault()?.Price ?? 0,
             VipPrice = ev.TicketTypes?.OrderByDescending(t => t.Price).FirstOrDefault()?.Price ?? 0,
-            OrganizerName = (ev.Organizer?.OrganizationName ?? $"{ev.Organizer?.FirstName} {ev.Organizer?.LastName}".Trim()) ?? "",
-            OrganizerDescription = ev.Organizer?.OrganizationDescription ?? "",
-            OrganizerEmail = ev.Organizer?.Email ?? "",
-            OrganizerPhone = ev.Organizer?.PhoneNumber ?? "",
+            OrganizerName = !string.IsNullOrEmpty(ev.Organizer?.OrganizationName) 
+                ? ev.Organizer.OrganizationName 
+                : (!string.IsNullOrEmpty(ev.Organizer?.FirstName) || !string.IsNullOrEmpty(ev.Organizer?.LastName))
+                    ? $"{ev.Organizer?.FirstName} {ev.Organizer?.LastName}".Trim()
+                    : "Event Organizer",
+            OrganizerDescription = !string.IsNullOrEmpty(ev.Organizer?.OrganizationDescription) 
+                ? ev.Organizer.OrganizationDescription 
+                : "Professional event organizer",
+            OrganizerEmail = !string.IsNullOrEmpty(ev.Organizer?.Email) 
+                ? ev.Organizer.Email 
+                : "Contact information not available",
+            OrganizerPhone = !string.IsNullOrEmpty(ev.Organizer?.PhoneNumber) 
+                ? ev.Organizer.PhoneNumber 
+                : "Phone number not available",
             OrganizerWebsite = "" // Only map if you have this property
         };
          return View("Event-Detail", model);

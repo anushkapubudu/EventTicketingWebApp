@@ -28,7 +28,13 @@ namespace EventTicketingWebApp.Repository.Service
             return await _context.Bookings
                 .Include(b => b.User)
                 .Include(b => b.Tickets)
-                .AsNoTracking()
+                .Include(b => b.Event)
+                    .ThenInclude(e => e.Venue)
+                .Include(b => b.TicketType)
+                .Include(b => b.PromotionalDiscount)
+                .Include(b => b.Transactions)
+                .Include(b => b.DiscountUsages)
+                .Include(b => b.LoyaltyPointsTransactions)
                 .FirstOrDefaultAsync(b => b.BookingId == bookingId);
         }
 
@@ -50,12 +56,28 @@ namespace EventTicketingWebApp.Repository.Service
         {
             try
             {
+                // Update the booking entity
                 _context.Bookings.Update(booking);
+                
+                // If the booking has a TicketType with updated AvailableQuantity, update it too
+                if (booking.TicketType != null)
+                {
+                    _context.TicketTypes.Update(booking.TicketType);
+                }
+                
+                // If the booking has a User with updated LoyaltyPointsBalance, update it too
+                if (booking.User != null)
+                {
+                    _context.Users.Update(booking.User);
+                }
+                
                 await _context.SaveChangesAsync();
                 return true;
             }
-            catch
+            catch (Exception ex)
             {
+                // Log the exception for debugging
+                Console.WriteLine($"Error updating booking: {ex.Message}");
                 return false;
             }
         }

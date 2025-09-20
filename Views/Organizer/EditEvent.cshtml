@@ -1,0 +1,275 @@
+@model EventTicketingWebApp.Models.ViewModels.EditEventViewModel
+@{
+    ViewData["Title"] = "Edit Event - ETicketing System";
+}
+
+<!-- Main Content -->
+<main class="create-event-main">
+    <div class="container">
+        <!-- Page Header -->
+        <section class="page-header">
+            <div class="header-content">
+                <div class="header-icon">
+                    <i class="fas fa-edit"></i>
+                </div>
+                <div class="header-text">
+                    <h1>Edit Event</h1>
+                    <p>Update your event details and ticket types</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Success/Error Messages -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success">
+                <i class="fas fa-check-circle"></i>
+                @TempData["SuccessMessage"]
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-error">
+                <i class="fas fa-exclamation-circle"></i>
+                @TempData["ErrorMessage"]
+            </div>
+        }
+
+        <!-- Form Container -->
+        <div class="form-container">
+            <form asp-action="EditEvent" method="post" class="event-form">
+                <input asp-for="EventId" type="hidden" />
+                <div asp-validation-summary="ModelOnly" class="alert alert-error"></div>
+                
+                <div class="form-grid">
+                    <!-- Event Basic Information -->
+                    <div class="form-card">
+                        <div class="form-header">
+                            <div class="form-header-icon">
+                                <i class="fas fa-info-circle"></i>
+                            </div>
+                            <h3>Event Information</h3>
+                        </div>
+                        <div class="form-body">
+                        <div class="form-group">
+                            <label asp-for="Title" class="form-label">
+                                <i class="fas fa-heading"></i> Event Title *
+                            </label>
+                            <input asp-for="Title" class="form-control" placeholder="Enter your event title" />
+                            <span asp-validation-for="Title" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="Description" class="form-label">
+                                <i class="fas fa-align-left"></i> Description
+                            </label>
+                            <textarea asp-for="Description" class="form-control" rows="4" placeholder="Describe your event in detail"></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="Date" class="form-label">
+                                <i class="fas fa-calendar-alt"></i> Event Date & Time *
+                            </label>
+                            <input asp-for="Date" type="datetime-local" class="form-control" min="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" />
+                            <span asp-validation-for="Date" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="EventBanner" class="form-label">
+                                <i class="fas fa-image"></i> Event Banner URL
+                            </label>
+                            <input asp-for="EventBanner" class="form-control" placeholder="https://example.com/banner.jpg" />
+                            <span asp-validation-for="EventBanner" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="CategoryId" class="form-label">
+                                <i class="fas fa-tags"></i> Category *
+                            </label>
+                            <select asp-for="CategoryId" class="form-control">
+                                <option value="">Select a category</option>
+                                @foreach (var category in Model.Categories)
+                                {
+                                    <option value="@category.CategoryId">@category.Name</option>
+                                }
+                            </select>
+                            <span asp-validation-for="CategoryId" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="VenueId" class="form-label">
+                                <i class="fas fa-map-marker-alt"></i> Venue *
+                            </label>
+                            <select asp-for="VenueId" class="form-control">
+                                <option value="">Select a venue</option>
+                                @foreach (var venue in Model.Venues)
+                                {
+                                    <option value="@venue.VenueId">@venue.Name - @venue.Address</option>
+                                }
+                            </select>
+                            <span asp-validation-for="VenueId" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="Status" class="form-label">
+                                <i class="fas fa-toggle-on"></i> Event Status *
+                            </label>
+                            <select asp-for="Status" class="form-control">
+                                @foreach (var status in Enum.GetValues(typeof(EventTicketingWebApp.Helpers.EventStatus)))
+                                {
+                                    <option value="@status">@status</option>
+                                }
+                            </select>
+                            <span asp-validation-for="Status" class="text-danger"></span>
+                        </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ticket Types Section -->
+                <div class="ticket-types-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-ticket-alt"></i> Ticket Types</h2>
+                        <p>Configure different ticket options for your event</p>
+                        <button type="button" class="btn btn-outline btn-sm" id="addTicketType">
+                            <i class="fas fa-plus"></i> Add Ticket Type
+                        </button>
+                    </div>
+                    
+                    <div id="ticketTypesContainer">
+                        @for (int i = 0; i < Model.TicketTypes.Count; i++)
+                        {
+                            <div class="ticket-type-card" data-index="@i">
+                                <input asp-for="TicketTypes[i].TicketTypeId" type="hidden" />
+                                <div class="ticket-type-header">
+                                    <h3><i class="fas fa-ticket-alt"></i> Ticket Type @(i + 1)</h3>
+                                    <button type="button" class="btn btn-sm btn-danger remove-ticket-type" @(Model.TicketTypes.Count == 1 ? "disabled" : "")>
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                                
+                                <div class="ticket-type-form">
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label asp-for="TicketTypes[i].Name" class="form-label">
+                                                <i class="fas fa-tag"></i> Name *
+                                            </label>
+                                            <input asp-for="TicketTypes[i].Name" class="form-control" placeholder="e.g., General Admission" />
+                                            <span asp-validation-for="TicketTypes[i].Name" class="text-danger"></span>
+                                        </div>
+                                        <div class="form-group">
+                                            <label asp-for="TicketTypes[i].Price" class="form-label">
+                                                <i class="fas fa-dollar-sign"></i> Price (LKR) *
+                                            </label>
+                                            <input asp-for="TicketTypes[i].Price" type="number" step="0.01" min="0" class="form-control" placeholder="0.00" />
+                                            <span asp-validation-for="TicketTypes[i].Price" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label asp-for="TicketTypes[i].AvailableQuantity" class="form-label">
+                                                <i class="fas fa-users"></i> Available Quantity *
+                                            </label>
+                                            <input asp-for="TicketTypes[i].AvailableQuantity" type="number" min="1" class="form-control" placeholder="100" />
+                                            <span asp-validation-for="TicketTypes[i].AvailableQuantity" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="form-actions">
+                    <a asp-action="Index" class="btn btn-outline">
+                        <i class="fas fa-times"></i> Cancel
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Update Event
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            let ticketTypeIndex = @Model.TicketTypes.Count;
+
+            // Add ticket type functionality
+            document.getElementById('addTicketType').addEventListener('click', function() {
+                addTicketType();
+            });
+
+            // Remove ticket type functionality
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('.remove-ticket-type')) {
+                    const ticketTypeItem = e.target.closest('.ticket-type-card');
+                    const container = document.getElementById('ticketTypesContainer');
+                    
+                    if (container.children.length > 1) {
+                        ticketTypeItem.remove();
+                        updateTicketTypeNumbers();
+                    }
+                }
+            });
+
+            function addTicketType() {
+                const container = document.getElementById('ticketTypesContainer');
+                const template = `
+                    <div class="ticket-type-card" data-index="${ticketTypeIndex}">
+                        <input name="TicketTypes[${ticketTypeIndex}].TicketTypeId" type="hidden" value="" />
+                        <div class="ticket-type-header">
+                            <h3><i class="fas fa-ticket-alt"></i> Ticket Type ${ticketTypeIndex + 1}</h3>
+                            <button type="button" class="btn btn-sm btn-danger remove-ticket-type">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="ticket-type-form">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        <i class="fas fa-tag"></i> Name *
+                                    </label>
+                                    <input name="TicketTypes[${ticketTypeIndex}].Name" class="form-control" placeholder="e.g., General Admission" required />
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        <i class="fas fa-dollar-sign"></i> Price (LKR) *
+                                    </label>
+                                    <input name="TicketTypes[${ticketTypeIndex}].Price" type="number" step="0.01" min="0" class="form-control" placeholder="0.00" required />
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        <i class="fas fa-users"></i> Available Quantity *
+                                    </label>
+                                    <input name="TicketTypes[${ticketTypeIndex}].AvailableQuantity" type="number" min="1" class="form-control" placeholder="100" required />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                container.insertAdjacentHTML('beforeend', template);
+                ticketTypeIndex++;
+            }
+
+            function updateTicketTypeNumbers() {
+                const ticketTypeItems = document.querySelectorAll('.ticket-type-card');
+                ticketTypeItems.forEach((item, index) => {
+                    const header = item.querySelector('h3');
+                    header.innerHTML = `<i class="fas fa-ticket-alt"></i> Ticket Type ${index + 1}`;
+                    item.setAttribute('data-index', index);
+                });
+            }
+
+        });
+    </script>
+}

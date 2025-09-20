@@ -83,5 +83,41 @@ namespace EventTicketingWebApp.Repository.Service
             return _context.SaveChangesAsync();
         }
 
+        public async Task<List<Booking>> GetBookingsByOrganizerAsync(Guid organizerId)
+        {
+            return await _context.Bookings
+                .Include(b => b.User)
+                .Include(b => b.Event)
+                    .ThenInclude(e => e.Venue)
+                .Include(b => b.TicketType)
+                .Include(b => b.PromotionalDiscount)
+                .Include(b => b.Tickets)
+                .Include(b => b.Transactions)
+                .Include(b => b.DiscountUsages)
+                .Include(b => b.LoyaltyPointsTransactions)
+                .Where(b => b.Event != null && b.Event.OrganizerId == organizerId)
+                .OrderByDescending(b => b.BookingDate)
+                .ToListAsync();
+        }
+
+        public async Task<List<Booking>> GetBookingsByOrganizerAndDateRangeAsync(Guid organizerId, DateTime startDate, DateTime endDate)
+        {
+            return await _context.Bookings
+                .Include(b => b.User)
+                .Include(b => b.Event)
+                    .ThenInclude(e => e.Venue)
+                .Include(b => b.TicketType)
+                .Include(b => b.PromotionalDiscount)
+                .Include(b => b.Tickets)
+                .Include(b => b.Transactions)
+                .Include(b => b.DiscountUsages)
+                .Include(b => b.LoyaltyPointsTransactions)
+                .Where(b => b.Event != null && 
+                           b.Event.OrganizerId == organizerId &&
+                           b.BookingDate >= startDate && 
+                           b.BookingDate <= endDate)
+                .OrderByDescending(b => b.BookingDate)
+                .ToListAsync();
+        }
     }
 }

@@ -1,0 +1,248 @@
+@model EventTicketingWebApp.Models.ViewModels.OrganizerReportViewModel
+@{
+    ViewData["Title"] = "Sales Report - ETicketing System";
+}
+
+<!-- Main Content -->
+<main class="main-content">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <nav class="breadcrumb">
+            <a asp-controller="Home" asp-action="Index"><i class="fas fa-home"></i> Home</a>
+            <i class="fas fa-chevron-right"></i>
+            <a asp-controller="Organizer" asp-action="Index">Dashboard</a>
+            <i class="fas fa-chevron-right"></i>
+            <a asp-action="Reports">Reports</a>
+            <i class="fas fa-chevron-right"></i>
+            <span>Sales Report</span>
+        </nav>
+
+        <!-- Page Header -->
+        <section class="page-header">
+            <div class="header-content">
+                <h1><i class="fas fa-chart-line"></i> Sales Report</h1>
+                <p>Sales analysis from @Model.StartDate.ToString("MMM dd, yyyy") to @Model.EndDate.ToString("MMM dd, yyyy")</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-outline" onclick="window.print()">
+                    <i class="fas fa-print"></i> Print Report
+                </button>
+                <button class="btn btn-primary" onclick="downloadReport()">
+                    <i class="fas fa-download"></i> Download PDF
+                </button>
+            </div>
+        </section>
+
+        <!-- Report Summary -->
+        <section class="report-summary">
+            <div class="summary-cards">
+                <div class="summary-card">
+                    <div class="summary-icon">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <div class="summary-content">
+                        <h3>Total Revenue</h3>
+                        <span class="summary-value">$@Model.TotalRevenue.ToString("N2")</span>
+                    </div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-icon">
+                        <i class="fas fa-ticket-alt"></i>
+                    </div>
+                    <div class="summary-content">
+                        <h3>Tickets Sold</h3>
+                        <span class="summary-value">@Model.TotalTicketsSold.ToString("N0")</span>
+                    </div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-icon">
+                        <i class="fas fa-shopping-cart"></i>
+                    </div>
+                    <div class="summary-content">
+                        <h3>Total Bookings</h3>
+                        <span class="summary-value">@Model.TotalBookings.ToString("N0")</span>
+                    </div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-icon">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <div class="summary-content">
+                        <h3>Events</h3>
+                        <span class="summary-value">@Model.EventSales.Count</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Event Sales Details -->
+        <section class="report-details">
+            <div class="section-header">
+                <h2><i class="fas fa-list"></i> Event Sales Details</h2>
+            </div>
+            
+            @if (Model.EventSales.Any())
+            {
+                <div class="events-table">
+                    <div class="table-header">
+                        <div class="table-cell">Event</div>
+                        <div class="table-cell">Date</div>
+                        <div class="table-cell">Venue</div>
+                        <div class="table-cell">Tickets Sold</div>
+                        <div class="table-cell">Bookings</div>
+                        <div class="table-cell">Revenue</div>
+                    </div>
+                    
+                    @foreach (var eventSales in Model.EventSales)
+                    {
+                        <div class="table-row">
+                            <div class="table-cell">
+                                <div class="event-info">
+                                    <h4>@eventSales.EventTitle</h4>
+                                </div>
+                            </div>
+                            <div class="table-cell">
+                                <div class="date">@eventSales.EventDate.ToString("MMM dd, yyyy")</div>
+                            </div>
+                            <div class="table-cell">
+                                <div class="venue-name">@eventSales.VenueName</div>
+                            </div>
+                            <div class="table-cell">
+                                <span class="tickets-sold">@eventSales.TicketsSold.ToString("N0")</span>
+                            </div>
+                            <div class="table-cell">
+                                <span class="bookings-count">@eventSales.BookingsCount.ToString("N0")</span>
+                            </div>
+                            <div class="table-cell">
+                                <span class="revenue-amount">$@eventSales.Revenue.ToString("N2")</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3>No Sales Data</h3>
+                    <p>No sales data found for the selected date range.</p>
+                </div>
+            }
+        </section>
+
+        <!-- Ticket Type Breakdown -->
+        @if (Model.EventSales.Any() && Model.EventSales.Any(e => e.TicketTypeSales.Any()))
+        {
+            <section class="ticket-breakdown">
+                <div class="section-header">
+                    <h2><i class="fas fa-ticket-alt"></i> Ticket Type Breakdown</h2>
+                </div>
+                
+                @foreach (var eventSales in Model.EventSales.Where(e => e.TicketTypeSales.Any()))
+                {
+                    <div class="event-breakdown">
+                        <h3>@eventSales.EventTitle</h3>
+                        <div class="ticket-types-table">
+                            <div class="table-header">
+                                <div class="table-cell">Ticket Type</div>
+                                <div class="table-cell">Price</div>
+                                <div class="table-cell">Quantity Sold</div>
+                                <div class="table-cell">Revenue</div>
+                            </div>
+                            
+                            @foreach (var ticketType in eventSales.TicketTypeSales)
+                            {
+                                <div class="table-row">
+                                    <div class="table-cell">
+                                        <span class="ticket-type-name">@ticketType.TicketTypeName</span>
+                                    </div>
+                                    <div class="table-cell">
+                                        <span class="ticket-price">$@ticketType.Price.ToString("N2")</span>
+                                    </div>
+                                    <div class="table-cell">
+                                        <span class="quantity-sold">@ticketType.SoldQuantity.ToString("N0")</span>
+                                    </div>
+                                    <div class="table-cell">
+                                        <span class="ticket-revenue">$@ticketType.Revenue.ToString("N2")</span>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </section>
+        }
+
+        <!-- Report Footer -->
+        <section class="report-footer">
+            <div class="footer-info">
+                <p><strong>Report Generated:</strong> @DateTime.Now.ToString("MMM dd, yyyy 'at' h:mm tt")</p>
+                <p><strong>Date Range:</strong> @Model.StartDate.ToString("MMM dd, yyyy") - @Model.EndDate.ToString("MMM dd, yyyy")</p>
+            </div>
+        </section>
+    </div>
+</main>
+
+@section Scripts {
+    <script>
+        function downloadReport() {
+            // In a real application, this would generate and download a PDF
+            showNotification('PDF download feature coming soon!', 'info');
+        }
+
+        function showNotification(message, type = 'info') {
+            // Remove existing notifications
+            const existingNotifications = document.querySelectorAll('.notification');
+            existingNotifications.forEach(notification => notification.remove());
+            
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            
+            const iconClass = type === 'success' ? 'fas fa-check-circle' : 
+                             type === 'error' ? 'fas fa-exclamation-circle' : 
+                             'fas fa-info-circle';
+            
+            notification.innerHTML = `
+                <div class="notification-content">
+                    <i class="${iconClass}"></i>
+                    <span>${message}</span>
+                </div>
+                <button class="notification-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            
+            // Add to page
+            document.body.appendChild(notification);
+            
+            // Show notification
+            setTimeout(() => {
+                notification.classList.add('show');
+            }, 100);
+            
+            // Auto-hide after 5 seconds
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 5000);
+            
+            // Close button functionality
+            const closeBtn = notification.querySelector('.notification-close');
+            closeBtn.addEventListener('click', () => {
+                notification.classList.remove('show');
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            });
+        }
+    </script>
+}
