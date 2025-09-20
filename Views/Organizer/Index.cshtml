@@ -294,45 +294,46 @@
                         </div>
                     </div>
                     <div class="report-action">
-                        <a asp-controller="Organizer" asp-action="Reports" class="btn btn-primary btn-generate">
+                        <button class="btn btn-primary btn-generate" onclick="generateSalesReport()">
                             <i class="fas fa-chart-bar"></i> Generate Report
-                        </a>
+                        </button>
                     </div>
                 </div>
                 
                 <div class="report-card">
                     <div class="report-header">
                         <div class="report-icon">
-                            <i class="fas fa-users"></i>
+                            <i class="fas fa-dollar-sign"></i>
                         </div>
                         <div class="report-info">
-                            <h3>Attendee Report</h3>
-                            <p>Detailed insights about your audience demographics and behavior</p>
+                            <h3>Revenue Report</h3>
+                            <p>Detailed revenue analysis and financial performance metrics</p>
                         </div>
                     </div>
                     <div class="report-options">
                         <div class="option-group">
-                            <label>Event Selection</label>
-                            <select class="report-event">
-                                <option value="">All Events</option>
-                                <option value="tech-conf">Tech Conference 2024</option>
-                                <option value="jazz-night">Jazz Night Live</option>
-                            </select>
-                        </div>
-                        <div class="option-group">
-                            <label>Date Range</label>
-                            <select class="report-date">
+                            <label>Time Period</label>
+                            <select class="report-period">
                                 <option value="7">Last 7 days</option>
                                 <option value="30">Last 30 days</option>
                                 <option value="90">Last 90 days</option>
                                 <option value="365">Last year</option>
                             </select>
                         </div>
+                        <div class="option-group">
+                            <label>Event Selection</label>
+                            <select class="report-event">
+                                <option value="">All Events</option>
+                                <option value="tech-conf">Tech Conference 2024</option>
+                                <option value="jazz-night">Jazz Night Live</option>
+                                <option value="rock-concert">Rock Concert Series</option>
+                            </select>
+                        </div>
                     </div>
                     <div class="report-action">
-                        <a asp-controller="Organizer" asp-action="Reports" class="btn btn-primary btn-generate">
-                            <i class="fas fa-users"></i> Generate Report
-                        </a>
+                        <button class="btn btn-primary btn-generate" onclick="generateRevenueReport()">
+                            <i class="fas fa-dollar-sign"></i> Generate Report
+                        </button>
                     </div>
                 </div>
             </div>
@@ -345,9 +346,60 @@
         // Organizer Dashboard JavaScript
         document.addEventListener('DOMContentLoaded', function() {
             setupEventTabs();
-            setupReportGeneration();
             setupMetrics();
         });
+
+        // Generate Sales Report with default date range (last 30 days)
+        function generateSalesReport() {
+            const endDate = new Date();
+            const startDate = new Date();
+            startDate.setDate(startDate.getDate() - 30);
+            
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '@Url.Action("GenerateSalesReport", "Organizer")';
+            
+            const startDateInput = document.createElement('input');
+            startDateInput.type = 'hidden';
+            startDateInput.name = 'startDate';
+            startDateInput.value = startDate.toISOString().split('T')[0];
+            
+            const endDateInput = document.createElement('input');
+            endDateInput.type = 'hidden';
+            endDateInput.name = 'endDate';
+            endDateInput.value = endDate.toISOString().split('T')[0];
+            
+            form.appendChild(startDateInput);
+            form.appendChild(endDateInput);
+            document.body.appendChild(form);
+            form.submit();
+        }
+
+        // Generate Revenue Report with default date range (last 30 days)
+        function generateRevenueReport() {
+            const endDate = new Date();
+            const startDate = new Date();
+            startDate.setDate(startDate.getDate() - 30);
+            
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '@Url.Action("GenerateRevenueReport", "Organizer")';
+            
+            const startDateInput = document.createElement('input');
+            startDateInput.type = 'hidden';
+            startDateInput.name = 'startDate';
+            startDateInput.value = startDate.toISOString().split('T')[0];
+            
+            const endDateInput = document.createElement('input');
+            endDateInput.type = 'hidden';
+            endDateInput.name = 'endDate';
+            endDateInput.value = endDate.toISOString().split('T')[0];
+            
+            form.appendChild(startDateInput);
+            form.appendChild(endDateInput);
+            document.body.appendChild(form);
+            form.submit();
+        }
 
         // Setup event tabs functionality
         function setupEventTabs() {
@@ -370,25 +422,6 @@
         }
 
 
-        // Setup report generation
-        function setupReportGeneration() {
-            const reportButtons = document.querySelectorAll('.report-card .btn-primary');
-            
-            reportButtons.forEach(button => {
-                button.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    const reportCard = this.closest('.report-card');
-                    const reportTitle = reportCard.querySelector('h3').textContent;
-                    
-                    showNotification(`Generating ${reportTitle}...`, 'info');
-                    
-                    // Simulate report generation
-                    setTimeout(() => {
-                        showNotification(`${reportTitle} generated successfully!`, 'success');
-                    }, 2000);
-                });
-            });
-        }
 
         // Setup metrics and performance tracking
         function setupMetrics() {

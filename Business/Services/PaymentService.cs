@@ -163,8 +163,10 @@ namespace EventTicketingWebApp.Business.Services
                         await _paymentRepository.AddLoyaltyPointsTransactionAsync(loyaltyDeductionTransaction);
 
                         // Update user's loyalty points balance (deduct used points)
-                        booking.User.LoyaltyPointsBalance -= booking.LoyaltyPointsUsed;
-                        await _paymentRepository.UpdateUserAsync(booking.User);
+                        if (booking.User != null)
+                        {
+                            booking.User.LoyaltyPointsBalance -= booking.LoyaltyPointsUsed;
+                        }
                     }
 
                     // Award loyalty points (5 points per booking)
@@ -183,11 +185,16 @@ namespace EventTicketingWebApp.Business.Services
                     await _paymentRepository.AddLoyaltyPointsTransactionAsync(loyaltyEarnedTransaction);
 
                     // Update user's loyalty points balance (add earned points)
-                    booking.User.LoyaltyPointsBalance += 5;
-                    await _paymentRepository.UpdateUserAsync(booking.User);
+                    if (booking.User != null)
+                    {
+                        booking.User.LoyaltyPointsBalance += 5;
+                    }
 
                     // Update available quantity
-                    booking.TicketType.AvailableQuantity -= booking.Quantity;
+                    if (booking.TicketType != null)
+                    {
+                        booking.TicketType.AvailableQuantity -= booking.Quantity;
+                    }
 
                     // Generate tickets
                     await GenerateTicketsAsync(booking);
@@ -198,7 +205,19 @@ namespace EventTicketingWebApp.Business.Services
                     booking.Status = BookingStatus.Cancelled;
                 }
 
-                await _paymentRepository.UpdateBookingAsync(booking);
+                var updateResult = await _paymentRepository.UpdateBookingAsync(booking);
+                if (!updateResult)
+                {
+                    _logger.LogError("Failed to update booking for OrderId: {OrderId}", callback.OrderId);
+                    return new PaymentCallbackResult
+                    {
+                        Success = false,
+                        Message = "Failed to update booking"
+                    };
+                }
+
+                _logger.LogInformation("Successfully processed payment callback for OrderId: {OrderId}, PaymentStatus: {PaymentStatus}, BookingStatus: {BookingStatus}", 
+                    callback.OrderId, booking.PaymentStatus, booking.Status);
 
                 return new PaymentCallbackResult
                 {

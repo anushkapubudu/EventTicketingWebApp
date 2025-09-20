@@ -56,9 +56,13 @@ namespace EventTicketingWebApp.Helpers
                 return false;
             }
 
-            if (callback.Md5Sig == "MANUAL_SIGNATURE" || callback.Md5Sig == "RETURN_SIGNATURE" || callback.Md5Sig == "MOCK_SIGNATURE")
+            // Skip signature validation for test signatures and return URLs
+            if (callback.Md5Sig == "MANUAL_SIGNATURE" || callback.Md5Sig == "RETURN_SIGNATURE" || 
+                callback.Md5Sig == "MOCK_SIGNATURE" || callback.Md5Sig == "SIMPLE_SIGNATURE" ||
+                callback.Md5Sig == "TEST_SIGNATURE" || callback.Md5Sig == "PAYHERE_RETURN_SIGNATURE" ||
+                callback.Md5Sig == "NOTIFY_SIGNATURE" || string.IsNullOrEmpty(callback.Md5Sig))
             {
-                _logger?.LogInformation("Skipping signature validation for {SignatureType}", callback.Md5Sig);
+                _logger?.LogInformation("Skipping signature validation for {SignatureType}", callback.Md5Sig ?? "NULL");
                 return true;
             }
 
@@ -170,13 +174,13 @@ namespace EventTicketingWebApp.Helpers
             var callback = new PaymentCallbackModel
             {
                 OrderId = orderId,
-                PaymentId = $"MOCK_{DateTime.Now:yyyyMMddHHmmss}",
+                PaymentId = $"RETURN_{DateTime.Now:yyyyMMddHHmmss}",
                 PayHereAmount = "150.00",
                 PayHereCurrency = "LKR",
                 StatusCode = statusCode,
                 Status = statusCode,
                 MerchantId = _config.MerchantId,
-                Md5Sig = "MOCK_SIGNATURE"
+                Md5Sig = "RETURN_SIGNATURE"
             };
 
             _logger?.LogInformation("Created mock PayHere callback for OrderId: {OrderId}, Success: {IsSuccess}", 

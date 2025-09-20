@@ -135,12 +135,19 @@ namespace EventTicketingWebApp.Business.Services
             // Get bookings for this user
             var bookings = await _bookingRepository.GetByUserEmailAsync(user.Email);
             
-            // Filter for completed and confirmed bookings only and convert to List
-            // Also include bookings with tickets (regardless of status for debugging)
+            // Log all bookings for debugging
+            Console.WriteLine($"Found {bookings.Count} total bookings for user {user.Email}");
+            foreach (var booking in bookings)
+            {
+                Console.WriteLine($"Booking {booking.BookingId}: PaymentStatus={booking.PaymentStatus}, BookingStatus={booking.Status}, Tickets={booking.Tickets?.Count ?? 0}");
+            }
+            
+            // Filter for completed and confirmed bookings only
             var filteredBookings = bookings.Where(b => 
-                (b.PaymentStatus == PaymentStatus.Completed && b.Status == BookingStatus.Confirmed) ||
-                (b.Tickets != null && b.Tickets.Any())
+                b.PaymentStatus == PaymentStatus.Completed && b.Status == BookingStatus.Confirmed
             ).ToList();
+            
+            Console.WriteLine($"Filtered to {filteredBookings.Count} completed and confirmed bookings");
             
             return filteredBookings;
         }

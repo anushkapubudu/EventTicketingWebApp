@@ -350,17 +350,6 @@ namespace EventTicketingWebApp.Controllers
             return View(model);
         }
 
-        [Route("Organizer/Reports")]
-        public async Task<IActionResult> Reports()
-        {
-            if (!IsOrganizerAuthenticated())
-            {
-                return RedirectToAction("Login", "Authentication");
-            }
-
-            ViewData["Title"] = "Reports - ETicketing System";
-            return View();
-        }
 
         [HttpPost]
         [Route("Organizer/GenerateSalesReport")]
