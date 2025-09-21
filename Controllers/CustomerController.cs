@@ -6,11 +6,8 @@ using EventTicketingWebApp.Models;
 
 namespace EventTicketingWebApp.Controllers
 {
-    [Route("Customer")]
     public class CustomerController : Controller
     {
-      
-
         private readonly ICustomerService _customerService;
         private readonly ILogger<CustomerController> _logger;
 
@@ -20,11 +17,9 @@ namespace EventTicketingWebApp.Controllers
             _logger = logger;
         }
 
-
-
         // GET: /Customer/MyProfile
         [HttpGet]
-        [Route("MyProfile")]
+        [Route("Customer/MyProfile")]
         public async Task<IActionResult> MyProfile()
         {
             var userId = HttpContext.Session.GetString("UserId");
@@ -35,12 +30,17 @@ namespace EventTicketingWebApp.Controllers
 
             ViewData["Title"] = "My Profile - ETicketing System";
 
+            // Always fetch fresh data from database to ensure we have the latest information
             var customer = await _customerService.GetCustomerByIdAsync(Guid.Parse(userId));
             if (customer == null)
             {
                 _logger.LogWarning("Customer not found for ID: {UserId}", userId);
                 return NotFound();
             }
+
+            // Update session with latest user information
+            HttpContext.Session.SetString("UserFullName", $"{customer.FirstName} {customer.LastName}");
+            HttpContext.Session.SetString("UserEmail", customer.Email);
 
             // Get user's bookings
             var allBookings = await _customerService.GetMyBookingsAsync(customer.UserId);
@@ -109,38 +109,8 @@ namespace EventTicketingWebApp.Controllers
             return View(viewModel);
         }
 
-        // POST: /Customer/MyProfile
-        [HttpPost]
-        [Route("MyProfile")]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> MyProfile(User model)
-        {
-            var userId = HttpContext.Session.GetString("UserId");
-            var userRole = HttpContext.Session.GetString("UserRole");
-
-            if (string.IsNullOrEmpty(userId) || userRole != UserRole.Customer.ToString())
-                return RedirectToAction("Login", "Authentication");
-
-            if (!ModelState.IsValid)
-            {
-                _logger.LogWarning("Invalid profile model submitted by user: {UserId}", userId);
-                return View(model);
-            }
-
-            model.UserId = Guid.Parse(userId); // Ensure ID can't be tampered with
-
-            var updated = await _customerService.UpdateProfileAsync(model);
-            if (!updated)
-            {
-                ModelState.AddModelError("", "Profile update failed. Please try again.");
-                return View(model);
-            }
-
-            TempData["SuccessMessage"] = "Profile updated successfully!";
-            return RedirectToAction("MyProfile");
-        }
-
         // GET: /Customer/BookTicket
+        [Route("Customer/BookTicket")]
         public IActionResult BookTicket(Guid eventId, Guid ticketTypeId)
         {
             var userId = HttpContext.Session.GetString("UserId");
@@ -157,6 +127,7 @@ namespace EventTicketingWebApp.Controllers
 
         // POST: /Customer/BookTicket
         [HttpPost]
+        [Route("Customer/BookTicket")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> BookTicket(Guid eventId, Guid ticketTypeId, int quantity)
         {
@@ -188,6 +159,7 @@ namespace EventTicketingWebApp.Controllers
         }
 
         // GET: /Customer/LoyaltyPoints
+        [Route("Customer/LoyaltyPoints")]
         public async Task<IActionResult> LoyaltyPoints()
         {
             var userId = HttpContext.Session.GetString("UserId");
@@ -205,6 +177,7 @@ namespace EventTicketingWebApp.Controllers
 
         // POST: /Customer/RedeemPoints
         [HttpPost]
+        [Route("Customer/RedeemPoints")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> RedeemPoints(int pointsToRedeem)
         {
@@ -229,98 +202,29 @@ namespace EventTicketingWebApp.Controllers
 
         // POST: /Customer/EditProfile
         [HttpPost]
-        [Route("EditProfile")]
+        [Route("Customer/EditProfile")]
+        [ActionName("EditProfile")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> EditProfile(ProfileViewModel model)
         {
-            Console.WriteLine("=== EditProfile POST action called ===");
-            Console.WriteLine($"Model received: FirstName={model?.FirstName}, LastName={model?.LastName}, Email={model?.Email}");
-            
             var userId = HttpContext.Session.GetString("UserId");
             var userRole = HttpContext.Session.GetString("UserRole");
 
-            Console.WriteLine($"Session - UserId: {userId}, UserRole: {userRole}");
-
             if (string.IsNullOrEmpty(userId) || userRole != UserRole.Customer.ToString())
             {
-                Console.WriteLine("User not authenticated, redirecting to login");
-                return RedirectToAction("Login", "Authentication");
+                return Json(new { success = false, message = "User not authenticated. Please log in again." });
             }
 
-            Console.WriteLine($"ModelState.IsValid: {ModelState.IsValid}");
             if (!ModelState.IsValid)
             {
-                Console.WriteLine("ModelState is invalid, showing validation errors:");
-                foreach (var error in ModelState.Values.SelectMany(v => v.Errors))
-                {
-                    Console.WriteLine($"  - {error.ErrorMessage}");
-                }
                 
-                // If validation fails, reload the profile data and return the view
-                var customer = await _customerService.GetCustomerByIdAsync(Guid.Parse(userId));
-                if (customer == null)
-                {
-                    _logger.LogWarning("Customer not found for ID: {UserId}", userId);
-                    return NotFound();
-                }
-
-                // Get user's bookings
-                var allBookings = await _customerService.GetMyBookingsAsync(customer.UserId);
-                var currentDate = DateTime.UtcNow;
-
-                // Separate upcoming and past bookings based on event date and map to DTOs
-                var upcomingBookings = allBookings
-                    .Where(b => b.Event?.Date > currentDate)
-                    .Select(b => new BookingSummary
-                    {
-                        BookingId = b.BookingId,
-                        EventTitle = b.Event?.Title ?? "Unknown Event",
-                        EventDate = b.Event?.Date ?? DateTime.MinValue,
-                        VenueName = b.Event?.Venue?.Name ?? "Unknown Venue",
-                        TicketTypeName = b.TicketType?.Name ?? "Unknown Ticket Type",
-                        Quantity = b.Quantity,
-                        TotalAmount = b.TotalAmount,
-                        EventBanner = b.Event?.EventBanner ?? ""
-                    })
-                    .ToList();
-
-                var pastBookings = allBookings
-                    .Where(b => b.Event?.Date <= currentDate)
-                    .Select(b => new BookingSummary
-                    {
-                        BookingId = b.BookingId,
-                        EventTitle = b.Event?.Title ?? "Unknown Event",
-                        EventDate = b.Event?.Date ?? DateTime.MinValue,
-                        VenueName = b.Event?.Venue?.Name ?? "Unknown Venue",
-                        TicketTypeName = b.TicketType?.Name ?? "Unknown Ticket Type",
-                        Quantity = b.Quantity,
-                        TotalAmount = b.TotalAmount,
-                        EventBanner = b.Event?.EventBanner ?? ""
-                    })
-                    .ToList();
-
-                // Get loyalty points history (last 10 transactions) and map to DTOs
-                var loyaltyPointsHistory = customer.LoyaltyPointsTransactions
-                    .OrderByDescending(t => t.CreatedAt)
-                    .Take(10)
-                    .Select(t => new LoyaltyTransactionSummary
-                    {
-                        Points = t.Points,
-                        Description = t.Description,
-                        CreatedAt = t.CreatedAt,
-                        TransactionType = t.TransactionType.ToString()
-                    })
-                    .ToList();
-
-                // Update the model with existing data for non-updated fields
-                model.Id = customer.UserId.ToString();
-                model.LoyaltyPoints = customer.LoyaltyPointsBalance.ToString();
-                model.CreatedAt = customer.CreatedAt;
-                model.UpcomingBookings = upcomingBookings;
-                model.PastBookings = pastBookings;
-                model.LoyaltyPointsHistory = loyaltyPointsHistory;
-
-                return View("MyProfile", model);
+                // Return JSON error response for validation failures
+                return Json(new { 
+                    success = false, 
+                    message = "Validation failed. Please check your input.",
+                    errors = ModelState.Where(x => x.Value.Errors.Count > 0)
+                        .ToDictionary(kvp => kvp.Key, kvp => kvp.Value.Errors.Select(e => e.ErrorMessage).ToArray())
+                });
             }
 
             try
@@ -330,7 +234,7 @@ namespace EventTicketingWebApp.Controllers
                 if (customer == null)
                 {
                     _logger.LogWarning("Customer not found for ID: {UserId}", userId);
-                    return NotFound();
+                    return Json(new { success = false, message = "Customer not found. Please try again." });
                 }
 
                 // Update customer details
@@ -346,22 +250,38 @@ namespace EventTicketingWebApp.Controllers
                 
                 if (success)
                 {
-                    TempData["SuccessMessage"] = "Your profile has been updated successfully!";
+                    // Update session variables with new user information
+                    HttpContext.Session.SetString("UserFullName", $"{model.FirstName} {model.LastName}");
+                    HttpContext.Session.SetString("UserEmail", model.Email);
+                    
                     _logger.LogInformation("Profile updated successfully for user: {UserId}", userId);
+                    
+                    // Return JSON success response
+                    return Json(new { 
+                        success = true, 
+                        message = "Profile updated successfully!",
+                        userFullName = $"{model.FirstName} {model.LastName}",
+                        userEmail = model.Email
+                    });
                 }
                 else
                 {
-                    TempData["ErrorMessage"] = "Failed to update your profile. Please try again.";
                     _logger.LogError("Failed to update profile for user: {UserId}", userId);
+                    return Json(new { 
+                        success = false, 
+                        message = "Failed to update your profile. Please try again."
+                    });
                 }
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error updating profile for user: {UserId}", userId);
-                TempData["ErrorMessage"] = "An error occurred while updating your profile. Please try again.";
+                return Json(new { 
+                    success = false, 
+                    message = "An error occurred while updating your profile. Please try again."
+                });
             }
 
-            return RedirectToAction("MyProfile");
         }
     }
 }

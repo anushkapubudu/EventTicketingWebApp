@@ -5,7 +5,7 @@ namespace EventTicketingWebApp.Models
     public class EditProfileViewModel
     {
         [Required]
-        public string Id { get; set; }  // Hidden field in edit form
+        public string Id { get; set; }
 
         [Required(ErrorMessage = "First name is required.")]
         [StringLength(50, ErrorMessage = "First name cannot exceed 50 characters.")]
@@ -50,6 +50,6 @@ namespace EventTicketingWebApp.Models
         public DateTime? DateOfBirth { get; set; }
 
         [Display(Name = "Profile Picture")]
-        public string ProfilePictureUrl { get; set; } // URL or file name for profile pic
+        public string ProfilePictureUrl { get; set; }
     }
 }

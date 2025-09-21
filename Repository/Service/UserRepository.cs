@@ -71,9 +71,20 @@ namespace EventTicketingWebApp.Repository.Service
 
                 Console.WriteLine($"Found existing user: {existingUser.FirstName} {existingUser.LastName}");
                 
-                // Update the tracked entity
-                _context.Entry(existingUser).CurrentValues.SetValues(user);
-                Console.WriteLine("SetValues called, about to save changes...");
+                // Manually update only the properties that should be updated
+                existingUser.FirstName = user.FirstName;
+                existingUser.LastName = user.LastName;
+                existingUser.Email = user.Email;
+                existingUser.PhoneNumber = user.PhoneNumber;
+                existingUser.OrganizationName = user.OrganizationName;
+                existingUser.OrganizationTelephone = user.OrganizationTelephone;
+                existingUser.OrganizationAddress = user.OrganizationAddress;
+                existingUser.OrganizationDescription = user.OrganizationDescription;
+                existingUser.ModifiedAt = user.ModifiedAt;
+                existingUser.IsActive = user.IsActive;
+                existingUser.LastLoginAt = user.LastLoginAt;
+                
+                Console.WriteLine("Properties updated, about to save changes...");
                 
                 var changes = await _context.SaveChangesAsync();
                 Console.WriteLine($"SaveChangesAsync completed. Changes saved: {changes}");

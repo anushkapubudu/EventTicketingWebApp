@@ -1,7 +1,7 @@
 using EventTicketingWebApp.Business.Interfaces;
+using EventTicketingWebApp.Business.Services;
 using EventTicketingWebApp.Data.Entities;
 using EventTicketingWebApp.Models;
-using EventTicketingWebApp.Seeders;
 using Humanizer.Localisation;
 using Microsoft.AspNetCore.Mvc;
 using System;
@@ -18,14 +18,13 @@ public class HomeController : Controller
 {
     private readonly ILogger<HomeController> _logger;
     private readonly IEventService _eventService;
-    private readonly EventSeeder _eventSeeder;
+    private readonly DataSeedingService _dataSeedingService;
 
-    public HomeController(ILogger<HomeController> logger, IEventService eventService, EventSeeder eventSeeder
-        )
+    public HomeController(ILogger<HomeController> logger, IEventService eventService, DataSeedingService dataSeedingService)
     {
         _logger = logger;
         _eventService = eventService;
-        _eventSeeder = eventSeeder;
+        _dataSeedingService = dataSeedingService;
     }
 
     //public IActionResult Index()
@@ -41,15 +40,19 @@ public class HomeController : Controller
         // Get all events for filter options
         var allEvents = await _eventService.GetAllEventsAsync();
         
-        // Get unique categories and venues for filters
-        var categories = allEvents
+        // Filter to only show today's and upcoming events (hide past events from customers)
+        var today = DateTime.Today;
+        var currentAndUpcomingEvents = allEvents.Where(e => e.Date.Date >= today).ToList();
+        
+        // Get unique categories and venues for filters (from current and upcoming events only)
+        var categories = currentAndUpcomingEvents
             .Where(e => e.Category != null)
             .Select(e => e.Category.Name)
             .Distinct()
             .OrderBy(c => c)
             .ToList();
             
-        var venues = allEvents
+        var venues = currentAndUpcomingEvents
             .Where(e => e.Venue != null)
             .Select(e => e.Venue.Name)
             .Distinct()
@@ -75,16 +78,19 @@ public class HomeController : Controller
                          (priceRange != null && priceRange.Any());
         ViewBag.HasFilters = hasFilters;
 
-        // If no filters, fetch all published events
+        // If no filters, return current and upcoming events only
         if (string.IsNullOrEmpty(search) && string.IsNullOrEmpty(venue) && !date.HasValue && string.IsNullOrEmpty(category) && (priceRange == null || !priceRange.Any()))
         {
-            return View(allEvents);
+            return View(currentAndUpcomingEvents);
         }
 
-        // Fetch filtered events
+        // Fetch filtered events (this will also be filtered by the service to current/upcoming)
         var priceRangeList = priceRange?.ToList();
         var filteredEvents = await _eventService.SearchEventsAsync(search, venue, date, category, priceRangeList);
-        return View(filteredEvents);
+        
+        // Additional filter to ensure we only show current and upcoming events even after search
+        var filteredCurrentAndUpcoming = filteredEvents.Where(e => e.Date.Date >= today).ToList();
+        return View(filteredCurrentAndUpcoming);
     }
 
     [Route("Privacy")]
@@ -96,7 +102,7 @@ public class HomeController : Controller
     [Route("SeedData")]
     public async Task<IActionResult> SeedData()
     {
-        await _eventSeeder.SeedDataAsync();
+        await _dataSeedingService.SeedDataAsync();
         return RedirectToAction("Index");
     }
 
@@ -157,8 +163,13 @@ public class HomeController : Controller
     {
         try
         {
-            var events = await _eventService.GetAllEventsAsync();
-            var eventDtos = events.Select(e => new
+            var allEvents = await _eventService.GetAllEventsAsync();
+            
+            // Filter to only show today's and upcoming events (hide past events from customers)
+            var today = DateTime.Today;
+            var currentAndUpcomingEvents = allEvents.Where(e => e.Date.Date >= today).ToList();
+            
+            var eventDtos = currentAndUpcomingEvents.Select(e => new
             {
                 id = e.EventId,
                 title = e.Title,
@@ -186,8 +197,13 @@ public class HomeController : Controller
     {
         try
         {
-            var events = await _eventService.GetAllEventsAsync();
-            var categories = events
+            var allEvents = await _eventService.GetAllEventsAsync();
+            
+            // Filter to only show categories from today's and upcoming events
+            var today = DateTime.Today;
+            var currentAndUpcomingEvents = allEvents.Where(e => e.Date.Date >= today).ToList();
+            
+            var categories = currentAndUpcomingEvents
                 .Where(e => e.Category != null)
                 .Select(e => e.Category.Name)
                 .Distinct()
@@ -208,8 +224,13 @@ public class HomeController : Controller
     {
         try
         {
-            var events = await _eventService.GetAllEventsAsync();
-            var venues = events
+            var allEvents = await _eventService.GetAllEventsAsync();
+            
+            // Filter to only show venues from today's and upcoming events
+            var today = DateTime.Today;
+            var currentAndUpcomingEvents = allEvents.Where(e => e.Date.Date >= today).ToList();
+            
+            var venues = currentAndUpcomingEvents
                 .Where(e => e.Venue != null)
                 .Select(e => e.Venue.Name)
                 .Distinct()

@@ -1,0 +1,138 @@
+[
+  {
+    "Username": "music_events_pro",
+    "Email": "info@musiceventspro.com",
+    "Password": "123456",
+    "FirstName": "John",
+    "LastName": "Smith",
+    "Role": "Organizer",
+    "PhoneNumber": "+1 (555) 234-5678",
+    "OrganizationName": "Music Events Pro",
+    "OrganizationTelephone": "+1 (555) 234-5678",
+    "OrganizationAddress": "123 Music Street, New York, NY 10001",
+    "OrganizationDescription": "Leading concert promoter with 15+ years of experience organizing major music events.",
+    "IsActive": true
+  },
+  {
+    "Username": "theater_productions",
+    "Email": "contact@theaterproductions.com",
+    "Password": "123456",
+    "FirstName": "Sarah",
+    "LastName": "Johnson",
+    "Role": "Organizer",
+    "PhoneNumber": "+1 (555) 345-6789",
+    "OrganizationName": "Theater Productions Inc.",
+    "OrganizationTelephone": "+1 (555) 345-6789",
+    "OrganizationAddress": "456 Theater Avenue, New York, NY 10002",
+    "OrganizationDescription": "Professional theater company specializing in classical and contemporary performances.",
+    "IsActive": true
+  },
+  {
+    "Username": "cultural_events",
+    "Email": "hello@culturalevents.com",
+    "Password": "123456",
+    "FirstName": "Michael",
+    "LastName": "Brown",
+    "Role": "Organizer",
+    "PhoneNumber": "+1 (555) 456-7890",
+    "OrganizationName": "Cultural Events Management",
+    "OrganizationTelephone": "+1 (555) 456-7890",
+    "OrganizationAddress": "789 Culture Lane, New York, NY 10003",
+    "OrganizationDescription": "Dedicated to bringing diverse cultural experiences to our community.",
+    "IsActive": true
+  },
+  {
+    "Username": "testuser",
+    "Email": "testuser@eventticketing.com",
+    "Password": "123456",
+    "FirstName": "Test",
+    "LastName": "User",
+    "Role": "Customer",
+    "PhoneNumber": "+1 (555) 123-4567",
+    "IsActive": true
+  },
+  {
+    "Username": "demo_organizer",
+    "Email": "org@gmail.com",
+    "Password": "123456",
+    "FirstName": "Demo",
+    "LastName": "Organizer",
+    "Role": "Organizer",
+    "PhoneNumber": "+1 (555) 000-0000",
+    "OrganizationName": "Demo Event Organizer",
+    "OrganizationTelephone": "+1 (555) 000-0000",
+    "OrganizationAddress": "123 Demo Street, Demo City, DC 00000",
+    "OrganizationDescription": "Demo organizer account for testing purposes.",
+    "IsActive": true
+  },
+  {
+    "Username": "demo_customer",
+    "Email": "cus@gmail.com",
+    "Password": "123456",
+    "FirstName": "Demo",
+    "LastName": "Customer",
+    "Role": "Customer",
+    "PhoneNumber": "+1 (555) 000-0001",
+    "IsActive": true
+  },
+  {
+    "Username": "kamal_perera",
+    "Email": "kamal@gmail.com",
+    "Password": "123456",
+    "FirstName": "Kamal",
+    "LastName": "Perera",
+    "Role": "Customer",
+    "PhoneNumber": "+94 77 123 4567",
+    "IsActive": true
+  },
+  {
+    "Username": "nimali_fernando",
+    "Email": "nimali@gmail.com",
+    "Password": "123456",
+    "FirstName": "Nimali",
+    "LastName": "Fernando",
+    "Role": "Customer",
+    "PhoneNumber": "+94 71 234 5678",
+    "IsActive": true
+  },
+  {
+    "Username": "saman_wickramasinghe",
+    "Email": "saman@gmail.com",
+    "Password": "123456",
+    "FirstName": "Saman",
+    "LastName": "Wickramasinghe",
+    "Role": "Customer",
+    "PhoneNumber": "+94 76 345 6789",
+    "IsActive": true
+  },
+  {
+    "Username": "priya_jayawardena",
+    "Email": "priya@gmail.com",
+    "Password": "123456",
+    "FirstName": "Priya",
+    "LastName": "Jayawardena",
+    "Role": "Customer",
+    "PhoneNumber": "+94 75 456 7890",
+    "IsActive": true
+  },
+  {
+    "Username": "dilshan_rajapaksa",
+    "Email": "dilshan@gmail.com",
+    "Password": "123456",
+    "FirstName": "Dilshan",
+    "LastName": "Rajapaksa",
+    "Role": "Customer",
+    "PhoneNumber": "+94 78 567 8901",
+    "IsActive": true
+  },
+  {
+    "Username": "chamari_silva",
+    "Email": "chamari@gmail.com",
+    "Password": "123456",
+    "FirstName": "Chamari",
+    "LastName": "Silva",
+    "Role": "Customer",
+    "PhoneNumber": "+94 72 678 9012",
+    "IsActive": true
+  }
+]

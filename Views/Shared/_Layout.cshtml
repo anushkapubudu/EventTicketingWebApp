@@ -32,13 +32,11 @@
             {
                 <div class="nav-menu">
                     <a asp-area="" asp-controller="Home" asp-action="Index" class="nav-link active">Home</a>
-                    <a href="#" class="nav-link">Events</a>
                     @if (isCustomer)
                     {
                         <a asp-controller="Ticket" asp-action="MyTickets" class="nav-link">My Tickets</a>
                         <a asp-controller="Customer" asp-action="MyProfile" class="nav-link">My Profile</a>
                     }
-                    <a href="#" class="nav-link">Contact</a>
                 </div>
             }
             <div class="nav-actions">

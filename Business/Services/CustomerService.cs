@@ -26,12 +26,9 @@ namespace EventTicketingWebApp.Business.Services
         {
             if (customerId == Guid.Empty) throw new ArgumentException("Invalid customer ID");
 
-            // Get user with loyalty points transactions included
             var user = await _userRepository.GetUserByIdAsync(customerId);
             if (user != null)
             {
-                // Load loyalty points transactions separately since the repository doesn't include them
-                // We'll need to get them from the payment repository
                 var loyaltyTransactions = await _paymentRepository.GetLoyaltyPointsTransactionsByUserIdAsync(customerId);
                 user.LoyaltyPointsTransactions = loyaltyTransactions;
             }
@@ -50,14 +47,6 @@ namespace EventTicketingWebApp.Business.Services
                 if (existing == null || existing.Role != UserRole.Customer)
                     throw new InvalidOperationException("Customer not found or invalid role");
 
-                // Log the changes being made
-                Console.WriteLine($"Updating user {customer.UserId}:");
-                Console.WriteLine($"  FirstName: {existing.FirstName} -> {customer.FirstName}");
-                Console.WriteLine($"  LastName: {existing.LastName} -> {customer.LastName}");
-                Console.WriteLine($"  Email: {existing.Email} -> {customer.Email}");
-                Console.WriteLine($"  PhoneNumber: {existing.PhoneNumber} -> {customer.PhoneNumber}");
-                Console.WriteLine($"  OrganizationAddress: {existing.OrganizationAddress} -> {customer.OrganizationAddress}");
-
                 existing.FirstName = customer.FirstName;
                 existing.LastName = customer.LastName;
                 existing.Email = customer.Email;
@@ -66,13 +55,11 @@ namespace EventTicketingWebApp.Business.Services
                 existing.ModifiedAt = DateTime.UtcNow;
 
                 var result = await _userRepository.UpdateUserAsync(existing);
-                Console.WriteLine($"UpdateUserAsync result: {result}");
+                
                 return result;
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Exception in UpdateProfileAsync: {ex.Message}");
-                Console.WriteLine($"Stack trace: {ex.StackTrace}");
                 return false;
             }
         }
@@ -109,9 +96,6 @@ namespace EventTicketingWebApp.Business.Services
             if (ticketTypeId == Guid.Empty) throw new ArgumentException("Invalid ticket type ID");
             if (quantity <= 0) throw new ArgumentException("Quantity must be greater than zero");
 
-            // Note: This method requires complex business logic that involves multiple entities
-            // For now, we'll keep the existing implementation but mark it for future refactoring
-            // This should be moved to a dedicated BookingService that handles the complex transaction logic
             throw new NotImplementedException("Complex booking logic should be handled by BookingService");
         }
 
@@ -119,8 +103,6 @@ namespace EventTicketingWebApp.Business.Services
         {
             if (customerId == Guid.Empty) throw new ArgumentException("Invalid customer ID");
 
-            // This method requires complex queries with multiple includes
-            // For now, we'll keep the existing implementation but mark it for future refactoring
             throw new NotImplementedException("Complex ticket queries should be handled by TicketService");
         }
 
@@ -128,26 +110,14 @@ namespace EventTicketingWebApp.Business.Services
         {
             if (customerId == Guid.Empty) throw new ArgumentException("Invalid customer ID");
 
-            // Get user by ID first
             var user = await _userRepository.GetUserByIdAsync(customerId);
             if (user == null) return new List<Booking>();
 
-            // Get bookings for this user
             var bookings = await _bookingRepository.GetByUserEmailAsync(user.Email);
             
-            // Log all bookings for debugging
-            Console.WriteLine($"Found {bookings.Count} total bookings for user {user.Email}");
-            foreach (var booking in bookings)
-            {
-                Console.WriteLine($"Booking {booking.BookingId}: PaymentStatus={booking.PaymentStatus}, BookingStatus={booking.Status}, Tickets={booking.Tickets?.Count ?? 0}");
-            }
-            
-            // Filter for completed and confirmed bookings only
             var filteredBookings = bookings.Where(b => 
                 b.PaymentStatus == PaymentStatus.Completed && b.Status == BookingStatus.Confirmed
             ).ToList();
-            
-            Console.WriteLine($"Filtered to {filteredBookings.Count} completed and confirmed bookings");
             
             return filteredBookings;
         }
@@ -157,14 +127,11 @@ namespace EventTicketingWebApp.Business.Services
             if (bookingId == Guid.Empty) throw new ArgumentException("Invalid booking ID");
             if (customerId == Guid.Empty) throw new ArgumentException("Invalid customer ID");
 
-            // Get user by ID first
             var user = await _userRepository.GetUserByIdAsync(customerId);
             if (user == null) return null;
 
-            // Get all bookings for this user
             var bookings = await _bookingRepository.GetByUserEmailAsync(user.Email);
             
-            // Find the specific booking
             return bookings.FirstOrDefault(b => b.BookingId == bookingId);
         }
 
@@ -173,14 +140,11 @@ namespace EventTicketingWebApp.Business.Services
             if (ticketId == Guid.Empty) throw new ArgumentException("Invalid ticket ID");
             if (customerId == Guid.Empty) throw new ArgumentException("Invalid customer ID");
 
-            // Get user by ID first
             var user = await _userRepository.GetUserByIdAsync(customerId);
             if (user == null) return null;
 
-            // Get all bookings for this user
             var bookings = await _bookingRepository.GetByUserEmailAsync(user.Email);
             
-            // Find the ticket in any of the user's bookings
             foreach (var booking in bookings)
             {
                 var ticket = booking.Tickets?.FirstOrDefault(t => t.TicketId == ticketId);

@@ -80,6 +80,7 @@ namespace EventTicketingWebApp.Repository.Service
                 var tomorrow = today.AddDays(1);
                 var nextWeek = today.AddDays(7);
                 var nextMonth = today.AddDays(30);
+                var endOfYear = new DateTime(today.Year, 12, 31);
                 
                 if (date.Value.Date == today)
                 {
@@ -101,6 +102,11 @@ namespace EventTicketingWebApp.Repository.Service
                     // This Month: show events happening within the next 30 days
                     query = query.Where(e => e.Date.Date >= today && e.Date.Date <= nextMonth);
                 }
+                else if (date.Value.Date == endOfYear)
+                {
+                    // This Year: show events happening within the current year
+                    query = query.Where(e => e.Date.Date >= today && e.Date.Year == today.Year);
+                }
                 else
                 {
                     // Exact date match for other cases
@@ -112,10 +118,10 @@ namespace EventTicketingWebApp.Repository.Service
             if (priceRange != null && priceRange.Any())
             {
                 query = query.Where(e => 
-                    (priceRange.Contains("0-50") && e.TicketTypes.Any(t => t.Price >= 0 && t.Price <= 50)) ||
-                    (priceRange.Contains("50-100") && e.TicketTypes.Any(t => t.Price > 50 && t.Price <= 100)) ||
-                    (priceRange.Contains("100-200") && e.TicketTypes.Any(t => t.Price > 100 && t.Price <= 200)) ||
-                    (priceRange.Contains("200+") && e.TicketTypes.Any(t => t.Price > 200))
+                    (priceRange.Contains("0-1000") && e.TicketTypes.Any(t => t.Price >= 0 && t.Price <= 1000)) ||
+                    (priceRange.Contains("1000-2000") && e.TicketTypes.Any(t => t.Price > 1000 && t.Price <= 2000)) ||
+                    (priceRange.Contains("2000-5000") && e.TicketTypes.Any(t => t.Price > 2000 && t.Price <= 5000)) ||
+                    (priceRange.Contains("5000+") && e.TicketTypes.Any(t => t.Price > 5000))
                 );
             }
 

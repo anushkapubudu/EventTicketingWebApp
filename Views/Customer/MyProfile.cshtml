@@ -60,6 +60,9 @@
             </div>
         }
 
+        <!-- Toast Notification Container -->
+        <div id="toast-container" style="position: fixed; top: 20px; right: 20px; z-index: 9999;"></div>
+
         <!-- Profile Content -->
         <div class="profile-content-grid">
             <!-- Left Column - Personal Information & Loyalty -->
@@ -69,7 +72,12 @@
                         <h2><i class="fas fa-user"></i> Personal Information</h2>
                     </div>
                     <div class="profile-card">
-                        <form asp-action="EditProfile" method="post" class="profile-form" id="personalForm">
+                        <form asp-controller="Customer" asp-action="EditProfile" method="post" class="profile-form" id="personalForm" enctype="application/x-www-form-urlencoded">
+                            @Html.AntiForgeryToken()
+                            
+                            <!-- Hidden fields for required model properties -->
+                            <input type="hidden" name="Id" value="@Model.Id" />
+                            <input type="hidden" name="LoyaltyPoints" value="@Model.LoyaltyPoints" />
                             
                             <div class="form-row">
                                 <div class="form-group">
@@ -90,7 +98,7 @@
                             </div>
                             <div class="form-group">
                                 <label for="phone">Phone Number</label>
-                                <input type="tel" id="phone" name="PhoneNumber" value="@Model.PhoneNumber" maxlength="20" pattern="[0-9+\-\s()]+">
+                                <input type="tel" id="phone" name="PhoneNumber" value="@Model.PhoneNumber" maxlength="20" pattern="[0-9+\s()-]+">
                                 <span class="text-danger" id="phone-error"></span>
                             </div>
                             <div class="form-group">
@@ -301,6 +309,50 @@
     <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
     <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
     <script>
+        // Toast notification function
+        function showToast(message, type = 'success') {
+            const toastContainer = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            // Toast styling
+            toast.style.cssText = `
+                background: ${type === 'success' ? '#28a745' : '#dc3545'};
+                color: white;
+                padding: 15px 20px;
+                margin-bottom: 10px;
+                border-radius: 5px;
+                box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+                min-width: 300px;
+                opacity: 0;
+                transform: translateX(100%);
+                transition: all 0.3s ease;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+            `;
+            
+            // Toast content
+            toast.innerHTML = `
+                <span><i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i> ${message}</span>
+                <button onclick="this.parentElement.remove()" style="background: none; border: none; color: white; font-size: 18px; cursor: pointer; margin-left: 10px;">&times;</button>
+            `;
+            
+            toastContainer.appendChild(toast);
+            
+            // Animate in
+            setTimeout(() => {
+                toast.style.opacity = '1';
+                toast.style.transform = 'translateX(0)';
+            }, 100);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(100%)';
+                setTimeout(() => toast.remove(), 300);
+            }, 5000);
+        }
+
         // Tab functionality for events section
         document.addEventListener('DOMContentLoaded', function() {
             const tabButtons = document.querySelectorAll('.tab-btn');
@@ -323,17 +375,11 @@
                 });
             });
 
-            // Personal information functionality - fields are always editable
-            const personalForm = document.getElementById('personalForm');
-            const personalInputs = personalForm.querySelectorAll('input, textarea');
-
-            // Keep all inputs enabled (editable by default)
-            personalInputs.forEach(input => {
-                input.disabled = false;
-            });
-
-            // Basic form validation
+            // Form validation and AJAX submission
             $('#personalForm').on('submit', function(e) {
+                // Prevent default form submission
+                e.preventDefault();
+                
                 // Clear previous validation messages
                 $('.text-danger').text('');
                 
@@ -360,9 +406,55 @@
                 }
                 
                 if (!isValid) {
-                    e.preventDefault();
+                    showToast('Please fix the validation errors before submitting.', 'error');
                     return false;
                 }
+                
+                // Submit form via AJAX
+                const formData = new FormData(this);
+                
+                fetch('/Customer/EditProfile', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Show success toast
+                        showToast(data.message, 'success');
+                        
+                        // Update top bar name if provided
+                        if (data.userFullName) {
+                            const userNameElement = document.querySelector('.navbar .user-name, .nav-item .user-name, [data-user-name]');
+                            if (userNameElement) {
+                                userNameElement.textContent = data.userFullName;
+                            }
+                            
+                            const nameElements = document.querySelectorAll('.user-full-name, .profile-name');
+                            nameElements.forEach(el => el.textContent = data.userFullName);
+                            
+                            const profileName = document.getElementById('userName');
+                            if (profileName) {
+                                profileName.textContent = data.userFullName;
+                            }
+                        }
+                        
+                        // Update the form fields to show the updated values
+                        if (data.userEmail) {
+                            $('#email').val(data.userEmail);
+                            const userEmailElement = document.getElementById('userEmail');
+                            if (userEmailElement) {
+                                userEmailElement.textContent = data.userEmail;
+                            }
+                        }
+                    } else {
+                        // Show error toast
+                        showToast(data.message || 'Failed to update profile.', 'error');
+                    }
+                })
+                .catch(error => {
+                    showToast('An error occurred while updating your profile. Please try again.', 'error');
+                });
             });
         });
     </script>
