@@ -23,6 +23,8 @@ builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IPaymentService, PaymentService>();
 builder.Services.AddScoped<DataSeedingService>();
+builder.Services.AddScoped<EmailHelper>();
+builder.Services.AddScoped<IEmailService, EmailService>();
 
 // Add PayHere Helper as Singleton
 builder.Services.AddSingleton<PayHereHelper>(provider =>
