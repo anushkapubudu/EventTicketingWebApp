@@ -14,13 +14,15 @@ namespace EventTicketingWebApp.Business.Services
         private readonly IConfiguration _configuration;
         private readonly ILogger<PaymentService> _logger;
         private readonly PayHereHelper _payHereHelper;
+        private readonly IEmailService _emailService;
 
-        public PaymentService(IPaymentRepository paymentRepository, IConfiguration configuration, ILogger<PaymentService> logger, PayHereHelper payHereHelper)
+        public PaymentService(IPaymentRepository paymentRepository, IConfiguration configuration, ILogger<PaymentService> logger, PayHereHelper payHereHelper, IEmailService emailService)
         {
             _paymentRepository = paymentRepository ?? throw new ArgumentNullException(nameof(paymentRepository));
             _configuration = configuration;
             _logger = logger;
             _payHereHelper = payHereHelper;
+            _emailService = emailService ?? throw new ArgumentNullException(nameof(emailService));
         }
 
         public async Task<PaymentInitiationResult> InitiatePaymentAsync(PaymentRequestModel request)
@@ -276,25 +278,109 @@ namespace EventTicketingWebApp.Business.Services
 
         private async Task GenerateTicketsAsync(Booking booking)
         {
-            // This will be implemented with QR code generation
-            // For now, create basic ticket records
-            var tickets = new List<Ticket>();
-            for (int i = 0; i < booking.Quantity; i++)
+            try
             {
-                var ticket = new Ticket
+                _logger.LogInformation("Generating tickets for booking {BookingId}", booking.BookingId);
+                
+                var tickets = new List<Ticket>();
+                var ticketEmailData = new List<TicketEmailData>();
+                
+                for (int i = 0; i < booking.Quantity; i++)
                 {
-                    TicketId = Guid.NewGuid(),
-                    TicketTypeId = booking.TicketTypeId,
-                    BookingId = booking.BookingId,
-                    TicketNumber = GenerateTicketNumber(),
-                    Status = TicketStatus.Confirmed
-                };
+                    var ticket = new Ticket
+                    {
+                        TicketId = Guid.NewGuid(),
+                        TicketTypeId = booking.TicketTypeId,
+                        BookingId = booking.BookingId,
+                        TicketNumber = GenerateTicketNumber(),
+                        Status = TicketStatus.Confirmed
+                    };
 
-                tickets.Add(ticket);
+                    tickets.Add(ticket);
+                }
+                
+                // Save the tickets to the database first
+                await _paymentRepository.AddTicketsAsync(tickets);
+                
+                // Now generate PDFs and prepare email data
+                if (booking.User != null && booking.TicketType?.Event != null)
+                {
+                    foreach (var ticket in tickets)
+                    {
+                        try
+                        {
+                            // Generate ticket data for QR code
+                            var ticketData = QrCodeHelper.GenerateTicketData(
+                                ticket.TicketId,
+                                booking.TicketType.Event.Title,
+                                booking.TicketType.Event.Date,
+                                booking.TicketType.Name,
+                                $"{booking.User.FirstName} {booking.User.LastName}"
+                            );
+
+                            // Generate QR code
+                            var qrCodeBytes = QrCodeHelper.GenerateQrCode(ticketData);
+
+                            // Prepare PDF data
+                            var pdfData = new TicketPdfData
+                            {
+                                TicketId = ticket.TicketId,
+                                BookingId = ticket.BookingId,
+                                EventTitle = booking.TicketType.Event.Title,
+                                EventDate = booking.TicketType.Event.Date,
+                                Venue = booking.TicketType.Event.Venue?.Name ?? "TBA",
+                                TicketType = booking.TicketType.Name,
+                                Price = booking.TicketType.Price,
+                                CustomerName = $"{booking.User.FirstName} {booking.User.LastName}",
+                                CustomerEmail = booking.User.Email,
+                                CustomerPhone = booking.User.PhoneNumber ?? "N/A",
+                                PurchaseDate = booking.BookingDate
+                            };
+
+                            // Generate PDF
+                            var pdfBytes = PdfHelper.GenerateTicketPdf(pdfData, qrCodeBytes);
+
+                            // Add to email data
+                            ticketEmailData.Add(new TicketEmailData
+                            {
+                                TicketId = ticket.TicketId,
+                                TicketNumber = ticket.TicketNumber,
+                                EventTitle = booking.TicketType.Event.Title,
+                                EventDate = booking.TicketType.Event.Date,
+                                Venue = booking.TicketType.Event.Venue?.Name ?? "TBA",
+                                TicketType = booking.TicketType.Name,
+                                Price = booking.TicketType.Price,
+                                PdfBytes = pdfBytes
+                            });
+                        }
+                        catch (Exception ex)
+                        {
+                            _logger.LogError(ex, "Error generating PDF for ticket {TicketId}", ticket.TicketId);
+                        }
+                    }
+
+                    // Send email with tickets
+                    if (ticketEmailData.Any())
+                    {
+                        var customerName = $"{booking.User.FirstName} {booking.User.LastName}";
+                        var emailSent = await _emailService.SendTicketEmailAsync(booking.User.Email, customerName, ticketEmailData);
+                        
+                        if (emailSent)
+                        {
+                            _logger.LogInformation("Ticket email sent successfully to {Email} for booking {BookingId}", booking.User.Email, booking.BookingId);
+                        }
+                        else
+                        {
+                            _logger.LogWarning("Failed to send ticket email to {Email} for booking {BookingId}", booking.User.Email, booking.BookingId);
+                        }
+                    }
+                }
             }
-            
-            // Save the tickets to the database
-            await _paymentRepository.AddTicketsAsync(tickets);
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error generating tickets for booking {BookingId}", booking.BookingId);
+                throw;
+            }
         }
 
         private string GenerateTicketNumber()
