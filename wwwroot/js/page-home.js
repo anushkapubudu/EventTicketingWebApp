@@ -21,6 +21,7 @@ document.addEventListener('DOMContentLoaded', function() {
     initializeFilters();
     initializeSearch();
     initializeAdvancedFilters();
+    initializeClearButton();
 });
 
 // Load events data from API
@@ -187,14 +188,14 @@ function applyFilters() {
         filteredEvents = filteredEvents.filter(event => {
             return selectedPrices.some(priceRange => {
                 switch (priceRange) {
-                    case '0-50':
-                        return event.price >= 0 && event.price <= 50;
-                    case '50-100':
-                        return event.price > 50 && event.price <= 100;
-                    case '100-200':
-                        return event.price > 100 && event.price <= 200;
-                    case '200+':
-                        return event.price > 200;
+                    case '0-1000':
+                        return event.price >= 0 && event.price <= 1000;
+                    case '1000-2000':
+                        return event.price > 1000 && event.price <= 2000;
+                    case '2000-5000':
+                        return event.price > 2000 && event.price <= 5000;
+                    case '5000+':
+                        return event.price > 5000;
                     default:
                         return true;
                 }
@@ -308,10 +309,10 @@ function getFilterLabel(filterType, value) {
             'month': 'This Month'
         },
         price: {
-            '0-50': 'LKR 0 - LKR 50',
-            '50-100': 'LKR 50 - LKR 100',
-            '100-200': 'LKR 100 - LKR 200',
-            '200+': 'LKR 200+'
+            '0-1000': 'LKR 0 - LKR 1,000',
+            '1000-2000': 'LKR 1,000 - LKR 2,000',
+            '2000-5000': 'LKR 2,000 - LKR 5,000',
+            '5000+': 'LKR 5,000+'
         }
     };
     return labels[filterType][value] || value;
@@ -355,3 +356,44 @@ document.addEventListener('DOMContentLoaded', function() {
         clearFiltersBtn.addEventListener('click', clearAllFilters);
     }
 });
+
+// Initialize clear button functionality
+function initializeClearButton() {
+    const searchInput = document.getElementById('searchInput');
+    const clearBtn = document.getElementById('clearSearchBtn');
+    
+    if (!searchInput || !clearBtn) return;
+    
+    // Show/hide clear button based on input value
+    function toggleClearButton() {
+        if (searchInput.value.trim() !== '') {
+            clearBtn.style.display = 'flex';
+        } else {
+            clearBtn.style.display = 'none';
+        }
+    }
+    
+    // Show clear button if there's initial value
+    toggleClearButton();
+    
+    // Listen for input changes
+    searchInput.addEventListener('input', toggleClearButton);
+    
+    // Handle clear button click
+    clearBtn.addEventListener('click', function() {
+        searchInput.value = '';
+        clearBtn.style.display = 'none';
+        searchInput.focus();
+        
+        // If we're on a filtered page, redirect to home to clear all filters
+        const currentUrl = new URL(window.location);
+        if (currentUrl.searchParams.has('search') || 
+            currentUrl.searchParams.has('venue') || 
+            currentUrl.searchParams.has('date') || 
+            currentUrl.searchParams.has('category') || 
+            currentUrl.searchParams.has('priceRange')) {
+            // Redirect to home page to clear all filters
+            window.location.href = currentUrl.pathname;
+        }
+    });
+}

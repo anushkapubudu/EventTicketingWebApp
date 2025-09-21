@@ -82,7 +82,7 @@
   {
     "Title": "Demo Rock Concert",
     "Description": "A demo rock concert featuring local and international rock bands. Perfect for testing the event ticketing system with various ticket types and pricing.",
-    "Date": "2024-12-31T20:00:00",
+    "Date": "2025-11-15T20:00:00",
     "CategoryName": "Concerts",
     "VenueName": "Sugathadasa Stadium",
     "OrganizerEmail": "org@gmail.com",
@@ -92,7 +92,7 @@
   {
     "Title": "Demo Theater Show",
     "Description": "A demo theater performance showcasing modern drama and traditional elements. Ideal for testing organizer features and customer bookings.",
-    "Date": "2025-01-05T19:30:00",
+    "Date": "2025-12-05T19:30:00",
     "CategoryName": "Theatre Shows",
     "VenueName": "Lionel Wendt Theatre",
     "OrganizerEmail": "org@gmail.com",
@@ -102,7 +102,7 @@
   {
     "Title": "Demo Cultural Festival",
     "Description": "A demo cultural festival featuring traditional Sri Lankan performances, food, and crafts. Great for testing multi-day event features.",
-    "Date": "2025-01-10T18:00:00",
+    "Date": "2025-12-20T18:00:00",
     "CategoryName": "Cultural Events",
     "VenueName": "Galle Town Hall",
     "OrganizerEmail": "org@gmail.com",
@@ -142,7 +142,7 @@
   {
     "Title": "Rock the Fort - Galle",
     "Description": "An electrifying rock concert at the historic Galle Fort featuring top Sri Lankan rock bands and international acts. Experience music against the backdrop of colonial architecture.",
-    "Date": "2025-10-30T20:00:00",
+    "Date": "2025-11-30T20:00:00",
     "CategoryName": "Concerts",
     "VenueName": "Galle Fort",
     "OrganizerEmail": "org@gmail.com",
@@ -212,7 +212,7 @@
   {
     "Title": "Electronic Music Night",
     "Description": "A high-energy electronic music event featuring DJs and electronic artists from Sri Lanka and abroad. Dance the night away to the latest beats.",
-    "Date": "2025-12-05T21:00:00",
+    "Date": "2026-01-15T21:00:00",
     "CategoryName": "Concerts",
     "VenueName": "Sugathadasa Stadium",
     "OrganizerEmail": "org@gmail.com",
@@ -252,7 +252,7 @@
   {
     "Title": "Indie Music Showcase",
     "Description": "Discover emerging indie artists and bands from Sri Lanka and South Asia. A platform for independent musicians to showcase their original compositions.",
-    "Date": "2026-01-05T19:00:00",
+    "Date": "2026-02-10T19:00:00",
     "CategoryName": "Concerts",
     "VenueName": "Esoft Galle",
     "OrganizerEmail": "org@gmail.com",

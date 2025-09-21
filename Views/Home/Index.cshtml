@@ -13,7 +13,12 @@
             <div class="search-box">
                 <i class="fas fa-search"></i>
                 <form method="get" asp-action="Index">
-                    <input type="text" name="search" placeholder="Search for events, artists, or venues..." id="searchInput" value="@ViewBag.CurrentSearch">
+                    <div class="search-input-wrapper">
+                        <input type="text" name="search" placeholder="Search for events, artists, or venues..." id="searchInput" value="@ViewBag.CurrentSearch">
+                        <button type="button" class="clear-btn" id="clearSearchBtn" style="display: none;">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
                     <button type="submit" class="search-btn">Search</button>
                 </form>
             </div>
@@ -27,14 +32,14 @@
         <div class = "filters-wrapper">
         <div class="quick-filters">
             <button class="filter-pill @(string.IsNullOrEmpty(ViewBag.CurrentCategory) ? "active" : "")" data-filter="all">
-                <i class="fas fa-th-large"></i> All Events
+                All Events
             </button>
             @if (ViewBag.Categories != null)
             {
                 @foreach (var category in ViewBag.Categories)
                 {
                     <button class="filter-pill @(ViewBag.CurrentCategory?.ToLower() == category.ToLower() ? "active" : "")" data-filter="@category.ToLower()">
-                        <i class="fas fa-music"></i> @category
+                        @category
                     </button>
                 }
             }
@@ -99,6 +104,14 @@
                                 <span class="checkmark"></span>
                                 This Month
                             </label>
+                            <label class="filter-checkbox">
+                                @{
+                                    var endOfYear = new DateTime(DateTime.Today.Year, 12, 31);
+                                }
+                                <input type="checkbox" name="date" value="@endOfYear.ToString("yyyy-MM-dd")" data-filter="date" @(ViewBag.CurrentDate?.ToString("yyyy-MM-dd") == endOfYear.ToString("yyyy-MM-dd") ? "checked" : "")>
+                                <span class="checkmark"></span>
+                                This Year
+                            </label>
                         </div>
                     </div>
 
@@ -109,24 +122,24 @@
                         <div class="filter-options">
                             <!-- Each checkbox filters by a specific price range -->
                             <label class="filter-checkbox">
-                                <input type="checkbox" name="priceRange" value="0-50" data-filter="price" @(ViewBag.CurrentPriceRange != null && ((string[])ViewBag.CurrentPriceRange).Contains("0-50") ? "checked" : "")>
+                                <input type="checkbox" name="priceRange" value="0-1000" data-filter="price" @(ViewBag.CurrentPriceRange != null && ((string[])ViewBag.CurrentPriceRange).Contains("0-1000") ? "checked" : "")>
                                 <span class="checkmark"></span>
-                                LKR 0 - LKR 50
+                                LKR 0 - LKR 1,000
                             </label>
                             <label class="filter-checkbox">
-                                <input type="checkbox" name="priceRange" value="50-100" data-filter="price" @(ViewBag.CurrentPriceRange != null && ((string[])ViewBag.CurrentPriceRange).Contains("50-100") ? "checked" : "")>
+                                <input type="checkbox" name="priceRange" value="1000-2000" data-filter="price" @(ViewBag.CurrentPriceRange != null && ((string[])ViewBag.CurrentPriceRange).Contains("1000-2000") ? "checked" : "")>
                                 <span class="checkmark"></span>
-                                LKR 50 - LKR 100
+                                LKR 1,000 - LKR 2,000
                             </label>
                             <label class="filter-checkbox">
-                                <input type="checkbox" name="priceRange" value="100-200" data-filter="price" @(ViewBag.CurrentPriceRange != null && ((string[])ViewBag.CurrentPriceRange).Contains("100-200") ? "checked" : "")>
+                                <input type="checkbox" name="priceRange" value="2000-5000" data-filter="price" @(ViewBag.CurrentPriceRange != null && ((string[])ViewBag.CurrentPriceRange).Contains("2000-5000") ? "checked" : "")>
                                 <span class="checkmark"></span>
-                                LKR 100 - LKR 200
+                                LKR 2,000 - LKR 5,000
                             </label>
                             <label class="filter-checkbox">
-                                <input type="checkbox" name="priceRange" value="200+" data-filter="price" @(ViewBag.CurrentPriceRange != null && ((string[])ViewBag.CurrentPriceRange).Contains("200+") ? "checked" : "")>
+                                <input type="checkbox" name="priceRange" value="5000+" data-filter="price" @(ViewBag.CurrentPriceRange != null && ((string[])ViewBag.CurrentPriceRange).Contains("5000+") ? "checked" : "")>
                                 <span class="checkmark"></span>
-                                LKR 200+
+                                LKR 5,000+
                             </label>
                         </div>
                     </div>
@@ -237,19 +250,6 @@
     </div>
 </main>
 
-<!-- Newsletter Section -->
-<section class="newsletter">
-    <div class="container">
-        <div class="newsletter-content">
-            <h3>Stay Updated</h3>
-            <p>Get notified about new events and exclusive offers</p>
-            <div class="newsletter-form">
-                <input type="email" placeholder="Enter your email address" id="newsletterEmail">
-                <button class="btn btn-primary">Subscribe</button>
-            </div>
-        </div>
-    </div>
-</section>
 
 @section Scripts {
     <script src="~/js/page-home.js" asp-append-version="true"></script>
