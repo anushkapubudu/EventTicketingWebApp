@@ -36,7 +36,7 @@ namespace EventTicketingWebApp.Business.Services
                 var dashboard = new OrganizerDashboardViewModel
                 {
                     TotalEvents = events.Count,
-                    ActiveEvents = events.Count(e => e.Status == EventStatus.Active),
+                    ActiveEvents = events.Count(e => e.Status == EventStatus.Published && e.Date > DateTime.Now),
                     DraftEvents = events.Count(e => e.Status == EventStatus.Draft),
                     CompletedEvents = events.Count(e => e.Status == EventStatus.Completed),
                     TotalBookings = bookings.Count,
@@ -95,13 +95,42 @@ namespace EventTicketingWebApp.Business.Services
             {
                 await _eventRepository.UpdateEventAsync(eventEntity);
                 
-                // Update ticket types
+                // Get existing ticket types for this event
+                var existingTicketTypes = await _eventRepository.GetTicketTypesByEventIdAsync(eventEntity.EventId);
+                
+                // Get the IDs of ticket types that are being updated (not new)
+                var updatedTicketTypeIds = ticketTypes
+                    .Where(tt => tt.TicketTypeId != Guid.Empty)
+                    .Select(tt => tt.TicketTypeId)
+                    .ToList();
+                
+                // Remove ticket types that are no longer in the form (deleted by user)
+                // But only if they don't have existing bookings
+                var ticketTypesToDelete = existingTicketTypes
+                    .Where(et => !updatedTicketTypeIds.Contains(et.TicketTypeId))
+                    .ToList();
+                
+                foreach (var ticketTypeToDelete in ticketTypesToDelete)
+                {
+                    // Check if this ticket type has any bookings
+                    var hasBookings = await _eventRepository.HasTicketTypeBookingsAsync(ticketTypeToDelete.TicketTypeId);
+                    if (!hasBookings)
+                    {
+                        await _eventRepository.DeleteTicketTypeAsync(ticketTypeToDelete.TicketTypeId);
+                    }
+                    // If it has bookings, we skip deletion to maintain referential integrity
+                }
+                
+                // Process each ticket type from the form
                 foreach (var ticketType in ticketTypes)
                 {
                     if (ticketType.TicketTypeId == Guid.Empty)
                     {
                         // New ticket type
+                        ticketType.TicketTypeId = Guid.NewGuid();
                         ticketType.EventId = eventEntity.EventId;
+                        ticketType.CreatedAt = DateTime.UtcNow;
+                        ticketType.ModifiedAt = DateTime.UtcNow;
                         await _eventRepository.AddTicketTypeAsync(ticketType);
                     }
                     else
@@ -165,15 +194,32 @@ namespace EventTicketingWebApp.Business.Services
                 var events = await _eventRepository.GetOrganizerEventsAsync(organizerId);
                 var bookings = await _bookingRepository.GetBookingsByOrganizerAndDateRangeAsync(organizerId, startDate, endDate);
 
+                _logger.LogInformation("Generating sales report for organizer {OrganizerId} from {StartDate} to {EndDate}. Found {EventCount} events and {BookingCount} bookings", 
+                    organizerId, startDate, endDate, events.Count, bookings.Count);
+
                 var report = new OrganizerReportViewModel
                 {
                     StartDate = startDate,
                     EndDate = endDate
                 };
 
-                foreach (var eventEntity in events.Where(e => e.Date >= startDate && e.Date <= endDate))
+                // Get all events that have bookings in the date range, regardless of event date
+                var eventsWithBookings = events.Where(e => bookings.Any(b => b.EventId == e.EventId && b.Status == BookingStatus.Confirmed));
+                
+                _logger.LogInformation("Found {EventsWithBookingsCount} events with bookings", eventsWithBookings.Count());
+                
+                // If no events with bookings found, show all events for the date range for testing
+                if (!eventsWithBookings.Any())
+                {
+                    _logger.LogInformation("No events with bookings found, showing all events for testing");
+                    eventsWithBookings = events.Where(e => e.Date >= startDate && e.Date <= endDate);
+                }
+                
+                foreach (var eventEntity in eventsWithBookings)
                 {
                     var eventBookings = bookings.Where(b => b.EventId == eventEntity.EventId && b.Status == BookingStatus.Confirmed);
+                    
+                    _logger.LogInformation("Processing event {EventTitle} with {BookingCount} bookings", eventEntity.Title, eventBookings.Count());
                     
                     var eventSales = new EventSalesReport
                     {

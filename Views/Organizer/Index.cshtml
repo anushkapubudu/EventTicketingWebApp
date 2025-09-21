@@ -33,7 +33,7 @@
                     </div>
                     <div class="metric-content">
                         <h3>Total Revenue</h3>
-                        <span class="metric-value">$@Model.TotalRevenue.ToString("N0")</span>
+                        <span class="metric-value">LKR @Model.TotalRevenue.ToString("N0")</span>
                     </div>
                 </div>
                 <div class="metric-card success">
@@ -147,7 +147,7 @@
                                 </div>
                                 <div class="table-cell">
                                     <div class="revenue-info">
-                                        <div class="revenue-amount">$@(evt.TicketTypes?.Sum(t => (t.TotalQuantity - t.AvailableQuantity) * t.Price) ?? 0)</div>
+                                        <div class="revenue-amount">LKR @(evt.TicketTypes?.Sum(t => (t.TotalQuantity - t.AvailableQuantity) * t.Price) ?? 0)</div>
                                         <div class="revenue-percentage">@(progressPercentage.ToString("F0"))% sold</div>
                                     </div>
                                 </div>
@@ -222,7 +222,7 @@
                                 </div>
                                 <div class="table-cell">
                                     <div class="revenue-info">
-                                        <div class="revenue-amount">$@(evt.TicketTypes?.Sum(t => (t.TotalQuantity - t.AvailableQuantity) * t.Price) ?? 0)</div>
+                                        <div class="revenue-amount">LKR @(evt.TicketTypes?.Sum(t => (t.TotalQuantity - t.AvailableQuantity) * t.Price) ?? 0)</div>
                                         <div class="revenue-percentage">@(totalTickets > 0 ? ((soldTickets * 100.0 / totalTickets).ToString("F0")) : "0")% sold</div>
                                     </div>
                                 </div>
@@ -259,6 +259,7 @@
             <div class="section-header">
                 <div class="header-content">
                     <h2><i class="fas fa-file-alt"></i> Business Reports</h2>
+                    <p>Generate comprehensive reports to analyze your event performance and revenue</p>
                 </div>
             </div>
             
@@ -276,26 +277,26 @@
                     <div class="report-options">
                         <div class="option-group">
                             <label>Time Period</label>
-                            <select class="report-period">
+                            <select class="report-period" id="salesPeriod">
                                 <option value="7">Last 7 days</option>
-                                <option value="30">Last 30 days</option>
+                                <option value="30" selected>Last 30 days</option>
                                 <option value="90">Last 90 days</option>
                                 <option value="365">Last year</option>
+                                <option value="custom">Custom Range</option>
                             </select>
                         </div>
-                        <div class="option-group">
-                            <label>Event Selection</label>
-                            <select class="report-event">
-                                <option value="">All Events</option>
-                                <option value="tech-conf">Tech Conference 2024</option>
-                                <option value="jazz-night">Jazz Night Live</option>
-                                <option value="rock-concert">Rock Concert Series</option>
-                            </select>
+                        <div class="option-group custom-date-range" id="salesCustomRange" style="display: none;">
+                            <label>Custom Date Range</label>
+                            <div class="date-inputs">
+                                <input type="date" id="salesStartDate" class="form-control">
+                                <span>to</span>
+                                <input type="date" id="salesEndDate" class="form-control">
+                            </div>
                         </div>
                     </div>
                     <div class="report-action">
                         <button class="btn btn-primary btn-generate" onclick="generateSalesReport()">
-                            <i class="fas fa-chart-bar"></i> Generate Report
+                            <i class="fas fa-chart-bar"></i> Generate Sales Report
                         </button>
                     </div>
                 </div>
@@ -313,26 +314,26 @@
                     <div class="report-options">
                         <div class="option-group">
                             <label>Time Period</label>
-                            <select class="report-period">
+                            <select class="report-period" id="revenuePeriod">
                                 <option value="7">Last 7 days</option>
-                                <option value="30">Last 30 days</option>
+                                <option value="30" selected>Last 30 days</option>
                                 <option value="90">Last 90 days</option>
                                 <option value="365">Last year</option>
+                                <option value="custom">Custom Range</option>
                             </select>
                         </div>
-                        <div class="option-group">
-                            <label>Event Selection</label>
-                            <select class="report-event">
-                                <option value="">All Events</option>
-                                <option value="tech-conf">Tech Conference 2024</option>
-                                <option value="jazz-night">Jazz Night Live</option>
-                                <option value="rock-concert">Rock Concert Series</option>
-                            </select>
+                        <div class="option-group custom-date-range" id="revenueCustomRange" style="display: none;">
+                            <label>Custom Date Range</label>
+                            <div class="date-inputs">
+                                <input type="date" id="revenueStartDate" class="form-control">
+                                <span>to</span>
+                                <input type="date" id="revenueEndDate" class="form-control">
+                            </div>
                         </div>
                     </div>
                     <div class="report-action">
                         <button class="btn btn-primary btn-generate" onclick="generateRevenueReport()">
-                            <i class="fas fa-dollar-sign"></i> Generate Report
+                            <i class="fas fa-dollar-sign"></i> Generate Revenue Report
                         </button>
                     </div>
                 </div>
@@ -347,13 +348,32 @@
         document.addEventListener('DOMContentLoaded', function() {
             setupEventTabs();
             setupMetrics();
+            setupReportDateRanges();
         });
 
-        // Generate Sales Report with default date range (last 30 days)
+        // Generate Sales Report with improved date selection
         function generateSalesReport() {
-            const endDate = new Date();
-            const startDate = new Date();
-            startDate.setDate(startDate.getDate() - 30);
+            const period = document.getElementById('salesPeriod').value;
+            let startDate, endDate;
+            
+            if (period === 'custom') {
+                startDate = document.getElementById('salesStartDate').value;
+                endDate = document.getElementById('salesEndDate').value;
+                
+                if (!startDate || !endDate) {
+                    showNotification('Please select both start and end dates for custom range.', 'error');
+                    return;
+                }
+                
+                if (new Date(startDate) > new Date(endDate)) {
+                    showNotification('Start date cannot be after end date.', 'error');
+                    return;
+                }
+            } else {
+                endDate = new Date();
+                startDate = new Date();
+                startDate.setDate(startDate.getDate() - parseInt(period));
+            }
             
             const form = document.createElement('form');
             form.method = 'POST';
@@ -375,11 +395,29 @@
             form.submit();
         }
 
-        // Generate Revenue Report with default date range (last 30 days)
+        // Generate Revenue Report with improved date selection
         function generateRevenueReport() {
-            const endDate = new Date();
-            const startDate = new Date();
-            startDate.setDate(startDate.getDate() - 30);
+            const period = document.getElementById('revenuePeriod').value;
+            let startDate, endDate;
+            
+            if (period === 'custom') {
+                startDate = document.getElementById('revenueStartDate').value;
+                endDate = document.getElementById('revenueEndDate').value;
+                
+                if (!startDate || !endDate) {
+                    showNotification('Please select both start and end dates for custom range.', 'error');
+                    return;
+                }
+                
+                if (new Date(startDate) > new Date(endDate)) {
+                    showNotification('Start date cannot be after end date.', 'error');
+                    return;
+                }
+            } else {
+                endDate = new Date();
+                startDate = new Date();
+                startDate.setDate(startDate.getDate() - parseInt(period));
+            }
             
             const form = document.createElement('form');
             form.method = 'POST';
@@ -461,8 +499,8 @@
                 
                 const current = Math.floor(start + (end - start) * progress);
                 
-                if (finalText.includes('$')) {
-                    element.textContent = '$' + current.toLocaleString();
+                if (finalText.includes('LKR')) {
+                    element.textContent = 'LKR ' + current.toLocaleString();
                 } else {
                     element.textContent = current.toLocaleString();
                 }
@@ -550,5 +588,90 @@
                 row.style.cursor = 'pointer';
             });
         });
+
+        // Setup custom date range toggles for reports
+        function setupReportDateRanges() {
+            // Sales report date range toggle
+            const salesPeriod = document.getElementById('salesPeriod');
+            const salesCustomRange = document.getElementById('salesCustomRange');
+            
+            if (salesPeriod && salesCustomRange) {
+                salesPeriod.addEventListener('change', function() {
+                    if (this.value === 'custom') {
+                        salesCustomRange.style.display = 'block';
+                    } else {
+                        salesCustomRange.style.display = 'none';
+                    }
+                });
+            }
+            
+            // Revenue report date range toggle
+            const revenuePeriod = document.getElementById('revenuePeriod');
+            const revenueCustomRange = document.getElementById('revenueCustomRange');
+            
+            if (revenuePeriod && revenueCustomRange) {
+                revenuePeriod.addEventListener('change', function() {
+                    if (this.value === 'custom') {
+                        revenueCustomRange.style.display = 'block';
+                    } else {
+                        revenueCustomRange.style.display = 'none';
+                    }
+                });
+            }
+        }
+
+        // Show notification function
+        function showNotification(message, type = 'info') {
+            // Remove existing notifications
+            const existingNotifications = document.querySelectorAll('.notification');
+            existingNotifications.forEach(notification => notification.remove());
+            
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            
+            const iconClass = type === 'success' ? 'fas fa-check-circle' : 
+                             type === 'error' ? 'fas fa-exclamation-circle' : 
+                             'fas fa-info-circle';
+            
+            notification.innerHTML = `
+                <div class="notification-content">
+                    <i class="${iconClass}"></i>
+                    <span>${message}</span>
+                </div>
+                <button class="notification-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            
+            // Add to page
+            document.body.appendChild(notification);
+            
+            // Show notification
+            setTimeout(() => {
+                notification.classList.add('show');
+            }, 100);
+            
+            // Auto-hide after 5 seconds
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 5000);
+            
+            // Close button functionality
+            const closeBtn = notification.querySelector('.notification-close');
+            closeBtn.addEventListener('click', () => {
+                notification.classList.remove('show');
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            });
+        }
     </script>
 }

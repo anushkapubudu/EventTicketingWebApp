@@ -179,9 +179,9 @@ namespace EventTicketingWebApp.Controllers
         }
 
         [HttpPost]
-        [Route("Organizer/EditEvent")]
+        [Route("Organizer/EditEvent/{id}")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> EditEvent(EditEventViewModel model)
+        public async Task<IActionResult> EditEvent(Guid id, EditEventViewModel model)
         {
             if (!IsOrganizerAuthenticated())
             {
@@ -214,7 +214,7 @@ namespace EventTicketingWebApp.Controllers
 
             var ticketTypes = model.TicketTypes.Select(tt => new TicketType
             {
-                TicketTypeId = tt.TicketTypeId ?? Guid.NewGuid(),
+                TicketTypeId = tt.TicketTypeId ?? Guid.Empty, // Use Guid.Empty for new ticket types
                 EventId = eventEntity.EventId,
                 Name = tt.Name,
                 Description = string.Empty, // Default empty description

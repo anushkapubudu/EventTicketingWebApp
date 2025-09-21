@@ -148,6 +148,13 @@ namespace EventTicketingWebApp.Repository.Service
                 .ToListAsync();
         }
 
+        public async Task<List<TicketType>> GetTicketTypesByEventIdAsync(Guid eventId)
+        {
+            return await _context.TicketTypes
+                .Where(tt => tt.EventId == eventId)
+                .ToListAsync();
+        }
+
         public async Task AddTicketTypeAsync(TicketType ticketType)
         {
             _context.TicketTypes.Add(ticketType);
@@ -156,8 +163,26 @@ namespace EventTicketingWebApp.Repository.Service
 
         public async Task UpdateTicketTypeAsync(TicketType ticketType)
         {
-            _context.TicketTypes.Update(ticketType);
-            await _context.SaveChangesAsync();
+            var existingTicketType = await _context.TicketTypes.FindAsync(ticketType.TicketTypeId);
+            if (existingTicketType != null)
+            {
+                existingTicketType.Name = ticketType.Name;
+                existingTicketType.Description = ticketType.Description;
+                existingTicketType.Price = ticketType.Price;
+                existingTicketType.AvailableQuantity = ticketType.AvailableQuantity;
+                existingTicketType.TotalQuantity = ticketType.TotalQuantity;
+                existingTicketType.SaleStartDate = ticketType.SaleStartDate;
+                existingTicketType.SaleEndDate = ticketType.SaleEndDate;
+                existingTicketType.ModifiedAt = DateTime.UtcNow;
+                
+                await _context.SaveChangesAsync();
+            }
+        }
+
+        public async Task<bool> HasTicketTypeBookingsAsync(Guid ticketTypeId)
+        {
+            return await _context.Bookings
+                .AnyAsync(b => b.TicketTypeId == ticketTypeId);
         }
 
         public async Task<bool> DeleteTicketTypeAsync(Guid ticketTypeId)
