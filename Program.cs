@@ -3,13 +3,10 @@ using EventTicketingWebApp.Data;
 using EventTicketingWebApp.Business.Interfaces;
 using EventTicketingWebApp.Business.Services;
 using EventTicketingWebApp.Helpers;
-using EventTicketingWebApp.Data.Seeders;
 using EventTicketingWebApp.Middleware;
-using EventTicketingWebApp.Models;
 using EventTicketingWebApp.Repository;
 using EventTicketingWebApp.Repository.Interface;
 using EventTicketingWebApp.Repository.Service;
-using EventTicketingWebApp.Seeders;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -66,8 +63,6 @@ builder.Services.AddScoped<IVenueService, VenueService>();
 builder.Services.AddScoped<IPromoCodeService, PromoCodeService>();
 builder.Services.AddScoped<IPaymentRepository, PaymentRepository>();
 builder.Services.AddScoped<IOrganizerService, OrganizerService>();
-builder.Services.AddScoped<EventSeeder>();
-builder.Services.AddScoped<DataSeeder>();
 
 
 
@@ -77,9 +72,8 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
-    await SeedAdminUser(services);
     
-    // Seed sample data
+    // Seed all data including admin user (controlled by configuration)
     var dataSeedingService = services.GetRequiredService<DataSeedingService>();
     await dataSeedingService.SeedDataAsync();
 }
@@ -116,27 +110,3 @@ app.MapControllers();
 
 app.Run();
 
-// Method to seed admin user
-static async Task SeedAdminUser(IServiceProvider serviceProvider)
-{
-    var authService = serviceProvider.GetRequiredService<IAuthService>();
-    var context = serviceProvider.GetRequiredService<ApplicationDbContext>();
-
-    // Create admin user if it doesn't exist
-    var adminEmail = "admin@eventticketing.com";
-    var adminUser = await authService.GetUserByEmailAsync(adminEmail);
-    if (adminUser == null)
-    {
-        var adminModel = new RegisterViewModel
-        {
-            Email = adminEmail,
-            Password = "Admin123!",
-            ConfirmPassword = "Admin123!",
-            FirstName = "System",
-            LastName = "Administrator",
-            Role = EventTicketingWebApp.Helpers.UserRole.Admin
-        };
-
-        await authService.RegisterAsync(adminModel);
-    }
-}

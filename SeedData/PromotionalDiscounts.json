@@ -1,0 +1,38 @@
+[
+  {
+    "PromoCode": "WELCOME10",
+    "Description": "Welcome discount for new users",
+    "Value": 10.00,
+    "ValidFromOffset": -30,
+    "ValidToOffset": 30,
+    "TotalUsageLimit": 1000,
+    "PerUserLimit": 1
+  },
+  {
+    "PromoCode": "EARLYBIRD",
+    "Description": "Early bird discount for advance bookings",
+    "Value": 15.00,
+    "ValidFromOffset": -30,
+    "ValidToOffset": 15,
+    "TotalUsageLimit": 500,
+    "PerUserLimit": 2
+  },
+  {
+    "PromoCode": "VIP20",
+    "Description": "VIP ticket discount",
+    "Value": 20.00,
+    "ValidFromOffset": -30,
+    "ValidToOffset": 60,
+    "TotalUsageLimit": 200,
+    "PerUserLimit": 1
+  },
+  {
+    "PromoCode": "STUDENT15",
+    "Description": "Student discount with valid ID",
+    "Value": 15.00,
+    "ValidFromOffset": -30,
+    "ValidToOffset": 90,
+    "TotalUsageLimit": 300,
+    "PerUserLimit": 3
+  }
+]

@@ -1,7 +1,7 @@
 using EventTicketingWebApp.Business.Interfaces;
+using EventTicketingWebApp.Business.Services;
 using EventTicketingWebApp.Data.Entities;
 using EventTicketingWebApp.Models;
-using EventTicketingWebApp.Seeders;
 using Humanizer.Localisation;
 using Microsoft.AspNetCore.Mvc;
 using System;
@@ -18,14 +18,13 @@ public class HomeController : Controller
 {
     private readonly ILogger<HomeController> _logger;
     private readonly IEventService _eventService;
-    private readonly EventSeeder _eventSeeder;
+    private readonly DataSeedingService _dataSeedingService;
 
-    public HomeController(ILogger<HomeController> logger, IEventService eventService, EventSeeder eventSeeder
-        )
+    public HomeController(ILogger<HomeController> logger, IEventService eventService, DataSeedingService dataSeedingService)
     {
         _logger = logger;
         _eventService = eventService;
-        _eventSeeder = eventSeeder;
+        _dataSeedingService = dataSeedingService;
     }
 
     //public IActionResult Index()
@@ -96,7 +95,7 @@ public class HomeController : Controller
     [Route("SeedData")]
     public async Task<IActionResult> SeedData()
     {
-        await _eventSeeder.SeedDataAsync();
+        await _dataSeedingService.SeedDataAsync();
         return RedirectToAction("Index");
     }
 
