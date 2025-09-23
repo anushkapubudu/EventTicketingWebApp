@@ -1,141 +1,222 @@
 using Microsoft.AspNetCore.Mvc;
-using EventTicketingWebApp.Models;
+using EventTicketingWebApp.Business.Interfaces;
+using EventTicketingWebApp.Data.Entities;
 using EventTicketingWebApp.Helpers;
+using EventTicketingWebApp.Models;
 
 namespace EventTicketingWebApp.Controllers
 {
+    [Route("Event")]
     public class EventController : Controller
     {
+        private readonly IEventService _eventService;
         private readonly ILogger<EventController> _logger;
 
-        public EventController(ILogger<EventController> logger)
+        public EventController(IEventService eventService, ILogger<EventController> logger)
         {
+            _eventService = eventService;
             _logger = logger;
         }
 
-        // GET: Event/Detail/{id}
-        public IActionResult Detail(int id)
+        // GET: Event/Index
+        [HttpGet]
+        [Route("Index")]
+        public async Task<IActionResult> Index()
         {
-            // Mock event data - in real app this would come from database
-            var mockEvent = GetMockEvent(id);
-            
-            if (mockEvent == null)
+            try
+            {
+                if (!IsAdmin()) return RedirectToAction("Login", "Authentication");
+
+                var events = await _eventService.GetAllEventsAsync();
+                return View(events);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error retrieving events for admin");
+                TempData["ErrorMessage"] = "An error occurred while retrieving events. Please try again.";
+                return RedirectToAction("Index", "Home");
+            }
+        }
+
+        // GET: Event/Details/{id}
+        [HttpGet]
+        [Route("Details/{id}")]
+        public async Task<IActionResult> Details(Guid id)
+        {
+            try
+            {
+                if (!IsAdmin()) return RedirectToAction("Login", "Authentication");
+
+                var evt = await _eventService.GetEventByIdAsync(id);
+
+                if (evt == null)
             {
                 return NotFound();
             }
 
-            return View(mockEvent);
-        }
-
-        // GET: Event/Index
-        public IActionResult Index()
-        {
-            // Mock events list - in real app this would come from database
-            var mockEvents = GetMockEvents();
-            return View(mockEvents);
-        }
-
-        private EventDetailViewModel GetMockEvent(int id)
-        {
-            // Mock event data based on ID
-            var events = new Dictionary<int, EventDetailViewModel>
+                return View(evt);
+            }
+            catch (Exception ex)
             {
+                _logger.LogError(ex, "Error retrieving event details for ID: {EventId}", id);
+                TempData["ErrorMessage"] = "An error occurred while retrieving event details. Please try again.";
+                return RedirectToAction("Index");
+            }
+        }
+
+        // GET: Event/Create
+        [HttpGet]
+        [Route("Create")]
+        public IActionResult Create()
+        {
+            if (!IsAdmin()) return RedirectToAction("Login", "Authentication");
+            return View();
+        }
+
+        // POST: Event/Create
+        [HttpPost]
+        [Route("Create")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(Event evt)
+        {
+            try
+            {
+                if (!IsAdmin()) return RedirectToAction("Login", "Authentication");
+
+                if (ModelState.IsValid)
                 {
-                    1, new EventDetailViewModel
-                    {
-                        Id = 1,
-                        Title = "Rock Concert 2024",
-                        Description = "Experience the ultimate rock concert featuring top artists from around the world. This electrifying event promises an unforgettable night of music, energy, and pure entertainment.",
-                        ImageUrl = "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80",
-                        Category = "Concert",
-                        Date = DateTime.Now.AddDays(30),
-                        Time = "8:00 PM",
-                        Location = "New York, NY",
-                        Venue = "Madison Square Garden",
-                        NormalPrice = 75.00m,
-                        VipPrice = 150.00m,
-                        OrganizerName = "Music Events Pro",
-                        OrganizerDescription = "Leading concert promoter with 15+ years of experience organizing major music events.",
-                        OrganizerEmail = "info@musiceventspro.com",
-                        OrganizerPhone = "+1 (555) 234-5678",
-                        OrganizerWebsite = "www.musiceventspro.com"
-                    }
-                },
-                {
-                    2, new EventDetailViewModel
-                    {
-                        Id = 2,
-                        Title = "Classical Symphony Night",
-                        Description = "Immerse yourself in the beauty of classical music with our world-renowned symphony orchestra. A night of elegance, sophistication, and musical excellence.",
-                        ImageUrl = "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80",
-                        Category = "Classical",
-                        Date = DateTime.Now.AddDays(45),
-                        Time = "7:30 PM",
-                        Location = "New York, NY",
-                        Venue = "Carnegie Hall",
-                        NormalPrice = 95.00m,
-                        VipPrice = 180.00m,
-                        OrganizerName = "Theater Productions Inc.",
-                        OrganizerDescription = "Professional theater company specializing in classical and contemporary performances.",
-                        OrganizerEmail = "contact@theaterproductions.com",
-                        OrganizerPhone = "+1 (555) 345-6789",
-                        OrganizerWebsite = "www.theaterproductions.com"
-                    }
-                },
-                {
-                    3, new EventDetailViewModel
-                    {
-                        Id = 3,
-                        Title = "Jazz Night Live",
-                        Description = "Join us for an intimate evening of smooth jazz featuring talented musicians in a cozy, atmospheric setting. Perfect for jazz enthusiasts and music lovers.",
-                        ImageUrl = "https://images.unsplash.com/photo-1415201364774-f6f0bb35f28f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80",
-                        Category = "Jazz",
-                        Date = DateTime.Now.AddDays(20),
-                        Time = "9:00 PM",
-                        Location = "New York, NY",
-                        Venue = "Blue Note Club",
-                        NormalPrice = 45.00m,
-                        VipPrice = 85.00m,
-                        OrganizerName = "Cultural Events Management",
-                        OrganizerDescription = "Dedicated to bringing diverse cultural experiences to our community.",
-                        OrganizerEmail = "hello@culturalevents.com",
-                        OrganizerPhone = "+1 (555) 456-7890",
-                        OrganizerWebsite = "www.culturalevents.com"
-                    }
+                    evt.EventId = Guid.NewGuid(); // Ensure Guid is generated
+                    await _eventService.AddEventAsync(evt);
+                    TempData["SuccessMessage"] = "Event created successfully.";
+                    return RedirectToAction(nameof(Index));
                 }
-            };
-
-            return events.ContainsKey(id) ? events[id] : null;
-        }
-
-        private List<EventDetailViewModel> GetMockEvents()
-        {
-            return new List<EventDetailViewModel>
+                return View(evt);
+            }
+            catch (Exception ex)
             {
-                GetMockEvent(1),
-                GetMockEvent(2),
-                GetMockEvent(3)
-            }.Where(e => e != null).ToList();
+                _logger.LogError(ex, "Error creating event");
+                TempData["ErrorMessage"] = "An error occurred while creating the event. Please try again.";
+                return View(evt);
+            }
         }
-    }
 
-    public class EventDetailViewModel
-    {
-        public int Id { get; set; }
-        public string Title { get; set; } = string.Empty;
-        public string Description { get; set; } = string.Empty;
-        public string ImageUrl { get; set; } = string.Empty;
-        public string Category { get; set; } = string.Empty;
-        public DateTime Date { get; set; }
-        public string Time { get; set; } = string.Empty;
-        public string Location { get; set; } = string.Empty;
-        public string Venue { get; set; } = string.Empty;
-        public decimal NormalPrice { get; set; }
-        public decimal VipPrice { get; set; }
-        public string OrganizerName { get; set; } = string.Empty;
-        public string OrganizerDescription { get; set; } = string.Empty;
-        public string OrganizerEmail { get; set; } = string.Empty;
-        public string OrganizerPhone { get; set; } = string.Empty;
-        public string OrganizerWebsite { get; set; } = string.Empty;
+        // GET: Event/Edit/{id}
+        [HttpGet]
+        [Route("Edit/{id}")]
+        public async Task<IActionResult> Edit(Guid id)
+        {
+            try
+            {
+                if (!IsAdmin()) return RedirectToAction("Login", "Authentication");
+
+                var evt = await _eventService.GetEventByIdAsync(id);
+                if (evt == null)
+                {
+                    return NotFound();
+                }
+                return View(evt);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error retrieving event for edit, ID: {EventId}", id);
+                TempData["ErrorMessage"] = "An error occurred while retrieving the event. Please try again.";
+                return RedirectToAction("Index");
+            }
+        }
+
+        // POST: Event/Edit/{id}
+        [HttpPost]
+        [Route("Edit/{id}")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(Guid id, Event evt)
+        {
+            try
+            {
+                if (!IsAdmin()) return RedirectToAction("Login", "Authentication");
+
+                if (id != evt.EventId)
+                {
+                    return BadRequest();
+                }
+
+                if (ModelState.IsValid)
+                {
+                    await _eventService.UpdateEventAsync(evt);
+                    TempData["SuccessMessage"] = "Event updated successfully.";
+                    return RedirectToAction(nameof(Index));
+                }
+                return View(evt);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error updating event, ID: {EventId}", id);
+                TempData["ErrorMessage"] = "An error occurred while updating the event. Please try again.";
+                return View(evt);
+            }
+        }
+
+        // GET: Event/Delete/{id}
+        [HttpGet]
+        [Route("Delete/{id}")]
+        public async Task<IActionResult> Delete(Guid id)
+        {
+            try
+            {
+                if (!IsAdmin()) return RedirectToAction("Login", "Authentication");
+
+                var evt = await _eventService.GetEventByIdAsync(id);
+
+                if (evt == null)
+                {
+                    return NotFound();
+                }
+
+                return View(evt);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error retrieving event for deletion, ID: {EventId}", id);
+                TempData["ErrorMessage"] = "An error occurred while retrieving the event. Please try again.";
+                return RedirectToAction("Index");
+            }
+        }
+
+        // POST: Event/DeleteConfirmed/{id}
+        [HttpPost, ActionName("Delete")]
+        [Route("Delete/{id}")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(Guid id)
+        {
+            try
+            {
+                if (!IsAdmin()) return RedirectToAction("Login", "Authentication");
+
+                var result = await _eventService.DeleteEventAsync(id);
+                if (result)
+                {
+                    TempData["SuccessMessage"] = "Event deleted successfully.";
+                }
+                else
+                {
+                    TempData["ErrorMessage"] = "Event not found or could not be deleted.";
+                }
+
+                return RedirectToAction(nameof(Index));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error deleting event, ID: {EventId}", id);
+                TempData["ErrorMessage"] = "An error occurred while deleting the event. Please try again.";
+                return RedirectToAction("Index");
+            }
+        }
+
+
+        private bool IsAdmin()
+        {
+            var userId = HttpContext.Session.GetString("UserId");
+            var userRole = HttpContext.Session.GetString("UserRole");
+            return !string.IsNullOrEmpty(userId) && userRole == UserRole.Admin.ToString();
+        }
     }
 }

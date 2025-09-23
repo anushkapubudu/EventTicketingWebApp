@@ -1,0 +1,44 @@
+[
+  {
+    "Name": "Samanala Ground",
+    "Address": "Galle Fort, Galle, Sri Lanka",
+    "Capacity": 5000,
+    "Description": "Historic cricket ground in Galle Fort with stunning ocean views"
+  },
+  {
+    "Name": "Hall De Galle",
+    "Address": "Church Street, Galle Fort, Galle, Sri Lanka",
+    "Capacity": 300,
+    "Description": "Elegant colonial hall in the heart of Galle Fort"
+  },
+  {
+    "Name": "Galle Town Hall",
+    "Address": "Main Street, Galle, Sri Lanka",
+    "Capacity": 800,
+    "Description": "Historic town hall for cultural events and performances"
+  },
+  {
+    "Name": "Esoft Galle",
+    "Address": "Main Street, Galle, Sri Lanka",
+    "Capacity": 200,
+    "Description": "Modern conference and event facility in Galle"
+  },
+  {
+    "Name": "Nelum Pokuna Mahinda Rajapaksa Theatre",
+    "Address": "Ananda Coomaraswamy Mawatha, Colombo 07, Sri Lanka",
+    "Capacity": 1288,
+    "Description": "Premier performing arts venue in Colombo"
+  },
+  {
+    "Name": "Lionel Wendt Theatre",
+    "Address": "18 Guildford Crescent, Colombo 07, Sri Lanka",
+    "Capacity": 500,
+    "Description": "Historic theater in Colombo for intimate performances"
+  },
+  {
+    "Name": "Sugathadasa Stadium",
+    "Address": "Sugathadasa Stadium Road, Colombo 14, Sri Lanka",
+    "Capacity": 25000,
+    "Description": "Multi-purpose stadium for large concerts and events"
+  }
+]

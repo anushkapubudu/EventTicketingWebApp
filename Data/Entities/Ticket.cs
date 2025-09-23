@@ -1,10 +1,12 @@
-using EventTicketingWebApp.Helper;
+using System.ComponentModel.DataAnnotations.Schema;
 using EventTicketingWebApp.Helpers;
 
 namespace EventTicketingWebApp.Data.Entities
 {
     public class Ticket : CommonProps
     {
+        
+
         public Guid TicketId { get; set; }
         public Guid TicketTypeId { get; set; }
         public Guid BookingId { get; set; }
@@ -15,5 +17,7 @@ namespace EventTicketingWebApp.Data.Entities
         // Navigation properties
         public virtual TicketType TicketType { get; set; } = null!;
         public virtual Booking Booking { get; set; } = null!;
+        
+        
     }
 }

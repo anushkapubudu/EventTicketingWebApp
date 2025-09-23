@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using EventTicketingWebApp.Data.Entities;
+using EventTicketingWebApp.Models;
 
 namespace EventTicketingWebApp.Data;
 
@@ -73,6 +74,24 @@ public class ApplicationDbContext : DbContext
             .HasForeignKey(b => b.UserId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        builder.Entity<Booking>()
+            .HasOne(b => b.Event)
+            .WithMany()
+            .HasForeignKey(b => b.EventId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Entity<Booking>()
+            .HasOne(b => b.TicketType)
+            .WithMany()
+            .HasForeignKey(b => b.TicketTypeId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Entity<Booking>()
+            .HasMany(b => b.Tickets)
+            .WithOne(t => t.Booking)
+            .HasForeignKey(t => t.BookingId)
+            .OnDelete(DeleteBehavior.Cascade);
+
         builder.Entity<DiscountUsage>()
             .HasOne(d => d.User)
             .WithMany(u => u.DiscountUsages)
@@ -91,4 +110,5 @@ public class ApplicationDbContext : DbContext
             .HasForeignKey(r => r.GeneratedBy)
             .OnDelete(DeleteBehavior.Restrict);
     }
+
 }

@@ -1,4 +1,4 @@
-﻿namespace EventTicketingWebApp.Helper
+﻿namespace EventTicketingWebApp.Helpers
 {
     public class CommonProps
     {

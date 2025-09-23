@@ -1,4 +1,4 @@
-using EventTicketingWebApp.Helper;
+using EventTicketingWebApp.Helpers;
 
 namespace EventTicketingWebApp.Data.Entities
 {
