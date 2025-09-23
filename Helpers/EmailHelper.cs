@@ -23,7 +23,6 @@ namespace EventTicketingWebApp.Helpers
         {
             var emailSettings = _configuration.GetSection("EmailSettings");
             
-            // MailTrap configuration
             var smtpClient = new SmtpClient
             {
                 Host = emailSettings["SmtpServer"] ?? "sandbox.smtp.mailtrap.io",
@@ -52,10 +51,8 @@ namespace EventTicketingWebApp.Helpers
                 mailMessage.Subject = $"Your Event Tickets - {tickets.FirstOrDefault()?.EventTitle}";
                 mailMessage.IsBodyHtml = true;
 
-                // Create HTML email body with embedded QR codes
                 mailMessage.Body = CreateTicketEmailBodyWithQRCodes(customerName, tickets, mailMessage);
 
-                // Attach PDF tickets
                 foreach (var ticket in tickets)
                 {
                     if (ticket.PdfBytes != null && ticket.PdfBytes.Length > 0)
@@ -110,14 +107,12 @@ namespace EventTicketingWebApp.Helpers
             var eventDate = tickets.FirstOrDefault()?.EventDate.ToString("MMMM dd, yyyy 'at' h:mm tt") ?? "";
             var venue = tickets.FirstOrDefault()?.Venue ?? "TBA";
 
-            // Generate QR codes for each ticket and embed them as inline images
             var qrCodeImages = new List<string>();
             for (int i = 0; i < tickets.Count; i++)
             {
                 var ticket = tickets[i];
                 try
                 {
-                    // Generate QR code for this ticket
                     var ticketData = QrCodeHelper.GenerateTicketData(
                         ticket.TicketId,
                         ticket.EventTitle,
@@ -128,7 +123,6 @@ namespace EventTicketingWebApp.Helpers
                     
                     var qrCodeBytes = QrCodeHelper.GenerateQrCode(ticketData, 150);
                     
-                    // Create inline attachment for QR code
                     var qrAttachment = new Attachment(new MemoryStream(qrCodeBytes), $"qr_code_{i}.png", "image/png");
                     qrAttachment.ContentId = $"qr_code_{i}";
                     qrAttachment.ContentDisposition.Inline = true;
@@ -204,81 +198,6 @@ namespace EventTicketingWebApp.Helpers
                     <p><strong>Type:</strong> {ticket.TicketType}</p>
                     <p><strong>Price:</strong> ${ticket.Price:F2}</p>
                 </div>
-            </div>";
-            }
-
-            htmlBody += $@"
-            <p>If you have any questions or need assistance, please don't hesitate to contact our support team.</p>
-            
-            <p>We look forward to seeing you at the event!</p>
-            
-            <p>Best regards,<br>
-            Event Ticketing Team</p>
-        </div>
-        <div class='footer'>
-            <p>This is an automated message. Please do not reply to this email.</p>
-        </div>
-    </div>
-</body>
-</html>";
-
-            return htmlBody;
-        }
-
-        private string CreateTicketEmailBody(string customerName, List<TicketEmailData> tickets)
-        {
-            var eventTitle = tickets.FirstOrDefault()?.EventTitle ?? "Event";
-            var eventDate = tickets.FirstOrDefault()?.EventDate.ToString("MMMM dd, yyyy 'at' h:mm tt") ?? "";
-            var venue = tickets.FirstOrDefault()?.Venue ?? "TBA";
-
-            var htmlBody = $@"
-<!DOCTYPE html>
-<html>
-<head>
-    <meta charset='utf-8'>
-    <style>
-        body {{ font-family: Arial, sans-serif; line-height: 1.6; color: #333; }}
-        .container {{ max-width: 600px; margin: 0 auto; padding: 20px; }}
-        .header {{ background-color: #2c3e50; color: white; padding: 20px; text-align: center; border-radius: 8px 8px 0 0; }}
-        .content {{ background-color: #f8f9fa; padding: 30px; border-radius: 0 0 8px 8px; }}
-        .ticket-info {{ background-color: white; padding: 20px; margin: 20px 0; border-radius: 8px; border-left: 4px solid #3498db; }}
-        .footer {{ text-align: center; margin-top: 30px; color: #666; font-size: 12px; }}
-        .qr-note {{ background-color: #e8f5e8; padding: 15px; border-radius: 5px; margin: 15px 0; border-left: 4px solid #27ae60; }}
-    </style>
-</head>
-<body>
-    <div class='container'>
-        <div class='header'>
-            <h1>🎫 Your Event Tickets</h1>
-        </div>
-        <div class='content'>
-            <p>Dear {customerName},</p>
-            
-            <p>Thank you for your purchase! Your tickets for <strong>{eventTitle}</strong> have been confirmed.</p>
-            
-            <div class='ticket-info'>
-                <h3>Event Details:</h3>
-                <p><strong>Event:</strong> {eventTitle}</p>
-                <p><strong>Date:</strong> {eventDate}</p>
-                <p><strong>Venue:</strong> {venue}</p>
-                <p><strong>Number of Tickets:</strong> {tickets.Count}</p>
-            </div>
-
-            <div class='qr-note'>
-                <h4>📱 Important:</h4>
-                <p>Your tickets are attached as PDF files. Each ticket contains a unique QR code that will be scanned at the event entrance. Please keep these tickets safe and bring them with you to the event.</p>
-            </div>
-
-            <h3>Ticket Details:</h3>";
-
-            foreach (var ticket in tickets)
-            {
-                htmlBody += $@"
-            <div class='ticket-info'>
-                <p><strong>Ticket ID:</strong> {ticket.TicketId}</p>
-                <p><strong>Ticket Number:</strong> {ticket.TicketNumber}</p>
-                <p><strong>Type:</strong> {ticket.TicketType}</p>
-                <p><strong>Price:</strong> ${ticket.Price:F2}</p>
             </div>";
             }
 

@@ -70,10 +70,9 @@ namespace EventTicketingWebApp.Controllers
             {
                 _logger.LogError($"Error loading events: {ex.Message}");
                 TempData["ErrorMessage"] = "Failed to load events.";
-                return View("Event/Index", new List<object>()); // Return empty list if failed
+                return View("Event/Index", new List<object>());
             }
         }
-
 
         [Route("Users")]
         public IActionResult Users()
@@ -87,16 +86,16 @@ namespace EventTicketingWebApp.Controllers
                 var profileViewModels = userReport.Users.Select(user => new ProfileViewModel
                 {
                     Id = user.Id.ToString(),
-                    FirstName = user.Email.Split('@')[0], // Use email prefix as first name if no separate field
-                    LastName = "", // No separate last name field in UserDetails
+                    FirstName = user.Email.Split('@')[0],
+                    LastName = "",
                     Email = user.Email,
-                    PhoneNumber = "", // No phone number in UserDetails
-                    Address = "", // No address in UserDetails
-                    LoyaltyPoints = "0", // No loyalty points in UserDetails
+                    PhoneNumber = "",
+                    Address = "",
+                    LoyaltyPoints = "0",
                     CreatedAt = user.RegistrationDate
                 }).ToList();
 
-            ViewData["Title"] = "Manage Users - ETicketing System";
+                ViewData["Title"] = "Manage Users - ETicketing System";
                 return View("Users/Index", profileViewModels);
             }
             catch (Exception ex)
@@ -107,7 +106,6 @@ namespace EventTicketingWebApp.Controllers
             }
         }
 
-        // GET: /Admin/Users/Create
         [Route("Users/Create")]
         public IActionResult CreateUser()
         {
@@ -118,7 +116,6 @@ namespace EventTicketingWebApp.Controllers
             return View("Users/Create", new ProfileViewModel());
         }
 
-        // POST: /Admin/Users/Create
         [HttpPost]
         [Route("Users/Create")]
         [ValidateAntiForgeryToken]
@@ -135,7 +132,6 @@ namespace EventTicketingWebApp.Controllers
 
             try
             {
-                // Create a new user entity
                 var user = new User
                 {
                     UserId = Guid.NewGuid(),
@@ -144,16 +140,13 @@ namespace EventTicketingWebApp.Controllers
                     Email = model.Email,
                     PhoneNumber = model.PhoneNumber,
                     OrganizationAddress = model.Address,
-                    Role = UserRole.Customer, // Default to Customer
-                    LoyaltyPointsBalance = 0, // Set to 0 for new users
+                    Role = UserRole.Customer,
+                    LoyaltyPointsBalance = 0,
                     IsActive = true,
                     CreatedAt = DateTime.UtcNow,
                     ModifiedAt = DateTime.UtcNow
                 };
 
-                // Note: In a real application, you would need to hash the password
-                // For now, we'll skip password creation as it's not in ProfileViewModel
-                
                 TempData["SuccessMessage"] = "User created successfully!";
                 return RedirectToAction("Users");
             }
@@ -166,7 +159,6 @@ namespace EventTicketingWebApp.Controllers
             }
         }
 
-        // GET: /Admin/Users/Edit/{id}
         [Route("Users/Edit/{id}")]
         public async Task<IActionResult> EditUser(string id)
         {
@@ -207,7 +199,6 @@ namespace EventTicketingWebApp.Controllers
             }
         }
 
-        // POST: /Admin/Users/Edit/{id}
         [HttpPost]
         [Route("Users/Edit/{id}")]
         [ValidateAntiForgeryToken]
@@ -224,9 +215,6 @@ namespace EventTicketingWebApp.Controllers
 
             try
             {
-                // Note: In a real application, you would update the user in the database
-                // For now, we'll just show a success message
-                
                 TempData["SuccessMessage"] = "User updated successfully!";
                 return RedirectToAction("Users");
             }
@@ -239,7 +227,6 @@ namespace EventTicketingWebApp.Controllers
             }
         }
 
-        // GET: /Admin/Users/Details/{id}
         [Route("Users/Details/{id}")]
         public async Task<IActionResult> UserDetails(string id)
         {
@@ -280,7 +267,6 @@ namespace EventTicketingWebApp.Controllers
             }
         }
 
-        // GET: /Admin/Users/Delete/{id}
         [Route("Users/Delete/{id}")]
         public async Task<IActionResult> DeleteUser(string id)
         {
@@ -321,7 +307,6 @@ namespace EventTicketingWebApp.Controllers
             }
         }
 
-        // POST: /Admin/Users/Delete/{id}
         [HttpPost]
         [Route("Users/Delete/{id}")]
         [ValidateAntiForgeryToken]
@@ -332,9 +317,6 @@ namespace EventTicketingWebApp.Controllers
 
             try
             {
-                // Note: In a real application, you would delete the user from the database
-                // For now, we'll just show a success message
-                
                 TempData["SuccessMessage"] = "User deleted successfully!";
                 return RedirectToAction("Users");
             }
@@ -581,7 +563,6 @@ namespace EventTicketingWebApp.Controllers
             return RedirectToAction("Venues");
         }
 
-        // Promo Code Management Actions
         [Route("PromoCodes")]
         public async Task<IActionResult> PromoCodes()
         {
@@ -610,50 +591,91 @@ namespace EventTicketingWebApp.Controllers
                 return RedirectToAction("Login", "Authentication");
 
             ViewData["Title"] = "Create Promo Code - ETicketing System";
-            return View("ManagePromoCode/Create");
+            
+            var promoCode = new PromotionalDiscount
+            {
+                ValidFrom = DateTimeHelper.Utils.GetDefaultStartDate(),
+                ValidTo = DateTimeHelper.Utils.GetDefaultEndDate()
+            };
+            
+            return View("ManagePromoCode/Create", promoCode);
         }
 
         [Route("PromoCodes/Create")]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> CreatePromoCode(PromotionalDiscount promoCode)
+        public async Task<IActionResult> CreatePromoCodePost()
         {
             if (!IsAdmin())
                 return RedirectToAction("Login", "Authentication");
 
-            _logger.LogInformation($"CreatePromoCode called with PromoCode: {promoCode?.PromoCode}, Value: {promoCode?.Value}");
-            _logger.LogInformation($"ModelState.IsValid: {ModelState.IsValid}");
+            var promoCode = new PromotionalDiscount();
+            
+            var promoCodeValue = Request.Form["PromoCode"].FirstOrDefault();
+            var descriptionValue = Request.Form["Description"].FirstOrDefault();
+            var valueValue = Request.Form["Value"].FirstOrDefault();
+            var validFromValue = Request.Form["ValidFrom"].FirstOrDefault();
+            var validToValue = Request.Form["ValidTo"].FirstOrDefault();
+            var totalUsageLimitValue = Request.Form["TotalUsageLimit"].FirstOrDefault();
+            var perUserLimitValue = Request.Form["PerUserLimit"].FirstOrDefault();
+            
+            if (!string.IsNullOrEmpty(promoCodeValue))
+                promoCode.PromoCode = promoCodeValue;
+            
+            if (!string.IsNullOrEmpty(descriptionValue))
+                promoCode.Description = descriptionValue;
+            
+            if (!string.IsNullOrEmpty(valueValue) && decimal.TryParse(valueValue, out decimal value))
+                promoCode.Value = value;
+            
+            if (!string.IsNullOrEmpty(validFromValue) && DateTime.TryParse(validFromValue, out DateTime validFrom))
+                promoCode.ValidFrom = validFrom;
+            
+            if (!string.IsNullOrEmpty(validToValue) && DateTime.TryParse(validToValue, out DateTime validTo))
+                promoCode.ValidTo = validTo;
+            
+            if (!string.IsNullOrEmpty(totalUsageLimitValue) && int.TryParse(totalUsageLimitValue, out int totalUsageLimit))
+                promoCode.TotalUsageLimit = totalUsageLimit;
+            
+            if (!string.IsNullOrEmpty(perUserLimitValue) && int.TryParse(perUserLimitValue, out int perUserLimit))
+                promoCode.PerUserLimit = perUserLimit;
+            
+            TryValidateModel(promoCode);
             
             if (!ModelState.IsValid)
             {
-                foreach (var error in ModelState.Values.SelectMany(v => v.Errors))
-                {
-                    _logger.LogError($"ModelState Error: {error.ErrorMessage}");
-                }
+                ViewData["Title"] = "Create Promo Code - ETicketing System";
+                return View("ManagePromoCode/Create", promoCode);
             }
 
-            if (ModelState.IsValid)
+            try
             {
-                try
-                {
-                    await _promoCodeService.CreatePromoCodeAsync(promoCode);
-                    TempData["SuccessMessage"] = "Promo code created successfully!";
-                    return RedirectToAction("PromoCodes");
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogError($"Error creating promo code: {ex.Message}");
-                    _logger.LogError($"Stack trace: {ex.StackTrace}");
-                    TempData["ErrorMessage"] = "Failed to create promo code. Please try again.";
-                }
+                await _promoCodeService.CreatePromoCodeAsync(promoCode);
+                TempData["SuccessMessage"] = $"Promo code '{promoCode.PromoCode}' created successfully!";
+                return RedirectToAction("PromoCodes");
             }
-            else
+            catch (ArgumentException ex)
             {
-                TempData["ErrorMessage"] = "Please correct the validation errors and try again.";
+                _logger.LogWarning($"Validation error creating promo code: {ex.Message}");
+                TempData["ErrorMessage"] = ex.Message;
+                ViewData["Title"] = "Create Promo Code - ETicketing System";
+                return View("ManagePromoCode/Create", promoCode);
             }
-
-            ViewData["Title"] = "Create Promo Code - ETicketing System";
-            return View("ManagePromoCode/Create", promoCode);
+            catch (InvalidOperationException ex)
+            {
+                _logger.LogWarning($"Business rule violation creating promo code: {ex.Message}");
+                TempData["ErrorMessage"] = ex.Message;
+                ViewData["Title"] = "Create Promo Code - ETicketing System";
+                return View("ManagePromoCode/Create", promoCode);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Unexpected error creating promo code: {ex.Message}");
+                _logger.LogError($"Stack trace: {ex.StackTrace}");
+                TempData["ErrorMessage"] = "An unexpected error occurred while creating the promo code. Please try again or contact support if the problem persists.";
+                ViewData["Title"] = "Create Promo Code - ETicketing System";
+                return View("ManagePromoCode/Create", promoCode);
+            }
         }
 
         [Route("PromoCodes/Edit/{id}")]
@@ -683,50 +705,88 @@ namespace EventTicketingWebApp.Controllers
             }
         }
 
-        [Route("PromoCodes/Edit/{id}")]
+        [Route("PromoCodes/EditPromoCodePost/{id}")]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> EditPromoCode(Guid id, PromotionalDiscount promoCode)
+        public async Task<IActionResult> EditPromoCodePost(Guid id)
         {
             if (!IsAdmin())
                 return RedirectToAction("Login", "Authentication");
 
-            _logger.LogInformation($"EditPromoCode called with ID: {id}, PromoCode: {promoCode?.PromoCode}");
-            _logger.LogInformation($"ModelState.IsValid: {ModelState.IsValid}");
-
-            // Set the ID from the route to ensure consistency
+            var promoCode = new PromotionalDiscount();
             promoCode.DiscountId = id;
+            
+            var promoCodeValue = Request.Form["PromoCode"].FirstOrDefault();
+            var descriptionValue = Request.Form["Description"].FirstOrDefault();
+            var valueValue = Request.Form["Value"].FirstOrDefault();
+            var validFromValue = Request.Form["ValidFrom"].FirstOrDefault();
+            var validToValue = Request.Form["ValidTo"].FirstOrDefault();
+            var totalUsageLimitValue = Request.Form["TotalUsageLimit"].FirstOrDefault();
+            var perUserLimitValue = Request.Form["PerUserLimit"].FirstOrDefault();
+            
+            if (!string.IsNullOrEmpty(promoCodeValue))
+                promoCode.PromoCode = promoCodeValue;
+            
+            if (!string.IsNullOrEmpty(descriptionValue))
+                promoCode.Description = descriptionValue;
+            
+            if (!string.IsNullOrEmpty(valueValue) && decimal.TryParse(valueValue, out decimal value))
+                promoCode.Value = value;
+            
+            if (!string.IsNullOrEmpty(validFromValue) && DateTime.TryParse(validFromValue, out DateTime validFrom))
+                promoCode.ValidFrom = validFrom;
+            
+            if (!string.IsNullOrEmpty(validToValue) && DateTime.TryParse(validToValue, out DateTime validTo))
+                promoCode.ValidTo = validTo;
+            
+            if (!string.IsNullOrEmpty(totalUsageLimitValue) && int.TryParse(totalUsageLimitValue, out int totalUsageLimit))
+                promoCode.TotalUsageLimit = totalUsageLimit;
+            
+            if (!string.IsNullOrEmpty(perUserLimitValue) && int.TryParse(perUserLimitValue, out int perUserLimit))
+                promoCode.PerUserLimit = perUserLimit;
+            
+            TryValidateModel(promoCode);
 
             if (!ModelState.IsValid)
             {
-                foreach (var error in ModelState.Values.SelectMany(v => v.Errors))
-                {
-                    _logger.LogError($"ModelState Error: {error.ErrorMessage}");
-                }
+                ViewData["Title"] = "Edit Promo Code - ETicketing System";
+                return View("ManagePromoCode/Edit", promoCode);
             }
 
-            if (ModelState.IsValid)
+            try
             {
-                try
-                {
-                    await _promoCodeService.UpdatePromoCodeAsync(promoCode);
-                    TempData["SuccessMessage"] = "Promo code updated successfully!";
-                    return RedirectToAction("PromoCodes");
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogError($"Error updating promo code: {ex.Message}");
-                    _logger.LogError($"Stack trace: {ex.StackTrace}");
-                    TempData["ErrorMessage"] = "Failed to update promo code. Please try again.";
-                }
+                await _promoCodeService.UpdatePromoCodeAsync(promoCode);
+                TempData["SuccessMessage"] = $"Promo code '{promoCode.PromoCode}' updated successfully!";
+                return RedirectToAction("PromoCodes");
             }
-            else
+            catch (KeyNotFoundException ex)
             {
-                TempData["ErrorMessage"] = "Please correct the validation errors and try again.";
+                _logger.LogWarning($"Promo code not found for edit: {ex.Message}");
+                TempData["ErrorMessage"] = "The promo code you're trying to edit was not found. It may have been deleted.";
+                return RedirectToAction("PromoCodes");
             }
-
-            ViewData["Title"] = "Edit Promo Code - ETicketing System";
-            return View("ManagePromoCode/Edit", promoCode);
+            catch (ArgumentException ex)
+            {
+                _logger.LogWarning($"Validation error updating promo code: {ex.Message}");
+                TempData["ErrorMessage"] = ex.Message;
+                ViewData["Title"] = "Edit Promo Code - ETicketing System";
+                return View("ManagePromoCode/Edit", promoCode);
+            }
+            catch (InvalidOperationException ex)
+            {
+                _logger.LogWarning($"Business rule violation updating promo code: {ex.Message}");
+                TempData["ErrorMessage"] = ex.Message;
+                ViewData["Title"] = "Edit Promo Code - ETicketing System";
+                return View("ManagePromoCode/Edit", promoCode);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Unexpected error updating promo code: {ex.Message}");
+                _logger.LogError($"Stack trace: {ex.StackTrace}");
+                TempData["ErrorMessage"] = "An unexpected error occurred while updating the promo code. Please try again or contact support if the problem persists.";
+                ViewData["Title"] = "Edit Promo Code - ETicketing System";
+                return View("ManagePromoCode/Edit", promoCode);
+            }
         }
 
         [Route("PromoCodes/Details/{id}")]
@@ -792,26 +852,34 @@ namespace EventTicketingWebApp.Controllers
 
             try
             {
+                var promoCode = await _promoCodeService.GetPromoCodeByIdAsync(id);
+                var promoCodeName = promoCode?.PromoCode ?? "Unknown";
+
                 var result = await _promoCodeService.DeletePromoCodeAsync(id);
                 if (result)
                 {
-                    TempData["SuccessMessage"] = "Promo code deleted successfully!";
+                    TempData["SuccessMessage"] = $"Promo code '{promoCodeName}' deleted successfully!";
                 }
                 else
                 {
                     TempData["ErrorMessage"] = "Promo code not found or could not be deleted.";
                 }
             }
+            catch (KeyNotFoundException ex)
+            {
+                _logger.LogWarning($"Promo code not found for deletion: {ex.Message}");
+                TempData["ErrorMessage"] = "The promo code you're trying to delete was not found. It may have already been deleted.";
+            }
             catch (Exception ex)
             {
-                _logger.LogError($"Error deleting promo code: {ex.Message}");
-                TempData["ErrorMessage"] = "Failed to delete promo code. Please try again.";
+                _logger.LogError($"Unexpected error deleting promo code: {ex.Message}");
+                _logger.LogError($"Stack trace: {ex.StackTrace}");
+                TempData["ErrorMessage"] = "An unexpected error occurred while deleting the promo code. Please try again or contact support if the problem persists.";
             }
 
             return RedirectToAction("PromoCodes");
         }
 
-        // Sales Report Actions
         [Route("SalesReport")]
         public async Task<IActionResult> SalesReport(DateTime? startDate, DateTime? endDate)
         {
@@ -820,13 +888,11 @@ namespace EventTicketingWebApp.Controllers
 
             try
             {
-                // Set default date range if not provided (last 30 days)
                 if (!startDate.HasValue)
                     startDate = DateTime.Now.AddDays(-30);
                 if (!endDate.HasValue)
                     endDate = DateTime.Now;
 
-                // Get sales data
                 var salesData = await _service.GetSalesReportAsync(startDate.Value, endDate.Value);
                 
                 ViewData["Title"] = "Sales Report - ETicketing System";
@@ -843,7 +909,6 @@ namespace EventTicketingWebApp.Controllers
             }
         }
 
-        // Event Report Actions
         [Route("EventReport")]
         public async Task<IActionResult> EventReport(DateTime? startDate, DateTime? endDate)
         {
@@ -852,13 +917,11 @@ namespace EventTicketingWebApp.Controllers
 
             try
             {
-                // Set default date range if not provided (last 30 days)
                 if (!startDate.HasValue)
                     startDate = DateTime.Now.AddDays(-30);
                 if (!endDate.HasValue)
                     endDate = DateTime.Now;
 
-                // Get event data
                 var eventData = await _service.GetEventReportAsync(startDate.Value, endDate.Value);
                 
                 ViewData["Title"] = "Event Report - ETicketing System";

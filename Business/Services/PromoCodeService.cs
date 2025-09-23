@@ -52,6 +52,18 @@ namespace EventTicketingWebApp.Business.Services
         {
             try
             {
+                // Validate business rules
+                await ValidatePromoCodeAsync(promoCode);
+
+                // Check for duplicate promo code
+                var existingPromoCode = await _context.PromotionalDiscounts
+                    .FirstOrDefaultAsync(p => p.PromoCode.ToLower() == promoCode.PromoCode.ToLower() && p.DeletedAt == null);
+                
+                if (existingPromoCode != null)
+                {
+                    throw new InvalidOperationException($"A promo code with the name '{promoCode.PromoCode}' already exists.");
+                }
+
                 promoCode.DiscountId = Guid.NewGuid();
                 promoCode.CreatedAt = DateTime.Now;
                 _context.PromotionalDiscounts.Add(promoCode);
@@ -73,6 +85,20 @@ namespace EventTicketingWebApp.Business.Services
                 if (existingPromoCode == null)
                 {
                     throw new KeyNotFoundException($"Promo code with ID {promoCode.DiscountId} not found.");
+                }
+
+                // Validate business rules
+                await ValidatePromoCodeAsync(promoCode);
+
+                // Check for duplicate promo code (excluding current record)
+                var duplicatePromoCode = await _context.PromotionalDiscounts
+                    .FirstOrDefaultAsync(p => p.PromoCode.ToLower() == promoCode.PromoCode.ToLower() 
+                                           && p.DiscountId != promoCode.DiscountId 
+                                           && p.DeletedAt == null);
+                
+                if (duplicatePromoCode != null)
+                {
+                    throw new InvalidOperationException($"A promo code with the name '{promoCode.PromoCode}' already exists.");
                 }
 
                 existingPromoCode.PromoCode = promoCode.PromoCode;
@@ -116,6 +142,18 @@ namespace EventTicketingWebApp.Business.Services
             {
                 _logger.LogError($"Error deleting promo code with ID {id}: {ex.Message}");
                 throw;
+            }
+        }
+
+        private async Task ValidatePromoCodeAsync(PromotionalDiscount promoCode)
+        {
+            // Only validate business rules that can't be handled by model validation
+            // Basic field validation is handled by model attributes
+            
+            // Validate that Valid From is not in the past (allow some flexibility for testing)
+            if (promoCode.ValidFrom < DateTime.Now.AddMinutes(-5))
+            {
+                throw new ArgumentException("Valid From date cannot be in the past.");
             }
         }
     }
