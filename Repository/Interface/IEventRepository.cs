@@ -11,8 +11,10 @@ namespace EventTicketingWebApp.Repository.Interface
         Task AddEventAsync(Event eventEntity);
         Task UpdateEventAsync(Event eventEntity);
         Task<bool> DeleteEventAsync(Guid eventId);
+        Task<List<TicketType>> GetTicketTypesByEventIdAsync(Guid eventId);
         Task AddTicketTypeAsync(TicketType ticketType);
         Task UpdateTicketTypeAsync(TicketType ticketType);
+        Task<bool> HasTicketTypeBookingsAsync(Guid ticketTypeId);
         Task<bool> DeleteTicketTypeAsync(Guid ticketTypeId);
     }
 }
