@@ -55,6 +55,9 @@ This is a full-featured event ticketing system designed for three types of users
 1. **Clone the repository**
    ```bash
    git clone https://github.com/anushkapubudu/EventTicketingWebApp.git
+   ```
+   
+   ```bash
    cd EventTicketingWebApp
    ```
 
