@@ -1,8 +1,7 @@
-using Microsoft.EntityFrameworkCore;
 using EventTicketingWebApp.Business.Interfaces;
-using EventTicketingWebApp.Data;
 using EventTicketingWebApp.Data.Entities;
 using EventTicketingWebApp.Models;
+using EventTicketingWebApp.Repository.Interface;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -10,24 +9,23 @@ namespace EventTicketingWebApp.Business.Services
 {
     public class AuthService : IAuthService
     {
-        private readonly ApplicationDbContext _context;
+        private readonly IUserRepository _userRepository;
 
-        public AuthService(ApplicationDbContext context)
+        public AuthService(IUserRepository userRepository)
         {
-            _context = context;
+            _userRepository = userRepository ?? throw new ArgumentNullException(nameof(userRepository));
         }
 
         public async Task<User?> AuthenticateAsync(string email, string password)
         {
-            var user = await _context.Users
-                .FirstOrDefaultAsync(u => u.Email == email && u.IsActive);
+            var user = await _userRepository.GetUserByEmailAsync(email);
 
-            if (user == null || !VerifyPassword(password, user.PasswordHash))
+            if (user == null || !user.IsActive || !VerifyPassword(password, user.PasswordHash))
                 return null;
 
             // Update last login
             user.LastLoginAt = DateTime.UtcNow;
-            await _context.SaveChangesAsync();
+            await _userRepository.UpdateUserAsync(user);
 
             return user;
         }
@@ -35,7 +33,7 @@ namespace EventTicketingWebApp.Business.Services
         public async Task<User?> RegisterAsync(RegisterViewModel model)
         {
             // Check if user already exists
-            if (await _context.Users.AnyAsync(u => u.Email == model.Email || u.Username == model.Email))
+            if (await _userRepository.UserExistsByEmailAsync(model.Email))
                 return null;
 
             var user = new User
@@ -57,32 +55,29 @@ namespace EventTicketingWebApp.Business.Services
                 CreatedAt = DateTime.UtcNow
             };
 
-            _context.Users.Add(user);
-            await _context.SaveChangesAsync();
-
-            return user;
+            var success = await _userRepository.AddUserAsync(user);
+            return success ? user : null;
         }
 
         public async Task<User?> GetUserByIdAsync(Guid userId)
         {
-            return await _context.Users
-                .FirstOrDefaultAsync(u => u.UserId == userId && u.IsActive);
+            var user = await _userRepository.GetUserByIdAsync(userId);
+            return user?.IsActive == true ? user : null;
         }
 
         public async Task<User?> GetUserByEmailAsync(string email)
         {
-            return await _context.Users
-                .FirstOrDefaultAsync(u => u.Email == email && u.IsActive);
+            var user = await _userRepository.GetUserByEmailAsync(email);
+            return user?.IsActive == true ? user : null;
         }
 
         public async Task<bool> UpdateLastLoginAsync(Guid userId)
         {
-            var user = await _context.Users.FindAsync(userId);
+            var user = await _userRepository.GetUserByIdAsync(userId);
             if (user == null) return false;
 
             user.LastLoginAt = DateTime.UtcNow;
-            await _context.SaveChangesAsync();
-            return true;
+            return await _userRepository.UpdateUserAsync(user);
         }
 
         public string HashPassword(string password)

@@ -1,0 +1,76 @@
+﻿@model IEnumerable<EventTicketingWebApp.Data.Entities.Booking>
+
+@{
+    ViewData["Title"] = "My Bookings";
+}
+
+<div class="dashboard-main">
+    <div class="container">
+        <div class="dashboard-header">
+            <div class="welcome-section">
+                <h1><i class="fas fa-ticket-alt"></i> My Bookings</h1>
+                <p>Manage your event bookings and reservations</p>
+            </div>
+            <div class="dashboard-actions">
+                <a asp-action="Create" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Create New Booking
+                </a>
+            </div>
+        </div>
+
+        @if (Model.Any())
+        {
+            <div class="events-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-list"></i> All Bookings</h2>
+                </div>
+                <div class="events-grid">
+                    @foreach (var item in Model)
+                    {
+                        <div class="event-card">
+                            <div class="event-content">
+                                <div class="event-category">BOOKING #@item.BookingId</div>
+                                <h3 class="event-title">@item.User.Email</h3>
+                                <div class="event-details">
+                                    <span><i class="fas fa-calendar"></i> @item.BookingDate.ToString("MMM dd, yyyy")</span>
+                                    <span><i class="fas fa-clock"></i> @item.CreatedAt.ToString("HH:mm")</span>
+                                </div>
+                                <div class="event-details">
+                                    <span><i class="fas fa-dollar-sign"></i> Total: $@item.TotalAmount</span>
+                                    <span><i class="fas fa-tag"></i> Status: @item.Status</span>
+                                </div>
+                                <div class="event-price">Payment: @item.PaymentStatus</div>
+                                <div class="event-actions">
+                                    <a asp-action="Details" asp-route-id="@item.BookingId" class="btn btn-outline view-details-btn">
+                                        <i class="fas fa-eye"></i> View Details
+                                    </a>
+                                    <a asp-action="Edit" asp-route-id="@item.BookingId" class="btn btn-primary">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </a>
+                                </div>
+                                <div class="event-actions" style="margin-top: 0.5rem;">
+                                    <a asp-action="Delete" asp-route-id="@item.BookingId" class="btn btn-outline" style="background: linear-gradient(135deg, #ff4757, #ff3742); color: white; border: none;">
+                                        <i class="fas fa-trash"></i> Delete
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="events-section">
+                <div style="text-align: center; padding: 4rem 2rem; color: #666;">
+                    <i class="fas fa-ticket-alt" style="font-size: 4rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+                    <h3>No Bookings Found</h3>
+                    <p>You haven't made any bookings yet. Start by creating your first booking!</p>
+                    <a asp-action="Create" class="btn btn-primary" style="margin-top: 1rem;">
+                        <i class="fas fa-plus"></i> Create Your First Booking
+                    </a>
+                </div>
+            </div>
+        }
+    </div>
+</div>

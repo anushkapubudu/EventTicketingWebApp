@@ -1,0 +1,182 @@
+﻿@{
+    ViewData["Title"] = "User Profiles - ETicketing System";
+}
+@model IEnumerable<EventTicketingWebApp.Models.ProfileViewModel>
+
+<!-- Main Content -->
+<main class="main-content event-detail-main">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <nav class="breadcrumb">
+            <a asp-controller="Admin" asp-action="Index"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+            <i class="fas fa-chevron-right"></i>
+            <span>User Profile</span>
+        </nav>
+
+        <!-- Page Header -->
+        <section class="profile-header-section">
+            <div class="profile-header">
+                <div class="profile-avatar">
+                    <div class="profile-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                </div>
+                <div class="profile-info">
+                    <div class="profile-name-section">
+                        <h1>User Profiles</h1>
+                    </div>
+                    <p>Manage and view all user profiles in the system</p>
+                    <p id="userMemberSince">Total Profiles: @Model?.Count() ?? 0</p>
+
+                    <div class="loyalty-points-display">
+                        <div class="points-icon">
+                            <i class="fas fa-user-plus"></i>
+                        </div>
+                        <div class="points-info">
+                            <span class="points-number">@Model?.Count() ?? 0</span>
+                            <span class="points-label">Active Profiles</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Profiles Content -->
+        <div class="profile-content-grid">
+            <!-- Left Column - Profiles List -->
+            <div class="profile-left-column">
+                <section class="profile-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-list"></i> All Profiles</h2>
+                        <a class="view-all" asp-controller="Admin" asp-action="CreateUser">Create New <i class="fas fa-plus"></i></a>
+                    </div>
+                    <div class="profile-card">
+                        @if (Model != null && Model.Any())
+                        {
+                            <div class="profiles-list">
+                                @foreach (var user in Model)
+                                {
+                                    <div class="profile-item">
+                                        <div class="profile-item-header">
+                                            <div class="profile-item-avatar">
+                                                <i class="fas fa-user"></i>
+                                            </div>
+                                            <div class="profile-item-info">
+                                                <h4>@user.FirstName @user.LastName</h4>
+                                                <p>@user.Email</p>
+                                            </div>
+                                        </div>
+                                        <div class="profile-item-details">
+                                            <div class="detail-item">
+                                                <i class="fas fa-phone"></i>
+                                                <span>@user.PhoneNumber</span>
+                                            </div>
+                                            <div class="detail-item">
+                                                <i class="fas fa-map-marker-alt"></i>
+                                                <span>@(string.IsNullOrEmpty(user.Address) ? "No address" : user.Address)</span>
+                                            </div>
+                                            <div class="detail-item">
+                                                <i class="fas fa-star"></i>
+                                                <span>@(string.IsNullOrEmpty(user.LoyaltyPoints) ? "0" : user.LoyaltyPoints) points</span>
+                                            </div>
+                                        </div>
+                                        <div class="profile-item-actions">
+                                            <a class="btn btn-sm btn-outline" asp-controller="Admin" asp-action="UserDetails" asp-route-id="@user.Id">
+                                                <i class="fas fa-eye"></i> View
+                                            </a>
+                                            <a class="btn btn-sm btn-primary" asp-controller="Admin" asp-action="EditUser" asp-route-id="@user.Id">
+                                                <i class="fas fa-edit"></i> Edit
+                                            </a>
+                                            <a class="btn btn-sm btn-outline-danger" asp-controller="Admin" asp-action="DeleteUser" asp-route-id="@user.Id">
+                                                <i class="fas fa-trash"></i> Delete
+                                            </a>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="empty-state">
+                                <div class="empty-icon">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                                <h3>No Profiles Found</h3>
+                                <p>There are no user profiles in the system yet.</p>
+                                <a class="btn btn-primary" asp-controller="Admin" asp-action="CreateUser">
+                                    <i class="fas fa-plus"></i> Create First Profile
+                                </a>
+                            </div>
+                        }
+                    </div>
+                </section>
+            </div>
+
+            <!-- Right Column - Summary & Actions -->
+            <div class="profile-right-column">
+                <section class="profile-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-chart-bar"></i> Summary</h2>
+                    </div>
+                    <div class="profile-card">
+                        <div class="summary-stats">
+                            <div class="stat-item">
+                                <div class="stat-icon">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <span class="stat-number">@Model?.Count() ?? 0</span>
+                                    <span class="stat-label">Total Profiles</span>
+                                </div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-icon">
+                                    <i class="fas fa-star"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <span class="stat-number">@Model?.Sum(p => int.TryParse(p.LoyaltyPoints, out var points) ? points : 0) ?? 0</span>
+                                    <span class="stat-label">Total Points</span>
+                                </div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-icon">
+                                    <i class="fas fa-envelope"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <span class="stat-number">@Model?.Count(p => !string.IsNullOrEmpty(p.Email)) ?? 0</span>
+                                    <span class="stat-label">With Email</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="profile-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-plus-circle"></i> Quick Actions</h2>
+                    </div>
+                    <div class="profile-card">
+                        <div class="quick-actions">
+                            <a class="action-btn primary" asp-controller="Admin" asp-action="CreateUser">
+                                <i class="fas fa-user-plus"></i>
+                                <span>Create New Profile</span>
+                            </a>
+                            <a class="action-btn secondary" href="#">
+                                <i class="fas fa-download"></i>
+                                <span>Export Profiles</span>
+                            </a>
+                            <a class="action-btn secondary" href="#">
+                                <i class="fas fa-search"></i>
+                                <span>Search Profiles</span>
+                            </a>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+</main>
+
+@section Scripts {
+    <script src="~/js/customer-profile.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,1344 @@
+@model List<EventTicketingWebApp.Data.Entities.Booking>
+@{
+    ViewData["Title"] = "My Tickets - Event Ticketing System";
+}
+
+<!-- Main Content -->
+<main class="main-content event-detail-main">
+    <div class="container">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Search and Filter Section -->
+    <div class="search-filter-section">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <div class="search-container">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchInput" placeholder="Search by event name...">
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="filter-dropdown">
+                    <select id="filterSelect" class="form-select">
+                        <option value="upcoming" selected>Upcoming</option>
+                        <option value="past">Past</option>
+                        <option value="all">All</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bookings-section" style="padding-bottom: 4rem;">
+        @if (Model != null && Model.Any())
+        {
+            <div class="tickets-container">
+                @foreach (var booking in Model)
+                {
+                    var currentDate = ViewData["CurrentDate"] as DateTime? ?? DateTime.UtcNow;
+                    var isUpcoming = booking.Event != null && booking.Event.Date > currentDate;
+                    var eventDate = booking.Event?.Date ?? DateTime.MinValue;
+                    
+                    <div class="ticket-card-horizontal" 
+                         data-booking-id="@booking.BookingId"
+                         data-ticket-ids="@string.Join(",", booking.Tickets?.Select(t => t.TicketId) ?? new List<Guid>())"
+                         data-event-name="@(booking.Event?.Title?.ToLower() ?? "")" 
+                         data-event-date="@eventDate.ToString("yyyy-MM-dd HH:mm")"
+                         data-ticket-type="@(isUpcoming ? "upcoming" : "past")">
+                        <div class="ticket-card-left">
+                            <div class="event-image">
+                                <i class="fas fa-calendar-alt"></i>
+                            </div>
+                            <div class="event-info">
+                                <h3 class="event-title">@(booking.Event?.Title ?? "Event Title")</h3>
+                                <div class="event-details">
+                                    <div class="detail-row">
+                                        <i class="fas fa-calendar"></i>
+                                        <span>@(booking.Event?.Date.ToString("dddd, MMMM dd, yyyy 'at' h:mm tt") ?? "TBA")</span>
+                                    </div>
+                                    <div class="detail-row">
+                                        <i class="fas fa-ticket-alt"></i>
+                                        <span>@booking.Quantity x @(booking.TicketType?.Name ?? "Standard")</span>
+                                    </div>
+                                    <div class="detail-row">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                        <span>@(booking.Event?.Venue?.Name ?? "Venue TBA")</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="ticket-card-center">
+                            <div class="booking-status-section">
+                                <div class="status-badge @(booking.Status.ToString().ToLower())">
+                                    @booking.Status.ToString()
+                                </div>
+                                <div class="payment-status @(booking.PaymentStatus.ToString().ToLower())">
+                                    <i class="fas fa-credit-card"></i>
+                                    @booking.PaymentStatus.ToString()
+                                </div>
+                            </div>
+                            
+                            <div class="booking-date">
+                                <i class="fas fa-clock"></i>
+                                Booked on @booking.BookingDate.ToString("MMM dd, yyyy")
+                            </div>
+                        </div>
+                        
+                        <div class="ticket-card-right">
+                            <div class="price-section">
+                                <div class="total-amount">Rs. @booking.TotalAmount.ToString("N2")</div>
+                                @if (booking.DiscountAmount > 0 || booking.LoyaltyPointsDiscount > 0)
+                                {
+                                    var correctSubtotal = (booking.TicketType?.Price ?? 0) * booking.Quantity;
+                                    <div class="original-amount">Rs. @correctSubtotal.ToString("N2")</div>
+                                }
+                            </div>
+                            
+                            <div class="ticket-actions">
+                                @if (booking.Status == EventTicketingWebApp.Helpers.BookingStatus.Confirmed && booking.Tickets.Any())
+                                {
+                                    <button class="btn btn-primary" onclick="viewTickets('@booking.BookingId', @booking.Tickets.Count)">
+                                        <i class="fas fa-eye"></i> View Tickets
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="no-bookings">
+                <div class="no-bookings-icon">
+                    <i class="fas fa-calendar-times"></i>
+                </div>
+                <h3>No tickets yet</h3>
+                <p>You haven't booked any tickets yet. Start exploring amazing events!</p>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-primary">
+                    <i class="fas fa-search"></i> Browse Events
+                </a>
+            </div>
+        }
+    </div>
+    </div>
+</main>
+
+<style>
+/* Ensure proper spacing for MyTickets page */
+.event-detail-main {
+    padding-bottom: 2rem !important;
+    margin-bottom: 0.5rem !important;
+    min-height: calc(100vh - 100px) !important;
+}
+
+.container {
+    padding-bottom: 1rem !important;
+    margin-bottom: 0.5rem !important;
+}
+
+.bookings-section {
+    margin-bottom: 1.5rem !important;
+    padding-bottom: 1rem !important;
+}
+
+.tickets-container {
+    margin-bottom: 1.5rem !important;
+    padding-bottom: 1rem !important;
+}
+
+/* Force footer to stay at bottom */
+body {
+    padding-bottom: 0 !important;
+    margin-bottom: 0 !important;
+    min-height: 100vh !important;
+}
+
+/* Search and Filter Styling - Using Home Page Style */
+.search-filter-section {
+    background: white;
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    border: none;
+}
+
+.search-container {
+    max-width: 100%;
+    margin: 0;
+}
+
+.search-box {
+    display: flex;
+    background: white;
+    border-radius: 50px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    margin-bottom: 0;
+    transition: all 0.3s ease;
+    height: 60px;
+}
+
+.search-box i {
+    padding: 1rem;
+    color: #667eea;
+    font-size: 1.2rem;
+}
+
+.search-box input {
+    flex: 1;
+    border: none;
+    padding: 1rem;
+    font-size: 1rem;
+    outline: none;
+}
+
+.search-box input::placeholder {
+    color: #999;
+}
+
+.search-box:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+}
+
+.search-box:focus-within {
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.filter-dropdown .form-select {
+    border: 2px solid #f1f3f4;
+    border-radius: 50px;
+    padding: 1rem 1.5rem;
+    font-size: 1rem;
+    background-color: white;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    font-weight: 500;
+    height: 60px;
+    margin-bottom: 0;
+}
+
+.filter-dropdown .form-select:focus {
+    border-color: #667eea;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    background-color: white;
+}
+
+.filter-dropdown .form-select:hover {
+    border-color: #667eea;
+    background-color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+}
+
+/* Hidden ticket cards */
+.ticket-card-horizontal.hidden {
+    display: none !important;
+}
+
+/* Custom Modal Styles (No Bootstrap) */
+.custom-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.custom-modal-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(2px);
+}
+
+.custom-modal-dialog {
+    position: relative;
+    width: 95%;
+    max-width: 2000px;
+    max-height: 90vh;
+    margin: 0 auto;
+    z-index: 10000;
+}
+
+.custom-modal-content {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    display: flex;
+    flex-direction: column;
+    max-height: 90vh;
+    overflow: hidden;
+}
+
+.custom-modal-header {
+    background: #f8f9fa;
+    color: #333;
+    border-bottom: 1px solid #dee2e6;
+    padding: 2rem 3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.custom-modal-title {
+    font-weight: 600;
+    font-size: 1.8rem;
+    color: #333;
+    margin: 0;
+}
+
+.custom-modal-close {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    color: #666;
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.custom-modal-close:hover {
+    background-color: #e9ecef;
+    color: #333;
+}
+
+.custom-modal-body {
+    padding: 3rem;
+    flex: 1;
+    overflow-y: auto;
+    min-height: 500px;
+}
+
+
+/* Multiple Tickets Display */
+.multiple-tickets-display .event-summary .card {
+    border: none;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    border-radius: 12px;
+    margin-bottom: 2rem;
+}
+
+.multiple-tickets-display .event-summary .card-body {
+    padding: 1.5rem;
+}
+
+.multiple-tickets-display .event-summary .card-title {
+    color: #667eea;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+.multiple-tickets-display .ticket-card-horizontal {
+    background: white;
+    border-radius: 12px;
+    padding: 2rem;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    border: none;
+    transition: all 0.3s ease;
+    margin-bottom: 1.5rem;
+}
+
+.multiple-tickets-display .ticket-card-horizontal:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+}
+
+.qr-code-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 120px;
+    position: relative;
+    width: 200px;
+    margin: 0 auto;
+    padding-top: 0;
+}
+
+.qr-code-small-image {
+    max-width: 200px;
+    height: auto;
+    border-radius: 8px;
+    border: 2px solid #e9ecef;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+.qr-code-small-image.loaded {
+    opacity: 1;
+}
+
+.qr-code-small {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 0;
+}
+
+.qr-code-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 120px;
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    background-color: #f8f9fa;
+    width: 200px;
+    transition: opacity 0.3s ease;
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+.qr-code-loading.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.qr-code-loading .spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid #e9ecef;
+    border-top: 4px solid #667eea;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-bottom: 10px;
+}
+
+@@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.qr-code-loading .loading-text {
+    color: #666;
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+.qr-code-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 120px;
+    border: 2px dashed #dee2e6;
+    border-radius: 8px;
+    background-color: #f8f9fa;
+}
+
+.ticket-type-section {
+    margin-top: 8px;
+}
+
+.ticket-type-section .ticket-actions {
+    margin-top: 8px;
+}
+
+/* Download button filled style */
+.btn-download-filled {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    color: white;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.btn-download-filled::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s;
+}
+
+.btn-download-filled:hover::before {
+    left: 100%;
+}
+
+.btn-download-filled:hover {
+    background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+}
+
+.multiple-tickets-display .ticket-info h6 {
+    color: #333;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+}
+
+.multiple-tickets-display .ticket-actions .btn {
+    border-radius: 8px;
+    font-size: 0.875rem;
+    padding: 0.375rem 0.75rem;
+}
+
+
+
+
+
+
+/* Ensure main content pushes footer down */
+main[role="main"] {
+    padding-bottom: 2.5rem !important;
+    margin-bottom: 0.5rem !important;
+    min-height: calc(100vh - 200px) !important;
+}
+
+/* Extra safety margin for last card */
+.ticket-card-horizontal:last-child {
+    margin-bottom: 1rem !important;
+}
+
+/* Force footer positioning */
+.footer {
+    margin-top: 1.5rem !important;
+    position: relative !important;
+    z-index: 1 !important;
+}
+
+/* Ensure no content overlap */
+.no-bookings {
+    margin-bottom: 1.5rem !important;
+    padding-bottom: 1rem !important;
+}
+
+.page-header {
+    text-align: center;
+    margin-bottom: 3rem;
+}
+
+.page-header h1 {
+    font-size: 2.5rem;
+    color: #333;
+    margin-bottom: 0.5rem;
+}
+
+.page-header p {
+    font-size: 1.1rem;
+    color: #666;
+}
+
+/* Horizontal Ticket Cards */
+.tickets-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+}
+
+.ticket-card-horizontal {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    transition: all 0.3s ease;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    padding: 1.5rem;
+    border: 1px solid #f0f0f0;
+    min-height: 140px;
+}
+
+.ticket-card-horizontal:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+    border-color: #667eea;
+}
+
+.ticket-card-left {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    flex: 1;
+    min-width: 0;
+}
+
+.ticket-card-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    padding: 0 2rem;
+    border-left: 1px solid #e9ecef;
+    border-right: 1px solid #e9ecef;
+    min-width: 200px;
+}
+
+.ticket-card-right {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    min-width: 180px;
+}
+
+.event-image {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 2rem;
+    flex-shrink: 0;
+}
+
+.event-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.event-title {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 0.75rem;
+    line-height: 1.3;
+}
+
+.event-details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.detail-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.detail-row i {
+    color: #667eea;
+    width: 16px;
+    text-align: center;
+}
+
+.booking-status-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.status-badge {
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.status-badge.confirmed {
+    background: rgba(40, 167, 69, 0.1);
+    color: #28a745;
+}
+
+.status-badge.pending {
+    background: rgba(255, 193, 7, 0.1);
+    color: #ffc107;
+}
+
+.status-badge.cancelled {
+    background: rgba(220, 53, 69, 0.1);
+    color: #dc3545;
+}
+
+.payment-status {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.payment-status.completed {
+    color: #28a745;
+}
+
+.payment-status.pending {
+    color: #ffc107;
+}
+
+.payment-status.failed {
+    color: #dc3545;
+}
+
+.booking-date {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #666;
+    font-size: 0.85rem;
+}
+
+.booking-date i {
+    color: #667eea;
+}
+
+.price-section {
+    text-align: center;
+}
+
+.total-amount {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 0.25rem;
+}
+
+.original-amount {
+    font-size: 0.9rem;
+    color: #999;
+    text-decoration: line-through;
+}
+
+.ticket-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 100%;
+}
+
+.ticket-actions .btn {
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.booking-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.booking-status {
+    background: rgba(255,255,255,0.2);
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.booking-status.confirmed {
+    background: rgba(40, 167, 69, 0.9);
+}
+
+.booking-status.pending {
+    background: rgba(255, 193, 7, 0.9);
+}
+
+.booking-status.cancelled {
+    background: rgba(220, 53, 69, 0.9);
+}
+
+.booking-date {
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+
+.booking-content {
+    padding: 1.5rem;
+    flex: 1;
+}
+
+.event-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 1rem;
+    line-height: 1.3;
+}
+
+.booking-details {
+    margin-bottom: 1.5rem;
+}
+
+.detail-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.75rem;
+    color: #555;
+}
+
+.detail-item i {
+    width: 20px;
+    margin-right: 0.75rem;
+    color: #667eea;
+}
+
+.payment-status {
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+}
+
+.payment-status.completed {
+    color: #28a745;
+}
+
+.payment-status.pending {
+    color: #ffc107;
+}
+
+.payment-status.failed {
+    color: #dc3545;
+}
+
+.booking-amount {
+    background: #f8f9fa;
+    padding: 1rem;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+}
+
+.booking-amount > div {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+}
+
+.booking-amount > div:last-child {
+    margin-bottom: 0;
+}
+
+.subtotal, .discount, .loyalty-discount {
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.discount, .loyalty-discount {
+    color: #28a745;
+}
+
+.total {
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: #333;
+    border-top: 1px solid #dee2e6;
+    padding-top: 0.5rem;
+    margin-top: 0.5rem !important;
+}
+
+.booking-actions {
+    padding: 1rem 1.5rem;
+    background: #f8f9fa;
+    display: flex;
+    gap: 0.5rem;
+}
+
+.booking-actions .btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.no-bookings {
+    text-align: center;
+    padding: 4rem 2rem;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.no-bookings-icon {
+    font-size: 4rem;
+    color: #ddd;
+    margin-bottom: 1.5rem;
+}
+
+.no-bookings h3 {
+    color: #333;
+    margin-bottom: 1rem;
+    font-size: 1.5rem;
+}
+
+.no-bookings p {
+    color: #666;
+    margin-bottom: 2rem;
+    font-size: 1.1rem;
+}
+
+.alert {
+    border-radius: 8px;
+    margin-bottom: 2rem;
+}
+
+/* Responsive Design */
+@@media (max-width: 768px) {
+    .ticket-card-horizontal {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 1rem;
+        min-height: auto;
+    }
+    
+    .ticket-card-left {
+        flex-direction: column;
+        text-align: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+    
+    .ticket-card-center {
+        border-left: none;
+        border-right: none;
+        border-top: 1px solid #e9ecef;
+        border-bottom: 1px solid #e9ecef;
+        padding: 1rem 0;
+        margin: 1rem 0;
+    }
+    
+    .ticket-card-right {
+        align-items: stretch;
+    }
+    
+    .ticket-actions {
+        flex-direction: row;
+        gap: 0.75rem;
+    }
+    
+    .ticket-actions .btn {
+        flex: 1;
+    }
+    
+    .event-image {
+        width: 60px;
+        height: 60px;
+        font-size: 1.5rem;
+    }
+    
+    .event-title {
+        font-size: 1.1rem;
+    }
+    
+    .total-amount {
+        font-size: 1.3rem;
+    }
+}
+
+@@media (max-width: 480px) {
+    .ticket-card-horizontal {
+        padding: 0.75rem;
+    }
+    
+    .ticket-actions {
+        flex-direction: column;
+    }
+    
+    .ticket-actions .btn {
+        flex: none;
+    }
+    
+    .event-image {
+        width: 50px;
+        height: 50px;
+        font-size: 1.2rem;
+    }
+    
+    .event-title {
+        font-size: 1rem;
+    }
+    
+    .detail-row {
+        font-size: 0.8rem;
+    }
+}
+</style>
+
+<script>
+function showTickets(bookingId) {
+    // Redirect to booking detail page where tickets can be viewed/downloaded
+    window.location.href = `/Ticket/TicketDetail/${bookingId}`;
+}
+
+function viewTickets(bookingId, ticketCount) {
+    // Find the booking data from the current page
+    const bookingCard = document.querySelector(`[data-booking-id="${bookingId}"]`);
+    if (!bookingCard) {
+        console.error('Booking card not found for ID:', bookingId);
+        return;
+    }
+
+    // Extract booking information
+    const eventTitle = bookingCard.querySelector('.event-title')?.textContent || 'Event';
+    const eventDate = bookingCard.querySelector('.event-details .detail-row:first-child span')?.textContent || '';
+    const ticketTypeRow = bookingCard.querySelector('.event-details .detail-row:nth-child(2) span')?.textContent || '';
+    const venue = bookingCard.querySelector('.event-details .detail-row:nth-child(3) span')?.textContent || '';
+    const ticketIdsString = bookingCard.getAttribute('data-ticket-ids') || '';
+    const ticketIds = ticketIdsString ? ticketIdsString.split(',') : [];
+    
+    // Parse ticket type and quantity from the ticket type row (e.g., "2 x VIP")
+    const ticketTypeMatch = ticketTypeRow.match(/(\d+)\s*x\s*(.+)/);
+    const quantity = ticketTypeMatch ? ticketTypeMatch[1] : '1';
+    const ticketType = ticketTypeMatch ? ticketTypeMatch[2].trim() : ticketTypeRow;
+    
+    
+
+    // Update modal title
+    document.getElementById('viewTicketsModalLabel').innerHTML = 
+        `<i class="fas fa-ticket-alt"></i> Your Tickets - ${eventTitle}`;
+
+    // Generate tickets content - use same layout for both single and multiple tickets
+    const ticketsContent = document.getElementById('ticketsModalContent');
+    
+    // Always use the multiple tickets layout for consistency
+    let ticketsHtml = `
+        <div class="multiple-tickets-display">
+            <div class="event-summary mb-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h6 class="card-title mb-3"><i class="fas fa-calendar"></i> Event Summary</h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p class="card-text mb-2"><strong>Event:</strong> ${eventTitle}</p>
+                                <p class="card-text mb-2"><strong>Date:</strong> ${eventDate}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p class="card-text mb-2"><strong>Ticket Type:</strong> ${ticketType}</p>
+                                <p class="card-text mb-0"><strong>Total Tickets:</strong> ${ticketCount}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="tickets-grid row">
+    `;
+
+    // Generate individual ticket cards in a grid layout
+    for (let i = 0; i < ticketCount; i++) {
+        // Use actual ticket ID if available, otherwise show placeholder
+        let ticketId = '';
+        let qrCodeHtml = '';
+        
+        if (ticketIds[i] && ticketIds[i].trim() && ticketIds[i] !== '00000000-0000-0000-0000-000000000000') {
+            ticketId = ticketIds[i].trim();
+            const qrCodeUrl = `${window.location.origin}/Ticket/GetQRCode/${ticketId}`;
+            
+            qrCodeHtml = `<div class="qr-code-container">
+                            <div class="qr-code-loading">
+                                <div class="spinner"></div>
+                                <div class="loading-text">Loading QR Code...</div>
+                            </div>
+                            <img src="${qrCodeUrl}" alt="QR Code" class="qr-code-small-image" 
+                                 onload="this.classList.add('loaded'); this.previousElementSibling.classList.add('hidden');" 
+                                 onerror="this.style.display='none'; this.previousElementSibling.classList.add('hidden'); this.nextElementSibling.style.display='flex';" />
+                            <div class="qr-code-placeholder" style="display: none;">
+                                <i class="fas fa-exclamation-triangle fa-2x text-warning"></i>
+                                <p class="text-muted mt-2">QR Code failed to load</p>
+                            </div>
+                          </div>`;
+        } else {
+            ticketId = ''; // Set to empty string for invalid tickets
+            qrCodeHtml = `<div class="qr-code-placeholder">
+                            <i class="fas fa-qrcode fa-3x text-muted"></i>
+                            <p class="text-muted mt-2">No ticket ID available</p>
+                            <small class="text-muted">Ticket may not be created yet</small>
+                          </div>`;
+        }
+        
+        const colClass = ticketCount === 1 ? 'col-12' : ticketCount === 2 ? 'col-lg-6 col-md-12' : 'col-lg-4 col-md-6 col-12';
+        
+        
+        ticketsHtml += `
+            <div class="${colClass} mb-4">
+                <div class="ticket-card-horizontal h-100">
+                    <div class="row align-items-start h-100">
+                        <div class="col-md-5">
+                            <div class="ticket-info p-3">
+                                <h5 class="mb-2">Ticket #${i + 1}</h5>
+                                <p class="text-muted mb-1 fs-6">${eventTitle}</p>
+                                <div class="ticket-type-section">
+                                    <small class="text-muted d-block mb-2">${ticketType}</small>
+                                    <div class="ticket-actions">
+                                        ${ticketId ? 
+                                            `<button class="btn btn-download-filled btn-sm" onclick="downloadTicket('${ticketId}')">
+                                                <i class="fas fa-download"></i> Download
+                                            </button>` :
+                                            `<button class="btn btn-outline-secondary btn-sm" disabled>
+                                                <i class="fas fa-exclamation-triangle"></i> No Ticket
+                                            </button>`
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-7">
+                            <div class="qr-code-small text-center p-3">
+                                ${qrCodeHtml}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    ticketsHtml += `
+            </div>
+        </div>
+    `;
+    
+    ticketsContent.innerHTML = ticketsHtml;
+
+    // Show the custom modal
+    document.getElementById('viewTicketsModal').style.display = 'flex';
+}
+
+function closeCustomModal() {
+    document.getElementById('viewTicketsModal').style.display = 'none';
+}
+
+function downloadTicket(ticketId) {
+    // Validate ticket ID
+    if (!ticketId || ticketId.trim() === '' || ticketId === '00000000-0000-0000-0000-000000000000') {
+        alert('Invalid ticket ID. Cannot download ticket.');
+        return;
+    }
+    
+    // Show loading state
+    const button = event.target;
+    const originalText = button.innerHTML;
+    button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Downloading...';
+    button.disabled = true;
+    
+    const downloadUrl = `${window.location.origin}/Ticket/DownloadTicket/${ticketId}`;
+    
+    // Use fetch to download the file
+    fetch(downloadUrl)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.blob();
+        })
+        .then(blob => {
+            // Create a URL for the blob
+            const url = window.URL.createObjectURL(blob);
+            
+            // Create a temporary link element
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `Ticket_${ticketId}.pdf`;
+            link.style.display = 'none';
+            
+            // Add to DOM, click, and remove
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            // Clean up the URL object
+            window.URL.revokeObjectURL(url);
+        })
+        .catch(error => {
+            console.error('Download failed:', error);
+            alert(`Download failed: ${error.message}. Please try again.`);
+        })
+        .finally(() => {
+            // Restore button state
+            button.innerHTML = originalText;
+            button.disabled = false;
+        });
+}
+
+
+
+
+// Auto-hide alerts after 5 seconds
+setTimeout(() => {
+    const alerts = document.querySelectorAll('.alert');
+    alerts.forEach(alert => {
+        if (alert.classList.contains('show')) {
+            alert.classList.remove('show');
+            setTimeout(() => alert.remove(), 300);
+        }
+    });
+}, 5000);
+
+// Ensure proper spacing to prevent footer overlap
+document.addEventListener('DOMContentLoaded', function() {
+    const main = document.querySelector('main');
+    const footer = document.querySelector('.footer');
+    const container = document.querySelector('.container');
+    
+    if (main && footer && container) {
+        // Add minimal bottom padding to ensure footer clearance
+        const currentPadding = parseInt(window.getComputedStyle(main).paddingBottom) || 0;
+        const newPadding = Math.max(currentPadding, 40); // At least 40px bottom padding
+        
+        main.style.paddingBottom = newPadding + 'px';
+        container.style.paddingBottom = '1rem';
+        
+        // Force footer to stay at bottom
+        footer.style.marginTop = '1.5rem';
+        footer.style.position = 'relative';
+        footer.style.zIndex = '1';
+    }
+    
+    // Add minimal margin to last ticket card
+    const lastCard = document.querySelector('.ticket-card-horizontal:last-child');
+    if (lastCard) {
+        lastCard.style.marginBottom = '1rem';
+    }
+});
+
+// Search and Filter Functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('searchInput');
+    const filterSelect = document.getElementById('filterSelect');
+    const ticketCards = document.querySelectorAll('.ticket-card-horizontal');
+    
+    // Function to filter and search tickets
+    function filterTickets() {
+        const searchTerm = searchInput.value.toLowerCase().trim();
+        const filterValue = filterSelect.value;
+        
+        ticketCards.forEach(card => {
+            const eventName = card.getAttribute('data-event-name') || '';
+            const ticketType = card.getAttribute('data-ticket-type') || '';
+            
+            // Check search term match
+            const matchesSearch = searchTerm === '' || eventName.includes(searchTerm);
+            
+            // Check filter match
+            let matchesFilter = true;
+            if (filterValue === 'upcoming') {
+                matchesFilter = ticketType === 'upcoming';
+            } else if (filterValue === 'past') {
+                matchesFilter = ticketType === 'past';
+            }
+            // 'all' matches everything, so matchesFilter stays true
+            
+            // Show or hide card based on both conditions
+            if (matchesSearch && matchesFilter) {
+                card.classList.remove('hidden');
+            } else {
+                card.classList.add('hidden');
+            }
+        });
+        
+        // Update no results message
+        updateNoResultsMessage();
+    }
+    
+    // Function to show/hide no results message
+    function updateNoResultsMessage() {
+        const visibleCards = document.querySelectorAll('.ticket-card-horizontal:not(.hidden)');
+        const noBookingsDiv = document.querySelector('.no-bookings');
+        const ticketsContainer = document.querySelector('.tickets-container');
+        
+        if (visibleCards.length === 0 && ticketCards.length > 0) {
+            // Show no results message
+            if (!noBookingsDiv) {
+                const noResultsDiv = document.createElement('div');
+                noResultsDiv.className = 'no-bookings';
+                noResultsDiv.innerHTML = `
+                    <div class="no-bookings-icon">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <h3>No tickets found</h3>
+                    <p>No tickets match your search criteria. Try adjusting your search or filter.</p>
+                `;
+                ticketsContainer.appendChild(noResultsDiv);
+            }
+        } else {
+            // Hide no results message
+            if (noBookingsDiv) {
+                noBookingsDiv.remove();
+            }
+        }
+    }
+    
+    // Event listeners
+    searchInput.addEventListener('input', filterTickets);
+    filterSelect.addEventListener('change', filterTickets);
+    
+    // Initial filter (show only upcoming by default)
+    filterTickets();
+});
+</script>
+
+<!-- Custom View Tickets Modal (No Bootstrap) -->
+<div id="viewTicketsModal" class="custom-modal" style="display: none;">
+    <div class="custom-modal-overlay" onclick="closeCustomModal()"></div>
+    <div class="custom-modal-dialog">
+        <div class="custom-modal-content">
+            <div class="custom-modal-header">
+                <h5 class="custom-modal-title" id="viewTicketsModalLabel">
+                    <i class="fas fa-ticket-alt"></i> Your Tickets
+                </h5>
+                <button type="button" class="custom-modal-close" onclick="closeCustomModal()" aria-label="Close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="custom-modal-body">
+                <div id="ticketsModalContent">
+                    <!-- Tickets will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -356,4 +356,3 @@ function setupViewTicketButtons() {
     });
 }
 
-console.log('Customer Profile Page Loaded Successfully!');
