@@ -1,6 +1,3 @@
-<<<<<<< Updated upstream
-# EventTicketingWebApp
-=======
 # Event Ticketing Web Application
 
 A online event ticketing platform built with ASP.NET Core that allows event organizers to create and manage events while providing customers with an easy way to discover, book, and purchase tickets for various events.
@@ -174,5 +171,4 @@ If you prefer not to use the seed data:
 - **Promotional Campaigns:** Discount codes and special offers
 - **Email Notifications:** Automated email confirmations and updates
 - **QR Code Tickets:** Digital ticket generation with QR codes
-- **PDF Generation:** Downloadable tickets and receipts
->>>>>>> Stashed changes
+- **PDF Generation:** Downloadable e-tickets 
