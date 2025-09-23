@@ -127,6 +127,37 @@
             color: #ef4444;
             font-size: 0.875rem;
             margin-top: 0.5rem;
+            font-weight: 500;
+            padding: 0.25rem 0.5rem;
+            background-color: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 6px;
+            margin-top: 0.75rem;
+        }
+
+        .invalid-feedback::before {
+            content: "⚠ ";
+            font-weight: bold;
+        }
+
+        .alert-danger {
+            background-color: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+        }
+
+        .alert-danger h6 {
+            color: #dc2626;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .alert-danger ul {
+            margin-bottom: 0;
+        }
+
+        .alert-danger li {
+            margin-bottom: 0.25rem;
         }
 
         .form-row {
@@ -243,54 +274,82 @@
             </h1>
             <p class="form-subtitle">Fill in the details below to create a new promotional discount code</p>
 
-            <form asp-action="CreatePromoCode" method="post" id="createPromoForm">
-                <div asp-validation-summary="All" class="text-danger mb-3"></div>
+            <form asp-action="CreatePromoCodePost" method="post" id="createPromoForm">
+                @if (TempData["ErrorMessage"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="fas fa-exclamation-circle"></i>
+                        @TempData["ErrorMessage"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
 
                 <div class="form-row">
                     <div class="form-group">
                         <label asp-for="PromoCode" class="form-label">Promo Code</label>
-                        <input asp-for="PromoCode" class="form-control" placeholder="Enter promo code (e.g., SAVE20)" />
-                        <span asp-validation-for="PromoCode" class="invalid-feedback"></span>
+                        <input asp-for="PromoCode" class="form-control @(ViewData.ModelState["PromoCode"]?.Errors.Count > 0 ? "is-invalid" : "")" placeholder="Enter promo code (e.g., SAVE20)" />
+                        @if (ViewData.ModelState["PromoCode"]?.Errors.Count > 0)
+                        {
+                            <span asp-validation-for="PromoCode" class="invalid-feedback d-block"></span>
+                        }
                     </div>
 
                     <div class="form-group">
                         <label asp-for="Value" class="form-label">Discount Value (LKR)</label>
-                        <input asp-for="Value" type="number" step="0.01" min="0.01" class="form-control" placeholder="Enter discount amount" />
-                        <span asp-validation-for="Value" class="invalid-feedback"></span>
+                        <input asp-for="Value" type="number" step="0.01" min="0.01" class="form-control @(ViewData.ModelState["Value"]?.Errors.Count > 0 ? "is-invalid" : "")" placeholder="Enter discount amount" />
+                        @if (ViewData.ModelState["Value"]?.Errors.Count > 0)
+                        {
+                            <span asp-validation-for="Value" class="invalid-feedback d-block"></span>
+                        }
                     </div>
                 </div>
 
                 <div class="form-group">
                     <label asp-for="Description" class="form-label">Description</label>
-                    <textarea asp-for="Description" class="form-control" rows="3" placeholder="Enter a description for this promo code"></textarea>
-                    <span asp-validation-for="Description" class="invalid-feedback"></span>
+                    <textarea asp-for="Description" class="form-control @(ViewData.ModelState["Description"]?.Errors.Count > 0 ? "is-invalid" : "")" rows="3" placeholder="Enter a description for this promo code"></textarea>
+                    @if (ViewData.ModelState["Description"]?.Errors.Count > 0)
+                    {
+                        <span asp-validation-for="Description" class="invalid-feedback d-block"></span>
+                    }
                 </div>
 
                 <div class="form-row">
                     <div class="form-group">
                         <label asp-for="ValidFrom" class="form-label">Valid From</label>
-                        <input asp-for="ValidFrom" type="datetime-local" class="form-control" />
-                        <span asp-validation-for="ValidFrom" class="invalid-feedback"></span>
+                        <input asp-for="ValidFrom" type="datetime-local" class="form-control @(ViewData.ModelState["ValidFrom"]?.Errors.Count > 0 ? "is-invalid" : "")" />
+                        @if (ViewData.ModelState["ValidFrom"]?.Errors.Count > 0)
+                        {
+                            <span asp-validation-for="ValidFrom" class="invalid-feedback d-block"></span>
+                        }
                     </div>
 
                     <div class="form-group">
                         <label asp-for="ValidTo" class="form-label">Valid To</label>
-                        <input asp-for="ValidTo" type="datetime-local" class="form-control" />
-                        <span asp-validation-for="ValidTo" class="invalid-feedback"></span>
+                        <input asp-for="ValidTo" type="datetime-local" class="form-control @(ViewData.ModelState["ValidTo"]?.Errors.Count > 0 ? "is-invalid" : "")" />
+                        @if (ViewData.ModelState["ValidTo"]?.Errors.Count > 0)
+                        {
+                            <span asp-validation-for="ValidTo" class="invalid-feedback d-block"></span>
+                        }
                     </div>
                 </div>
 
                 <div class="form-row">
                     <div class="form-group">
                         <label asp-for="TotalUsageLimit" class="form-label">Total Usage Limit</label>
-                        <input asp-for="TotalUsageLimit" type="number" min="1" class="form-control" placeholder="Maximum total uses" />
-                        <span asp-validation-for="TotalUsageLimit" class="invalid-feedback"></span>
+                        <input asp-for="TotalUsageLimit" type="number" min="1" class="form-control @(ViewData.ModelState["TotalUsageLimit"]?.Errors.Count > 0 ? "is-invalid" : "")" placeholder="Maximum total uses" />
+                        @if (ViewData.ModelState["TotalUsageLimit"]?.Errors.Count > 0)
+                        {
+                            <span asp-validation-for="TotalUsageLimit" class="invalid-feedback d-block"></span>
+                        }
                     </div>
 
                     <div class="form-group">
                         <label asp-for="PerUserLimit" class="form-label">Per User Limit</label>
-                        <input asp-for="PerUserLimit" type="number" min="1" class="form-control" placeholder="Maximum uses per user" />
-                        <span asp-validation-for="PerUserLimit" class="invalid-feedback"></span>
+                        <input asp-for="PerUserLimit" type="number" min="1" class="form-control @(ViewData.ModelState["PerUserLimit"]?.Errors.Count > 0 ? "is-invalid" : "")" placeholder="Maximum uses per user" />
+                        @if (ViewData.ModelState["PerUserLimit"]?.Errors.Count > 0)
+                        {
+                            <span asp-validation-for="PerUserLimit" class="invalid-feedback d-block"></span>
+                        }
                     </div>
                 </div>
 
@@ -325,48 +384,11 @@
                 validToInput.value = tomorrow.toISOString().slice(0, 16);
             }
             
-            // Debug form submission
+            // Simple form submission - let server handle validation
             const form = document.querySelector('#createPromoForm');
             if (form) {
                 form.addEventListener('submit', function(e) {
-                    console.log('=== FORM SUBMISSION DEBUG ===');
-                    console.log('Form submitting...');
-                    
-                    // Check all form inputs
-                    const inputs = form.querySelectorAll('input, textarea, select');
-                    inputs.forEach(function(input) {
-                        console.log(input.name + ' (' + input.type + '): "' + input.value + '"');
-                    });
-                    
-                    // Check FormData
-                    const formData = new FormData(form);
-                    console.log('FormData contents:');
-                    for (let [key, value] of formData.entries()) {
-                        console.log('  ' + key + ': "' + value + '"');
-                    }
-                    
-                    // Validate required fields before submission
-                    const promoCode = form.querySelector('input[name="PromoCode"]').value.trim();
-                    const description = form.querySelector('textarea[name="Description"]').value.trim();
-                    const value = form.querySelector('input[name="Value"]').value;
-                    const totalUsageLimit = form.querySelector('input[name="TotalUsageLimit"]').value;
-                    const perUserLimit = form.querySelector('input[name="PerUserLimit"]').value;
-                    
-                    console.log('Field validation:');
-                    console.log('  PromoCode: "' + promoCode + '" (required: ' + (promoCode.length > 0) + ')');
-                    console.log('  Description: "' + description + '" (required: ' + (description.length > 0) + ')');
-                    console.log('  Value: "' + value + '" (required: ' + (parseFloat(value) > 0) + ')');
-                    console.log('  TotalUsageLimit: "' + totalUsageLimit + '" (required: ' + (parseInt(totalUsageLimit) > 0) + ')');
-                    console.log('  PerUserLimit: "' + perUserLimit + '" (required: ' + (parseInt(perUserLimit) > 0) + ')');
-                    
-                    if (!promoCode || !description || !value || parseFloat(value) <= 0 || !totalUsageLimit || parseInt(totalUsageLimit) <= 0 || !perUserLimit || parseInt(perUserLimit) <= 0) {
-                        console.log('❌ Form validation failed - preventing submission');
-                        e.preventDefault();
-                        alert('Please fill in all required fields with valid values.');
-                        return false;
-                    }
-                    
-                    console.log('✅ Form validation passed - proceeding with submission');
+                    console.log('Form submitting - server will handle validation');
                 });
             }
         });

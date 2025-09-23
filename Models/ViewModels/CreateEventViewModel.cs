@@ -16,7 +16,7 @@ namespace EventTicketingWebApp.Models.ViewModels
         public string? Description { get; set; }
 
         [Required(ErrorMessage = "Event date is required.")]
-        [FutureDate(ErrorMessage = "Event date must be in the future.")]
+        [DateTimeHelper.FutureDate(ErrorMessage = "Event date must be in the future.")]
         [Display(Name = "Event Date")]
         public DateTime Date { get; set; }
 

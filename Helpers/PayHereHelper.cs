@@ -56,7 +56,6 @@ namespace EventTicketingWebApp.Helpers
                 return false;
             }
 
-            // Skip signature validation for test signatures and return URLs
             if (callback.Md5Sig == "MANUAL_SIGNATURE" || callback.Md5Sig == "RETURN_SIGNATURE" || 
                 callback.Md5Sig == "MOCK_SIGNATURE" || callback.Md5Sig == "SIMPLE_SIGNATURE" ||
                 callback.Md5Sig == "TEST_SIGNATURE" || callback.Md5Sig == "PAYHERE_RETURN_SIGNATURE" ||
