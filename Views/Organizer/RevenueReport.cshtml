@@ -183,9 +183,17 @@
                             </div>
                         </div>
                     }
+
+                    <form asp-action="DownloadRevenueReportPdf" asp-controller="Organizer" method="post">
+                        <input type="hidden" name="startDate" value="@Model.StartDate" />
+                        <input type="hidden" name="endDate" value="@Model.EndDate" />
+                        <button type="submit" class="btn btn-primary">Download Revenue Report PDF</button>
+                    </form>
                 </div>
             </section>
         }
+
+    
 
         <!-- Report Footer -->
         <section class="report-footer">

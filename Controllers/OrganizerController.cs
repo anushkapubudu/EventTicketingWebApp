@@ -382,5 +382,35 @@ namespace EventTicketingWebApp.Controllers
             ViewData["Title"] = "Revenue Report - ETicketing System";
             return View("RevenueReport", report);
         }
+
+        // Download Sales Report as PDF
+        [HttpPost]
+        [Route("Organizer/DownloadSalesReportPdf")]
+        public async Task<IActionResult> DownloadSalesReportPdf(DateTime startDate, DateTime endDate)
+        {
+            if (!IsOrganizerAuthenticated())
+                return RedirectToAction("Login", "Authentication");
+
+            var organizerId = GetCurrentUserId();
+            var report = await _organizerService.GenerateSalesReportAsync(organizerId, startDate, endDate);
+
+            var pdfBytes = (_organizerService as Business.Services.OrganizerService)?.GenerateSalesReportPdf(report);
+            return File(pdfBytes, "application/pdf", $"SalesReport_{DateTime.Now:yyyyMMdd}.pdf");
+        }
+
+        // Download Revenue Report as PDF
+        [HttpPost]
+        [Route("Organizer/DownloadRevenueReportPdf")]
+        public async Task<IActionResult> DownloadRevenueReportPdf(DateTime startDate, DateTime endDate)
+        {
+            if (!IsOrganizerAuthenticated())
+                return RedirectToAction("Login", "Authentication");
+
+            var organizerId = GetCurrentUserId();
+            var report = await _organizerService.GenerateRevenueReportAsync(organizerId, startDate, endDate);
+
+            var pdfBytes = (_organizerService as Business.Services.OrganizerService)?.GenerateRevenueReportPdf(report);
+            return File(pdfBytes, "application/pdf", $"RevenueReport_{DateTime.Now:yyyyMMdd}.pdf");
+        }
     }
 }

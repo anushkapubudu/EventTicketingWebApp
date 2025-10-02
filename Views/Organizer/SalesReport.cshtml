@@ -172,6 +172,12 @@
                         </div>
                     </div>
                 }
+
+                <form asp-action="DownloadSalesReportPdf" asp-controller="Organizer" method="post">
+                    <input type="hidden" name="startDate" value="@Model.StartDate" />
+                    <input type="hidden" name="endDate" value="@Model.EndDate" />
+                    <button type="submit" class="btn btn-danger">Download Sales Report PDF</button>
+                </form>
             </section>
         }
 
